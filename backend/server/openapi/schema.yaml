@@ -2841,6 +2841,1692 @@ paths:
                 $ref: '#/components/schemas/PreconditionFailed'
           description: The record changed since the `If-Match` version (`precondition_failed`).
             `current` is the record now.
+  /api/climbing/ascents/:
+    get:
+      operationId: climbing_ascents_list
+      description: 'Your logbook: every ascent and attempt, newest first.'
+      summary: List ascents
+      parameters:
+      - in: query
+        name: activity
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: crag
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: route
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: style
+        schema:
+          enum:
+          - onsight
+          - flash
+          - redpoint
+          - top_rope
+          - hung
+          - attempt
+          type: string
+          minLength: 1
+        description: |-
+          * `onsight` - Onsight
+          * `flash` - Flash
+          * `redpoint` - Redpoint
+          * `top_rope` - Top rope
+          * `hung` - With rests
+          * `attempt` - Attempt
+      - in: query
+        name: year
+        schema:
+          type: integer
+          maximum: 2200
+          minimum: 1900
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAscentList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+    post:
+      operationId: climbing_ascents_create
+      description: A project climbed onsight, flash or redpoint stops being one.
+      summary: Create an ascent
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AscentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AscentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AscentRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ascent'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/climbing/ascents/{id}/:
+    get:
+      operationId: climbing_ascents_retrieve
+      description: 'Your logbook: every ascent and attempt, newest first.'
+      summary: Get an ascent
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this ascent.
+        required: true
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ascent'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    put:
+      operationId: climbing_ascents_update
+      description: 'Your logbook: every ascent and attempt, newest first.'
+      summary: Replace an ascent
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this ascent.
+        required: true
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AscentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AscentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AscentRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ascent'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    patch:
+      operationId: climbing_ascents_partial_update
+      description: 'Your logbook: every ascent and attempt, newest first.'
+      summary: Update an ascent
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this ascent.
+        required: true
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAscentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAscentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAscentRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ascent'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    delete:
+      operationId: climbing_ascents_destroy
+      description: 'Your logbook: every ascent and attempt, newest first.'
+      summary: Delete an ascent
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this ascent.
+        required: true
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/climbing/crags/:
+    get:
+      operationId: climbing_crags_list
+      description: |-
+        Crags: your places with climbing on them.
+
+        A crag comes with its sectors, routes (with your ascents) and topos. Its name, position, photos and visits
+        are those of its `location`. Deleting a crag deletes its routes, topos and ascents, and keeps the location.
+      summary: List crags
+      parameters:
+      - in: query
+        name: location
+        schema:
+          type: string
+          format: uuid
+        description: Only the crag at this place.
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Part of the name of a crag or one of its routes.
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CragList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+    post:
+      operationId: climbing_crags_create
+      description: |-
+        Crags: your places with climbing on them.
+
+        A crag comes with its sectors, routes (with your ascents) and topos. Its name, position, photos and visits
+        are those of its `location`. Deleting a crag deletes its routes, topos and ascents, and keeps the location.
+      summary: Create a crag
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CragCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CragCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CragCreateRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Crag'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/climbing/crags/{id}/:
+    get:
+      operationId: climbing_crags_retrieve
+      description: |-
+        Crags: your places with climbing on them.
+
+        A crag comes with its sectors, routes (with your ascents) and topos. Its name, position, photos and visits
+        are those of its `location`. Deleting a crag deletes its routes, topos and ascents, and keeps the location.
+      summary: Get a crag
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this crag.
+        required: true
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Crag'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    patch:
+      operationId: climbing_crags_partial_update
+      description: |-
+        Crags: your places with climbing on them.
+
+        A crag comes with its sectors, routes (with your ascents) and topos. Its name, position, photos and visits
+        are those of its `location`. Deleting a crag deletes its routes, topos and ascents, and keeps the location.
+      summary: Update a crag
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this crag.
+        required: true
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCragRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCragRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCragRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Crag'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    delete:
+      operationId: climbing_crags_destroy
+      description: |-
+        Crags: your places with climbing on them.
+
+        A crag comes with its sectors, routes (with your ascents) and topos. Its name, position, photos and visits
+        are those of its `location`. Deleting a crag deletes its routes, topos and ascents, and keeps the location.
+      summary: Delete a crag
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this crag.
+        required: true
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/climbing/routes/:
+    get:
+      operationId: climbing_routes_list
+      description: Routes, boulders and via ferratas at a crag, each with your ascents
+        of it.
+      summary: List climbing routes
+      parameters:
+      - in: query
+        name: crag
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: discipline
+        schema:
+          enum:
+          - sport
+          - trad
+          - multi_pitch
+          - boulder
+          - via_ferrata
+          - alpine
+          - ice
+          type: string
+          minLength: 1
+        description: |-
+          * `sport` - Sport
+          * `trad` - Trad
+          * `multi_pitch` - Multi-pitch
+          * `boulder` - Boulder
+          * `via_ferrata` - Via ferrata
+          * `alpine` - Alpine
+          * `ice` - Ice
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: projects
+        schema:
+          type: boolean
+          default: false
+        description: Only projects.
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Part of the name, or a grade.
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedClimbingRouteList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+    post:
+      operationId: climbing_routes_create
+      description: Routes, boulders and via ferratas at a crag, each with your ascents
+        of it.
+      summary: Create a climbing route
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClimbingRouteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClimbingRouteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClimbingRouteRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClimbingRoute'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/climbing/routes/{id}/:
+    get:
+      operationId: climbing_routes_retrieve
+      description: Routes, boulders and via ferratas at a crag, each with your ascents
+        of it.
+      summary: Get a climbing route
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this climbing route.
+        required: true
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClimbingRoute'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    put:
+      operationId: climbing_routes_update
+      description: Routes, boulders and via ferratas at a crag, each with your ascents
+        of it.
+      summary: Replace a climbing route
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this climbing route.
+        required: true
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClimbingRouteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClimbingRouteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClimbingRouteRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClimbingRoute'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    patch:
+      operationId: climbing_routes_partial_update
+      description: Routes, boulders and via ferratas at a crag, each with your ascents
+        of it.
+      summary: Update a climbing route
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this climbing route.
+        required: true
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedClimbingRouteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedClimbingRouteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedClimbingRouteRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClimbingRoute'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    delete:
+      operationId: climbing_routes_destroy
+      description: Routes, boulders and via ferratas at a crag, each with your ascents
+        of it.
+      summary: Delete a climbing route
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this climbing route.
+        required: true
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/climbing/routes/add-many/:
+    post:
+      operationId: climbing_routes_add_many
+      description: 'All of them or none: one unknown grade refuses the whole list.'
+      summary: Add several routes to one crag
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoutesAddRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoutesAddRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoutesAddRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClimbingRoute'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/climbing/sectors/:
+    post:
+      operationId: climbing_sectors_create
+      description: The parts of a crag. Deleting one keeps its routes, without a sector.
+      summary: Create a sector
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SectorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SectorRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sector'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/climbing/sectors/{id}/:
+    get:
+      operationId: climbing_sectors_retrieve
+      description: The parts of a crag. Deleting one keeps its routes, without a sector.
+      summary: Get a sector
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this sector.
+        required: true
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sector'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    put:
+      operationId: climbing_sectors_update
+      description: The parts of a crag. Deleting one keeps its routes, without a sector.
+      summary: Replace a sector
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this sector.
+        required: true
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SectorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SectorRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sector'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    patch:
+      operationId: climbing_sectors_partial_update
+      description: The parts of a crag. Deleting one keeps its routes, without a sector.
+      summary: Update a sector
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this sector.
+        required: true
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSectorRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSectorRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSectorRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sector'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    delete:
+      operationId: climbing_sectors_destroy
+      description: The parts of a crag. Deleting one keeps its routes, without a sector.
+      summary: Delete a sector
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this sector.
+        required: true
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/climbing/stats/:
+    get:
+      operationId: climbing_stats_retrieve
+      description: Totals, a grade pyramid for each scale, and every year. The years
+        are always all there.
+      summary: Your climbing in numbers
+      parameters:
+      - in: query
+        name: discipline
+        schema:
+          type: array
+          items:
+            enum:
+            - sport
+            - trad
+            - multi_pitch
+            - boulder
+            - via_ferrata
+            - alpine
+            - ice
+            type: string
+            description: |-
+              * `sport` - Sport
+              * `trad` - Trad
+              * `multi_pitch` - Multi-pitch
+              * `boulder` - Boulder
+              * `via_ferrata` - Via ferrata
+              * `alpine` - Alpine
+              * `ice` - Ice
+      - in: query
+        name: year
+        schema:
+          type: integer
+          maximum: 2200
+          minimum: 1900
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClimbingStats'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+  /api/climbing/topos/:
+    post:
+      operationId: climbing_topos_create
+      description: Photos of a crag with its routes drawn on them. Deleting a topo
+        keeps the photo and the routes.
+      summary: Create a topo
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TopoRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TopoRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TopoRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Topo'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/climbing/topos/{id}/:
+    get:
+      operationId: climbing_topos_retrieve
+      description: Photos of a crag with its routes drawn on them. Deleting a topo
+        keeps the photo and the routes.
+      summary: Get a topo
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this topo.
+        required: true
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Topo'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    put:
+      operationId: climbing_topos_update
+      description: Photos of a crag with its routes drawn on them. Deleting a topo
+        keeps the photo and the routes.
+      summary: Replace a topo
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this topo.
+        required: true
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TopoRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TopoRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TopoRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Topo'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    patch:
+      operationId: climbing_topos_partial_update
+      description: Photos of a crag with its routes drawn on them. Deleting a topo
+        keeps the photo and the routes.
+      summary: Update a topo
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this topo.
+        required: true
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTopoRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTopoRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTopoRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Topo'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    delete:
+      operationId: climbing_topos_destroy
+      description: Photos of a crag with its routes drawn on them. Deleting a topo
+        keeps the photo and the routes.
+      summary: Delete a topo
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this topo.
+        required: true
+      tags:
+      - Climbing
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/climbing/topos/{id}/lines/:
+    put:
+      operationId: topos_lines
+      description: Send every line that should be there; one that is left out is taken
+        off the photo.
+      summary: Replace everything drawn on a topo
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this topo.
+        required: true
+      tags:
+      - Climbing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TopoLinesRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TopoLinesRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TopoLinesRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Topo'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
   /api/collections/:
     get:
       operationId: collections_list
@@ -16540,6 +18226,149 @@ components:
       required:
       - locations
       - visits
+    Ascent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        route:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        style:
+          $ref: '#/components/schemas/AscentStyleEnum'
+        tries:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        partner:
+          type: string
+          maxLength: 200
+        felt_grade:
+          type: string
+          maxLength: 20
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+        notes:
+          type: string
+        activity:
+          type: string
+          format: uuid
+          nullable: true
+          description: The recording of that session.
+        route_name:
+          type: string
+          readOnly: true
+        route_grade:
+          type: string
+          readOnly: true
+        grade_system:
+          type: string
+          readOnly: true
+        discipline:
+          allOf:
+          - $ref: '#/components/schemas/ClimbingDisciplineEnum'
+          readOnly: true
+        crag:
+          type: string
+          format: uuid
+          readOnly: true
+        crag_name:
+          type: string
+          readOnly: true
+      required:
+      - crag
+      - crag_name
+      - date
+      - discipline
+      - grade_system
+      - id
+      - route
+      - route_grade
+      - route_name
+      - style
+    AscentRequest:
+      type: object
+      properties:
+        route:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        style:
+          $ref: '#/components/schemas/AscentStyleEnum'
+        tries:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        partner:
+          type: string
+          maxLength: 200
+        felt_grade:
+          type: string
+          maxLength: 20
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+        notes:
+          type: string
+        activity:
+          type: string
+          format: uuid
+          nullable: true
+          description: The recording of that session.
+      required:
+      - date
+      - route
+      - style
+    AscentStyleEnum:
+      enum:
+      - onsight
+      - flash
+      - redpoint
+      - top_rope
+      - hung
+      - attempt
+      type: string
+      description: |-
+        * `onsight` - Onsight
+        * `flash` - Flash
+        * `redpoint` - Redpoint
+        * `top_rope` - Top rope
+        * `hung` - With rests
+        * `attempt` - Attempt
+    AspectEnum:
+      enum:
+      - N
+      - NE
+      - E
+      - SE
+      - S
+      - SW
+      - W
+      - NW
+      type: string
+      description: |-
+        * `N` - North
+        * `NE` - Northeast
+        * `E` - East
+        * `SE` - Southeast
+        * `S` - South
+        * `SW` - Southwest
+        * `W` - West
+        * `NW` - Northwest
     Attachment:
       type: object
       description: A model serializer that shows the owning ``user`` by uuid.
@@ -17156,6 +18985,225 @@ components:
       - name
       - region
       - region_name
+    ClimbingDisciplineEnum:
+      enum:
+      - sport
+      - trad
+      - multi_pitch
+      - boulder
+      - via_ferrata
+      - alpine
+      - ice
+      type: string
+      description: |-
+        * `sport` - Sport
+        * `trad` - Trad
+        * `multi_pitch` - Multi-pitch
+        * `boulder` - Boulder
+        * `via_ferrata` - Via ferrata
+        * `alpine` - Alpine
+        * `ice` - Ice
+    ClimbingRoute:
+      type: object
+      description: A record stays at its crag, and its sector is one of that crag's.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        crag:
+          type: string
+          format: uuid
+        crag_name:
+          type: string
+          readOnly: true
+        sector:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          maxLength: 200
+        discipline:
+          $ref: '#/components/schemas/ClimbingDisciplineEnum'
+        grade:
+          type: string
+          description: 'Read in `grade_system`. Without one: in the French system
+            of the discipline, or in the system only this grade could be in, such
+            as 5.10a, V5, WI4 or VII+.'
+          maxLength: 20
+        grade_system:
+          oneOf:
+          - $ref: '#/components/schemas/GradeSystemEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        length:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Meters.
+        pitches:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        bolts:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        stars:
+          type: integer
+          maximum: 5
+          minimum: 0
+          nullable: true
+        notes:
+          type: string
+        is_project:
+          type: boolean
+        position:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        grade_french:
+          type: string
+          nullable: true
+          readOnly: true
+          description: About the same grade in the French or Fontainebleau system,
+            for one given in another.
+        best_style:
+          description: The best way you climbed it; null if you never tried it.
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/AscentStyleEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        ascents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ascent'
+          readOnly: true
+      required:
+      - ascents
+      - best_style
+      - crag
+      - crag_name
+      - grade_french
+      - id
+      - name
+    ClimbingRouteRequest:
+      type: object
+      description: A record stays at its crag, and its sector is one of that crag's.
+      properties:
+        crag:
+          type: string
+          format: uuid
+        sector:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        discipline:
+          $ref: '#/components/schemas/ClimbingDisciplineEnum'
+        grade:
+          type: string
+          description: 'Read in `grade_system`. Without one: in the French system
+            of the discipline, or in the system only this grade could be in, such
+            as 5.10a, V5, WI4 or VII+.'
+          maxLength: 20
+        grade_system:
+          oneOf:
+          - $ref: '#/components/schemas/GradeSystemEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        length:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Meters.
+        pitches:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        bolts:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        stars:
+          type: integer
+          maximum: 5
+          minimum: 0
+          nullable: true
+        notes:
+          type: string
+        is_project:
+          type: boolean
+        position:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - crag
+      - name
+    ClimbingStats:
+      type: object
+      properties:
+        ascents:
+          type: integer
+          description: Attempts included.
+        days:
+          type: integer
+        routes_sent:
+          type: integer
+          description: Different routes climbed onsight, flash or redpoint.
+        meters:
+          type: integer
+          description: The length of what was climbed, attempts left out.
+        projects:
+          type: integer
+        pyramids:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pyramid'
+        years:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClimbingYear'
+      required:
+      - ascents
+      - days
+      - meters
+      - projects
+      - pyramids
+      - routes_sent
+      - years
+    ClimbingYear:
+      type: object
+      properties:
+        ascents:
+          type: integer
+          description: Attempts included.
+        days:
+          type: integer
+        routes_sent:
+          type: integer
+          description: Different routes climbed onsight, flash or redpoint.
+        meters:
+          type: integer
+          description: The length of what was climbed, attempts left out.
+        year:
+          type: integer
+      required:
+      - ascents
+      - days
+      - meters
+      - routes_sent
+      - year
     Collection:
       type: object
       description: Who is on a collection and where it stands in time, shared by the
@@ -18625,6 +20673,170 @@ components:
       - num_regions
       - num_visits
       - subregion
+    Crag:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        location:
+          allOf:
+          - $ref: '#/components/schemas/CragPlace'
+          readOnly: true
+        approach:
+          type: string
+        approach_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        descent:
+          type: string
+        aspect:
+          oneOf:
+          - $ref: '#/components/schemas/AspectEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        rock:
+          type: string
+          maxLength: 60
+        sectors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sector'
+          readOnly: true
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClimbingRoute'
+          readOnly: true
+        topos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Topo'
+          readOnly: true
+      required:
+      - id
+      - location
+      - routes
+      - sectors
+      - topos
+    CragCreateRequest:
+      type: object
+      properties:
+        location:
+          type: string
+          format: uuid
+          description: One of your places. Without it, a new one is made.
+        name:
+          type: string
+          minLength: 1
+          description: For a new place.
+          maxLength: 200
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+          nullable: true
+        approach:
+          type: string
+        approach_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        descent:
+          type: string
+        aspect:
+          oneOf:
+          - $ref: '#/components/schemas/AspectEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        rock:
+          type: string
+          maxLength: 60
+    CragList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        location:
+          allOf:
+          - $ref: '#/components/schemas/CragPlace'
+          readOnly: true
+        route_count:
+          type: integer
+          readOnly: true
+        sent_count:
+          type: integer
+          readOnly: true
+          description: Routes climbed clean at least once.
+        project_count:
+          type: integer
+          readOnly: true
+        last_climbed:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        photo:
+          allOf:
+          - $ref: '#/components/schemas/ContentImage'
+          nullable: true
+          readOnly: true
+        aspect:
+          oneOf:
+          - $ref: '#/components/schemas/AspectEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        rock:
+          type: string
+          maxLength: 60
+        approach_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+      required:
+      - id
+      - last_climbed
+      - location
+      - photo
+      - project_count
+      - route_count
+      - sent_count
+    CragPlace:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        latitude:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+      required:
+      - id
+      - latitude
+      - longitude
+      - name
     CsrfToken:
       type: object
       properties:
@@ -19587,6 +21799,37 @@ components:
           format: date-time
           nullable: true
           description: When the link stops working. Must be in the future.
+    HardestSend:
+      type: object
+      properties:
+        route:
+          type: string
+          format: uuid
+        name:
+          type: string
+        grade:
+          type: string
+        grade_system:
+          type: string
+        crag:
+          type: string
+          format: uuid
+        crag_name:
+          type: string
+        date:
+          type: string
+          format: date
+        style:
+          $ref: '#/components/schemas/AscentStyleEnum'
+      required:
+      - crag
+      - crag_name
+      - date
+      - grade
+      - grade_system
+      - name
+      - route
+      - style
     HostedAccount:
       type: object
       properties:
@@ -22391,6 +24634,52 @@ components:
     NullEnum:
       enum:
       - null
+    PaginatedAscentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ascent'
+    PaginatedClimbingRouteList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClimbingRoute'
     PaginatedCollectionLocationList:
       type: object
       required:
@@ -22680,6 +24969,40 @@ components:
           type: string
           nullable: true
           maxLength: 100
+    PatchedAscentRequest:
+      type: object
+      properties:
+        route:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        style:
+          $ref: '#/components/schemas/AscentStyleEnum'
+        tries:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        partner:
+          type: string
+          maxLength: 200
+        felt_grade:
+          type: string
+          maxLength: 20
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+        notes:
+          type: string
+        activity:
+          type: string
+          format: uuid
+          nullable: true
+          description: The recording of that session.
     PatchedAttachmentRequest:
       type: object
       description: A model serializer that shows the owning ``user`` by uuid.
@@ -22728,6 +25051,62 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ChecklistItemRequest'
+    PatchedClimbingRouteRequest:
+      type: object
+      description: A record stays at its crag, and its sector is one of that crag's.
+      properties:
+        crag:
+          type: string
+          format: uuid
+        sector:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        discipline:
+          $ref: '#/components/schemas/ClimbingDisciplineEnum'
+        grade:
+          type: string
+          description: 'Read in `grade_system`. Without one: in the French system
+            of the discipline, or in the system only this grade could be in, such
+            as 5.10a, V5, WI4 or VII+.'
+          maxLength: 20
+        grade_system:
+          oneOf:
+          - $ref: '#/components/schemas/GradeSystemEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        length:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Meters.
+        pitches:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        bolts:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        stars:
+          type: integer
+          maximum: 5
+          minimum: 0
+          nullable: true
+        notes:
+          type: string
+        is_project:
+          type: boolean
+        position:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
     PatchedCollectionItineraryDayRequest:
       type: object
       description: A model serializer that shows the owning ``user`` by uuid.
@@ -22818,6 +25197,25 @@ components:
           type: number
           format: double
           nullable: true
+    PatchedCragRequest:
+      type: object
+      properties:
+        approach:
+          type: string
+        approach_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        descent:
+          type: string
+        aspect:
+          oneOf:
+          - $ref: '#/components/schemas/AspectEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        rock:
+          type: string
+          maxLength: 60
     PatchedCustomUserDetailsRequest:
       type: object
       description: Custom serializer to add additional fields and logic for the user
@@ -23084,6 +25482,45 @@ components:
           type: string
           format: uuid
           nullable: true
+    PatchedSectorRequest:
+      type: object
+      description: A record stays at its crag, and its sector is one of that crag's.
+      properties:
+        crag:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        notes:
+          type: string
+        position:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+    PatchedTopoRequest:
+      type: object
+      description: A record stays at its crag, and its sector is one of that crag's.
+      properties:
+        crag:
+          type: string
+          format: uuid
+        sector:
+          type: string
+          format: uuid
+          nullable: true
+        image:
+          type: string
+          format: uuid
+          description: One of the photos on the crag's location (`/api/images/`).
+        name:
+          type: string
+          maxLength: 200
+        position:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
     PatchedTrailRequest:
       type: object
       description: A model serializer that shows the owning ``user`` by uuid.
@@ -24496,6 +26933,46 @@ components:
           description: 'Show them again after this long. Leave out: never.'
       required:
       - asset_ids
+    Pyramid:
+      type: object
+      properties:
+        system:
+          $ref: '#/components/schemas/GradeSystemEnum'
+        grades:
+          type: array
+          items:
+            $ref: '#/components/schemas/PyramidStep'
+          description: Hardest first. Every route counts once, at its best style.
+        hardest:
+          allOf:
+          - $ref: '#/components/schemas/HardestSend'
+          nullable: true
+      required:
+      - grades
+      - hardest
+      - system
+    PyramidStep:
+      type: object
+      properties:
+        grade:
+          type: string
+        onsight:
+          type: integer
+        flash:
+          type: integer
+        redpoint:
+          type: integer
+        top_rope:
+          type: integer
+        hung:
+          type: integer
+      required:
+      - flash
+      - grade
+      - hung
+      - onsight
+      - redpoint
+      - top_rope
     QuickAddImageImport:
       type: object
       properties:
@@ -25035,6 +27512,74 @@ components:
       - region
       - region_id
       - region_visited
+    RouteFieldsRequest:
+      type: object
+      description: What someone writes about a route.
+      properties:
+        sector:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        discipline:
+          $ref: '#/components/schemas/ClimbingDisciplineEnum'
+        grade:
+          type: string
+          description: 'Read in `grade_system`. Without one: in the French system
+            of the discipline, or in the system only this grade could be in, such
+            as 5.10a, V5, WI4 or VII+.'
+          maxLength: 20
+        grade_system:
+          oneOf:
+          - $ref: '#/components/schemas/GradeSystemEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        length:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Meters.
+        pitches:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        bolts:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+        stars:
+          type: integer
+          maximum: 5
+          minimum: 0
+          nullable: true
+        notes:
+          type: string
+        is_project:
+          type: boolean
+        position:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - name
+    RoutesAddRequest:
+      type: object
+      properties:
+        crag:
+          type: string
+          format: uuid
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/RouteFieldsRequest'
+      required:
+      - crag
+      - routes
     SearchHit:
       type: object
       properties:
@@ -25089,6 +27634,50 @@ components:
       - offset
       - query
       - results
+    Sector:
+      type: object
+      description: A record stays at its crag, and its sector is one of that crag's.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        crag:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 200
+        notes:
+          type: string
+        position:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - crag
+      - id
+      - name
+    SectorRequest:
+      type: object
+      description: A record stays at its crag, and its sector is one of that crag's.
+      properties:
+        crag:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        notes:
+          type: string
+        position:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - crag
+      - name
     ServerInfo:
       type: object
       properties:
@@ -26384,6 +28973,189 @@ components:
         * `Pacific/Truk` - Pacific/Truk
         * `Pacific/Wake` - Pacific/Wake
         * `Pacific/Wallis` - Pacific/Wallis
+    Topo:
+      type: object
+      description: A record stays at its crag, and its sector is one of that crag's.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        crag:
+          type: string
+          format: uuid
+        sector:
+          type: string
+          format: uuid
+          nullable: true
+        image:
+          type: string
+          format: uuid
+          description: One of the photos on the crag's location (`/api/images/`).
+        photo:
+          allOf:
+          - $ref: '#/components/schemas/ContentImage'
+          readOnly: true
+          nullable: true
+          description: Null when its Immich connection is gone.
+        name:
+          type: string
+          maxLength: 200
+        position:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopoLine'
+          readOnly: true
+      required:
+      - crag
+      - id
+      - image
+      - lines
+      - photo
+    TopoLine:
+      type: object
+      properties:
+        route:
+          type: string
+          format: uuid
+        points:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+              maximum: 1
+              minimum: 0
+            maxItems: 2
+            minItems: 2
+          description: 'The line from bottom to top: [x, y] pairs, 0 to 1, from the
+            top left corner of the photo.'
+          maxItems: 500
+        markers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopoMarker'
+      required:
+      - points
+      - route
+    TopoLineRequest:
+      type: object
+      properties:
+        route:
+          type: string
+          format: uuid
+        points:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+              maximum: 1
+              minimum: 0
+            maxItems: 2
+            minItems: 2
+          description: 'The line from bottom to top: [x, y] pairs, 0 to 1, from the
+            top left corner of the photo.'
+          maxItems: 500
+        markers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopoMarkerRequest'
+      required:
+      - points
+      - route
+    TopoLinesRequest:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopoLineRequest'
+      required:
+      - lines
+    TopoMarker:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/TopoMarkerEnum'
+        x:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+        y:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+      required:
+      - type
+      - x
+      - y
+    TopoMarkerEnum:
+      enum:
+      - bolt
+      - anchor
+      - start
+      - top
+      - crux
+      type: string
+      description: |-
+        * `bolt` - Bolt
+        * `anchor` - Anchor or belay
+        * `start` - Start
+        * `top` - Top
+        * `crux` - Crux
+    TopoMarkerRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/TopoMarkerEnum'
+        x:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+        y:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+      required:
+      - type
+      - x
+      - y
+    TopoRequest:
+      type: object
+      description: A record stays at its crag, and its sector is one of that crag's.
+      properties:
+        crag:
+          type: string
+          format: uuid
+        sector:
+          type: string
+          format: uuid
+          nullable: true
+        image:
+          type: string
+          format: uuid
+          description: One of the photos on the crag's location (`/api/images/`).
+        name:
+          type: string
+          maxLength: 200
+        position:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - crag
+      - image
     TrackPhoto:
       type: object
       properties:
@@ -28156,6 +30928,9 @@ tags:
   description: Dated visits to a location.
 - name: Activities
   description: Recorded activities (a hike, a ride) with optional GPX tracks.
+- name: Climbing
+  description: Crags with their sectors, routes and topos (route lines drawn on a
+    photo), and your logbook of ascents.
 - name: Trails
   description: Links to trails, optionally from a Wanderer server.
 - name: Categories & tags

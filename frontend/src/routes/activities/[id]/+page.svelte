@@ -24,6 +24,7 @@
 		metersPerSecondToSpeed,
 		parseDuration
 	} from '#lib/components/activities/activityForm.js';
+	import SessionClimbs from '#lib/components/climbing/SessionClimbs.svelte';
 	import DeleteWarning from '#lib/components/DeleteWarning.svelte';
 	import DetailCard from '#lib/components/detail/DetailCard.svelte';
 	import DetailHeader from '#lib/components/detail/DetailHeader.svelte';
@@ -285,6 +286,22 @@
 		<p class="rounded-box border border-base-300 bg-base-100 p-6 text-center text-base-content/70">
 			{$t('activities.no_track')}
 		</p>
+	{/if}
+
+	{#if mine && activity.visit_location}
+		{#key activity.id}
+			<SessionClimbs
+				activity={activity.id}
+				location={activity.visit_location}
+				climbing={[
+					'RockClimbing',
+					'Bouldering',
+					'ViaFerrata',
+					'IceClimbing',
+					'Mountaineering'
+				].includes(activity.sport_type ?? '')}
+			/>
+		{/key}
 	{/if}
 
 	{#if activity.visit && (data.images.length > 0 || (mine && data.hasImmich && series))}

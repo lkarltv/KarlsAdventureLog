@@ -21,7 +21,8 @@ def _with_signs(*bases):
 
 _ALPINE = ('F', 'F+', *_with_signs('PD', 'AD', 'D', 'TD'), 'ED-', 'ED', 'ED+')
 _FRENCH = (
-    '1', '2', '3', '3+', '4a', '4b', '4c', '5a', '5a+', '5b', '5b+', '5c', '5c+',
+    # Guidebooks also give easy routes a number alone.
+    '1', '2', '3', '3+', '4', '4a', '4b', '4+', '4c', '5', '5a', '5a+', '5b', '5b+', '5+', '5c', '5c+',
     *(f'{number}{letter}{sign}' for number in (6, 7, 8, 9) for letter in 'abc' for sign in ('', '+')),
 )
 _FONT = (

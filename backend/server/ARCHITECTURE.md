@@ -13,10 +13,11 @@ dependencies point, and how to find your way from a URL to the code and its test
 | `adventures`       | The product: locations, collections, trips and their day plan, transport, lodging, notes, media, comments, sharing, backups.                                                                                                                                                                                |
 | `users`            | Accounts, sign-in and API keys, public profiles, invitations.                                                                                                                                                                                                                                               |
 | `integrations`     | Immich, Strava, Wanderer and Endurain.                                                                                                                                                                                                                                                                      |
+| `mountains`        | Climbing: crags, sectors, routes, topos and the logbook of ascents. Hangs off locations, photos and activities; adds its own section to account backups (`adventures/services/backup/extensions.py`).                                                                                                       |
 | `billing`, `cloud` | Stripe and hosted-mode access. Only active in cloud deployments.                                                                                                                                                                                                                                            |
 | `main`             | The project: settings, root URLs, sessions.                                                                                                                                                                                                                                                                 |
 
-Dependencies point **down** this list: `main` -> `cloud`/`billing` -> `users`/`integrations` -> `adventures` ->
+Dependencies point **down** this list: `main` -> `cloud`/`billing` -> `users`/`integrations`/`mountains` -> `adventures` ->
 `worldtravel`/`jobs` -> `core`. `.importlinter` enforces it in CI (`lint-imports`). There are two deliberate
 exceptions, both listed there: `adventures` reaches `integrations` only through `integrations/facade.py`,
 and a place embeds its owner's profile from `users.serializers`.

@@ -67,6 +67,7 @@
 	import Speedometer from '~icons/mdi/map-marker-distance';
 	import TrendingUp from '~icons/mdi/trending-up';
 	import DetailHeader from '#lib/components/detail/DetailHeader.svelte';
+	import CragLink from '#lib/components/climbing/CragLink.svelte';
 	import DetailCard from '#lib/components/detail/DetailCard.svelte';
 	import DetailFact from '#lib/components/detail/DetailFact.svelte';
 	import LocationCollectionChips from '#lib/components/collections/LocationCollectionChips.svelte';
@@ -659,6 +660,7 @@
 			{#if menuActions.length > 0}
 				<Menu label={$t('detail.more')} busy={isLoadingDeletePreview}>
 					{#snippet children({ close })}
+						{#if isOwnPlace && adventure}<CragLink location={adventure.id} {close} />{/if}
 						{#each menuActions as action (action)}
 							{#if action === 'manage_visits'}
 								<li>

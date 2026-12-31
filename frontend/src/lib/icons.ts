@@ -1,6 +1,7 @@
 import type { Component } from 'svelte';
 import AccountGroup from '~icons/mdi/account-group';
 import Calendar from '~icons/mdi/calendar';
+import Carabiner from '~icons/mdi/carabiner';
 import Earth from '~icons/mdi/earth';
 import FolderMultiple from '~icons/mdi/folder-multiple';
 import Home from '~icons/mdi/home';
@@ -14,6 +15,7 @@ export const sectionIcons = {
 	collections: FolderMultiple,
 	locations: MapMarker,
 	activities: Hiking,
+	climbing: Carabiner,
 	map: Map,
 	worldtravel: Earth,
 	calendar: Calendar,
