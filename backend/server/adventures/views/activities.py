@@ -28,7 +28,7 @@ from adventures.serializers.collection import TripVisitSerializer
 from adventures.serializers.day_plan import TRIP_VISIT_HELP, DayDateField, LogVisitSerializer
 from adventures.services import travelers
 from adventures.services.activities import analyze_track, prepare_activity_file, read_track, track_to_gpx
-from adventures.services.activities.line import activity_line, speeds
+from adventures.services.activities.line import activity_line, series
 from adventures.services.activity_import import import_activity, log_session
 from adventures.services.outing_log import (
     ORDERINGS,
@@ -289,11 +289,7 @@ class ActivityViewSet(viewsets.ModelViewSet):
         line = activity_line(self.get_object())
         if line is None:
             raise APIError('This activity has no track.', code='activity.no_track', status=404)
-        return Response({
-            'latitude': line.lat, 'longitude': line.lon, 'distance': [round(value, 1) for value in line.distance],
-            'seconds': [moment - line.time[0] if line.timed else None for moment in line.time],
-            'elevation': line.ele, 'heart_rate': line.heart_rate, 'cadence': line.cadence, 'speed': speeds(line),
-        })
+        return Response(series(line))
 
     @extend_schema(responses={200: GradeSystemsSerializer})
     @action(detail=False, methods=['get'], url_path='grade-systems', pagination_class=None)

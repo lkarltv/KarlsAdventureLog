@@ -25,6 +25,7 @@
 		parseDuration
 	} from '#lib/components/activities/activityForm.js';
 	import SessionClimbs from '#lib/components/climbing/SessionClimbs.svelte';
+	import TrackPeaks from '#lib/components/peaks/TrackPeaks.svelte';
 	import DeleteWarning from '#lib/components/DeleteWarning.svelte';
 	import DetailCard from '#lib/components/detail/DetailCard.svelte';
 	import DetailHeader from '#lib/components/detail/DetailHeader.svelte';
@@ -100,9 +101,6 @@
 			? series.longitude.map((lon, index) => [lon, series.latitude[index]] as [number, number])
 			: []
 	);
-	// By value: a reload brings the same start in a new array, and the map would move back to it.
-	const start = $derived(line[0]?.join() ?? '');
-	const center = $derived(start.split(',').map(Number) as [number, number]);
 	const track = $derived({
 		type: 'Feature' as const,
 		properties: {},
@@ -241,7 +239,7 @@
 	{#if series && line.length > 1}
 		<div class="grid gap-4 lg:grid-cols-2">
 			<DetailMap
-				{center}
+				center={line[0]}
 				fitPoints={line}
 				mapClass="h-80 w-full lg:h-full lg:min-h-112"
 				bind:basemapType
@@ -286,6 +284,23 @@
 		<p class="rounded-box border border-base-300 bg-base-100 p-6 text-center text-base-content/70">
 			{$t('activities.no_track')}
 		</p>
+	{/if}
+
+	{#if mine && series}
+		{#key activity.id}
+			<TrackPeaks
+				activity={activity.id}
+				timezone={activity.timezone || localTimeZone()}
+				look={[
+					'Hike',
+					'TrailRun',
+					'Mountaineering',
+					'ViaFerrata',
+					'Snowshoe',
+					'BackcountrySki'
+				].includes(activity.sport_type ?? '')}
+			/>
+		{/key}
 	{/if}
 
 	{#if mine && activity.visit_location}

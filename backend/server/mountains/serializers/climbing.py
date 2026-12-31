@@ -1,6 +1,5 @@
 """How crags, routes, topos and ascents look over the API."""
 
-from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -10,24 +9,13 @@ from adventures.utils.grades import GRADE_SYSTEM_CHOICES, french_equivalent
 from mountains.models import Ascent, ClimbingRoute, Crag, Sector, Topo, TopoLine
 from mountains.services.climbing import best_style, grade_fields
 
+from .common import OwnedField, not_in_the_future
+
 __all__ = [
     'AscentQuerySerializer', 'AscentSerializer', 'ClimbingRouteSerializer', 'ClimbingStatsQuerySerializer',
     'ClimbingStatsSerializer', 'CragCreateSerializer', 'CragListQuerySerializer', 'CragListSerializer', 'CragSerializer',
     'RouteQuerySerializer', 'RoutesAddSerializer', 'SectorSerializer', 'TopoLinesSerializer', 'TopoSerializer',
 ]
-
-
-class OwnedField(serializers.PrimaryKeyRelatedField):
-    """The id of one of the user's own records; anyone else's does not exist."""
-
-    def __init__(self, owner='user', **kwargs):
-        self.owner = owner
-        super().__init__(**kwargs)
-
-    def get_queryset(self):
-        request = self.context.get('request')
-        rows = super().get_queryset()
-        return rows.filter(**{self.owner: request.user}) if request else rows.none()
 
 
 class SameCragMixin:
@@ -73,10 +61,7 @@ class AscentSerializer(serializers.ModelSerializer):
         ]
 
     def validate_date(self, value):
-        # A day ahead somewhere on earth is still today there.
-        if value > timezone.now().date() + timezone.timedelta(days=1):
-            raise serializers.ValidationError('An ascent cannot be in the future.')
-        return value
+        return not_in_the_future(value)
 
     def validate_route(self, value):
         if self.instance is not None and value != self.instance.route:

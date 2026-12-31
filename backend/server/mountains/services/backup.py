@@ -1,5 +1,5 @@
 """
-The user's crags in a whole-account backup.
+The user's crags, peaks and traverses in a whole-account backup.
 
 A crag names its place by the place's number in the file, a topo its photo by its position among the
 place's photos, and an ascent its recording by the visit and the position there.
@@ -7,7 +7,8 @@ place's photos, and an ascent its recording by the visit and the position there.
 
 from adventures.models import ContentImage
 from adventures.services.backup.extensions import BackupSection
-from mountains.models import Ascent, ClimbingRoute, Crag, Sector, Topo, TopoLine
+from core.geo import make_point
+from mountains.models import Ascent, ClimbingRoute, Crag, Peak, Sector, Summit, Topo, TopoLine, Traverse
 
 CRAG_FIELDS = ('approach', 'approach_minutes', 'descent', 'aspect', 'rock')
 SECTOR_FIELDS = ('name', 'notes', 'position')
@@ -100,10 +101,14 @@ def _restore_route(restorer, crag, sectors, data):
     route = ClimbingRoute.objects.create(crag=crag, sector=_at(sectors, data.get('sector')), **_known(data, ROUTE_FIELDS))
     for row in data.get('ascents') or []:
         Ascent.objects.create(
-            route=route, date=row['date'], activity=restorer.activities.get(tuple(row.get('activity') or ())),
+            route=route, date=row['date'], activity=_recording(restorer, row.get('activity')),
             **_known(row, ASCENT_FIELDS),
         )
     return route
+
+
+def _recording(restorer, ref):
+    return restorer.activities.get(tuple(ref or ()))
 
 
 def _at(rows, index):
@@ -111,3 +116,66 @@ def _at(rows, index):
 
 
 CLIMBING = BackupSection(export=export_climbing, restore=restore_climbing)
+
+
+PEAK_FIELDS = ('name', 'elevation', 'osm_id', 'notes')
+SUMMIT_FIELDS = ('source', 'notes')
+TRAVERSE_FIELDS = ('name', 'notes')
+
+
+def export_peaks(exporter):
+    return [
+        {
+            **_pick(peak, PEAK_FIELDS), 'latitude': peak.coordinates.y, 'longitude': peak.coordinates.x,
+            'summits': [
+                {
+                    'date': summit.date.isoformat(), 'time': summit.time.isoformat() if summit.time else None,
+                    **_pick(summit, SUMMIT_FIELDS), 'activity': exporter.activity_refs.get(summit.activity_id),
+                }
+                for summit in peak.summits.order_by('date', 'time', 'created_at', 'pk')
+            ],
+        }
+        for peak in Peak.objects.filter(user=exporter.user).order_by('created_at', 'pk')
+    ]
+
+
+def restore_peaks(restorer, rows):
+    for data in rows:
+        peak = Peak.objects.create(
+            user=restorer.user, coordinates=make_point(data['longitude'], data['latitude']), **_known(data, PEAK_FIELDS),
+        )
+        for row in data.get('summits') or []:
+            Summit.objects.create(
+                peak=peak, date=row['date'], time=row.get('time'), activity=_recording(restorer, row.get('activity')),
+                **_known(row, SUMMIT_FIELDS),
+            )
+    restorer.summary['peaks'] = len(rows)
+
+
+def export_traverses(exporter):
+    return [
+        {
+            **_pick(traverse, TRAVERSE_FIELDS),
+            'activities': sorted(
+                exporter.activity_refs[pk] for pk in traverse.activities.values_list('pk', flat=True)
+                if pk in exporter.activity_refs
+            ),
+        }
+        for traverse in Traverse.objects.filter(user=exporter.user).order_by('created_at', 'pk')
+    ]
+
+
+def restore_traverses(restorer, rows):
+    for data in rows:
+        traverse = Traverse.objects.create(user=restorer.user, **_known(data, TRAVERSE_FIELDS))
+        found = [_recording(restorer, ref) for ref in data.get('activities') or []]
+        traverse.activities.set([activity for activity in found if activity])
+    restorer.summary['traverses'] = len(rows)
+
+
+PEAKS = BackupSection(
+    export=export_peaks, restore=restore_peaks, clear=lambda user: Peak.objects.filter(user=user).delete(),
+)
+TRAVERSES = BackupSection(
+    export=export_traverses, restore=restore_traverses, clear=lambda user: Traverse.objects.filter(user=user).delete(),
+)

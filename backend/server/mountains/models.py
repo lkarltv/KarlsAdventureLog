@@ -1,13 +1,14 @@
 """
-Crags, the routes on them, topos and the ascents logged.
+Climbing (crags, the routes on them, topos and ascents), and peaks with their summits, and traverses.
 
 A crag is one of the user's places (a ``Location``) with climbing on it, so its position, photos,
-visits and tags are the place's own. All of it belongs to the place's owner and is seen by them only.
+visits and tags are the place's own. Everything here is seen by its owner only.
 """
 
 import uuid
 
 from django.conf import settings
+from django.contrib.gis.db.models import PointField
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -158,3 +159,51 @@ class Ascent(Row):
 SENDS = (Ascent.Style.ONSIGHT, Ascent.Style.FLASH, Ascent.Style.REDPOINT)
 # Best first.
 STYLE_ORDER = tuple(Ascent.Style.values)
+
+
+class Peak(Row):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='peaks')
+    name = models.CharField(max_length=200)
+    elevation = models.IntegerField(null=True, blank=True, help_text='Meters.')
+    coordinates = PointField(srid=4326)
+    # The peak on OpenStreetMap, when it was found there.
+    osm_id = models.BigIntegerField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ('name', 'pk')
+        constraints = [models.UniqueConstraint(fields=['user', 'osm_id'], name='one_peak_per_osm_id')]
+
+    def __str__(self):
+        return self.name
+
+
+class Summit(Row):
+    """One time on a peak."""
+
+    class Source(models.TextChoices):
+        TRACK = 'track', 'Found on a track'
+        MANUAL = 'manual', 'Entered'
+
+    peak = models.ForeignKey(Peak, on_delete=models.CASCADE, related_name='summits')
+    date = models.DateField()
+    time = models.DateTimeField(null=True, blank=True)
+    source = models.CharField(max_length=10, choices=Source.choices, default=Source.MANUAL)
+    notes = models.TextField(blank=True)
+    activity = models.ForeignKey(Activity, on_delete=models.SET_NULL, null=True, blank=True, related_name='summits')
+
+    class Meta:
+        ordering = ('-date', '-time', 'pk')
+        constraints = [models.UniqueConstraint(fields=['peak', 'activity'], name='one_summit_per_peak_and_activity')]
+
+
+class Traverse(Row):
+    """Several recordings that were one outing, such as a hut-to-hut tour or a day with a restarted watch."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='traverses')
+    name = models.CharField(max_length=200)
+    notes = models.TextField(blank=True)
+    activities = models.ManyToManyField(Activity, related_name='traverses', blank=True)
+
+    def __str__(self):
+        return self.name

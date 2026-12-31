@@ -111,6 +111,8 @@ TAGS = [
     {'name': 'Activities', 'description': 'Recorded activities (a hike, a ride) with optional GPX tracks.'},
     {'name': 'Climbing', 'description': 'Crags with their sectors, routes and topos (route lines drawn on a photo), '
      'and your logbook of ascents.'},
+    {'name': 'Peaks', 'description': 'Your summit log, the peaks a recording went over, and traverses made of several '
+     'recordings.'},
     {'name': 'Trails', 'description': 'Links to trails, optionally from a Wanderer server.'},
     {'name': 'Categories & tags', 'description': 'Your location categories and the tags used on your locations.'},
     {'name': 'Collections', 'description': 'Folders and trips that group places and plans.'},

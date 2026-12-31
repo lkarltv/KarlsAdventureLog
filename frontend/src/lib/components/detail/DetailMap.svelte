@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import FullMap from '#lib/components/map/FullMap.svelte';
 	import MapFloatingControls from '#lib/components/map/MapFloatingControls.svelte';
 	import MapTrackLayerControls from '#lib/components/map/MapTrackLayerControls.svelte';
@@ -44,6 +44,10 @@
 	let map: any = $state(undefined);
 	let showImagePins = $state(true);
 
+	// With points to fit, `center` is only where the map starts: a later one would undo the fit.
+	const firstCenter = untrack(() => center);
+	const mapCenter = $derived(fitPoints && fitPoints.length > 1 ? firstCenter : center);
+
 	// Fit once the map exists, and again only when the points themselves change.
 	let fitKey = $derived(fitPoints && fitPoints.length > 1 ? JSON.stringify(fitPoints) : null);
 	// Moving the map runs the effect again, so it has to know what it did.
@@ -54,6 +58,8 @@
 		Object.assign(fitted, { map, key: fitKey });
 		const points = fitPoints;
 		const fit = () => {
+			// It misses a change of its own size that comes before its first look at it.
+			map.resize?.();
 			const lngs = points.map((p) => p[0]);
 			const lats = points.map((p) => p[1]);
 			try {
@@ -81,7 +87,7 @@
 
 <!-- The same map frame, controls, and photo pins on every detail page. -->
 <div class={bordered ? 'overflow-hidden rounded-xl border border-base-300' : ''}>
-	<FullMap bind:map bind:basemapType {mapClass} {center} {zoom}>
+	<FullMap bind:map bind:basemapType {mapClass} center={mapCenter} {zoom}>
 		{#snippet overlayControls({ map, fullscreenTarget })}
 			<div class="pointer-events-none absolute inset-0 z-20">
 				<MapTrackLayerControls

@@ -3709,6 +3709,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/peaks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List peaks
+         * @description Peaks you climbed or want to, with your summits.
+         */
+        get: operations["peaks_list"];
+        put?: never;
+        /**
+         * Create a peak
+         * @description Every recording of yours that goes within 60 meters of it is logged as a summit, those you have and those to come. The ones you have are looked through in the background.
+         */
+        post: operations["peaks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/peaks/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a peak
+         * @description Peaks you climbed or want to, with your summits.
+         */
+        get: operations["peaks_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a peak
+         * @description Peaks you climbed or want to, with your summits.
+         */
+        delete: operations["peaks_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a peak
+         * @description Peaks you climbed or want to, with your summits.
+         */
+        patch: operations["peaks_partial_update"];
+        trace?: never;
+    };
+    "/api/peaks/on-track/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Peaks a recording went over
+         * @description `GET` finds the named peaks on OpenStreetMap within 60 meters of the track, in the order they were
+         *     reached. `POST` logs the chosen ones as summits, and keeps the peaks.
+         */
+        get: operations["peaks_on_track_get"];
+        put?: never;
+        /**
+         * Peaks a recording went over
+         * @description `GET` finds the named peaks on OpenStreetMap within 60 meters of the track, in the order they were
+         *     reached. `POST` logs the chosen ones as summits, and keeps the peaks.
+         */
+        post: operations["peaks_on_track_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/places/description/": {
         parameters: {
             query?: never;
@@ -3953,6 +4031,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/summits/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List summits
+         * @description Your summit log, newest first.
+         */
+        get: operations["summits_list"];
+        put?: never;
+        /**
+         * Create a summit
+         * @description Your summit log, newest first.
+         */
+        post: operations["summits_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/summits/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a summit
+         * @description Your summit log, newest first.
+         */
+        get: operations["summits_retrieve"];
+        /**
+         * Replace a summit
+         * @description Your summit log, newest first.
+         */
+        put: operations["summits_update"];
+        post?: never;
+        /**
+         * Delete a summit
+         * @description Your summit log, newest first.
+         */
+        delete: operations["summits_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a summit
+         * @description Your summit log, newest first.
+         */
+        patch: operations["summits_partial_update"];
+        trace?: never;
+    };
     "/api/tags/": {
         parameters: {
             query?: never;
@@ -4095,6 +4229,79 @@ export interface paths {
          *     A journey in a collection belongs to the collection owner and can be changed by its editors.
          */
         patch: operations["transportations_partial_update"];
+        trace?: never;
+    };
+    "/api/traverses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List traverses
+         * @description Several recordings that were one outing, such as a tour from hut to hut. Deleting one keeps the recordings.
+         */
+        get: operations["traverses_list"];
+        put?: never;
+        /**
+         * Create a traverse
+         * @description Several recordings that were one outing, such as a tour from hut to hut. Deleting one keeps the recordings.
+         */
+        post: operations["traverses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/traverses/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a traverse
+         * @description Several recordings that were one outing, such as a tour from hut to hut. Deleting one keeps the recordings.
+         */
+        get: operations["traverses_retrieve"];
+        /**
+         * Replace a traverse
+         * @description Several recordings that were one outing, such as a tour from hut to hut. Deleting one keeps the recordings.
+         */
+        put: operations["traverses_update"];
+        post?: never;
+        /**
+         * Delete a traverse
+         * @description Several recordings that were one outing, such as a tour from hut to hut. Deleting one keeps the recordings.
+         */
+        delete: operations["traverses_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a traverse
+         * @description Several recordings that were one outing, such as a tour from hut to hut. Deleting one keeps the recordings.
+         */
+        patch: operations["traverses_partial_update"];
+        trace?: never;
+    };
+    "/api/traverses/{id}/series/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tracks of a traverse one after another, for charts */
+        get: operations["traverses_series"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/users/": {
@@ -8516,6 +8723,11 @@ export interface components {
             /** @description The location's `trip_visit` now, as the trip's `locations` carry it; null off a trip. */
             trip_visit: components["schemas"]["TripVisit"] | null;
         };
+        LogPeaksRequest: {
+            /** Format: uuid */
+            activity: string;
+            osm_ids: number[];
+        };
         LogVisitRequest: {
             /**
              * Format: date
@@ -8980,6 +9192,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Region"][];
         };
+        PaginatedSummitList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Summit"][];
+        };
         PaginatedUltraSlimCollectionList: {
             /** @example 123 */
             count: number;
@@ -9280,6 +9507,22 @@ export interface components {
             /** Format: uuid */
             collection?: string | null;
         };
+        /**
+         * @description Mixin for serializers with a single `coordinates` PointField on the model.
+         *
+         *     Declares writable `latitude` and `longitude` on the serializer; maps them to
+         *     `coordinates` in validated_data before create/update.
+         */
+        PatchedPeakRequest: {
+            name?: string;
+            /** @description Meters. */
+            elevation?: number | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
+            notes?: string;
+        };
         /** @description A record stays at its crag, and its sector is one of that crag's. */
         PatchedSectorRequest: {
             /** Format: uuid */
@@ -9287,6 +9530,17 @@ export interface components {
             name?: string;
             notes?: string;
             position?: number;
+        };
+        PatchedSummitRequest: {
+            /** Format: uuid */
+            peak?: string;
+            /** Format: date */
+            date?: string;
+            /** Format: date-time */
+            time?: string | null;
+            notes?: string;
+            /** Format: uuid */
+            activity?: string | null;
         };
         /** @description A record stays at its crag, and its sector is one of that crag's. */
         PatchedTopoRequest: {
@@ -9353,6 +9607,12 @@ export interface components {
             start_code?: string | null;
             end_code?: string | null;
         };
+        PatchedTraverseRequest: {
+            name?: string;
+            notes?: string;
+            /** @description The recordings it is made of. Their dates decide the order. */
+            activity_ids?: string[];
+        };
         /** @description A visit to a location: when, who went, its rating, cost and notes, and its photos, files and activities. */
         PatchedVisitRequest: {
             /** Format: date-time */
@@ -9382,6 +9642,96 @@ export interface components {
         PatchedWandererIntegrationRequest: {
             server_url?: string;
             api_key?: string;
+        };
+        /**
+         * @description Mixin for serializers with a single `coordinates` PointField on the model.
+         *
+         *     Declares writable `latitude` and `longitude` on the serializer; maps them to
+         *     `coordinates` in validated_data before create/update.
+         */
+        Peak: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** @description Meters. */
+            elevation?: number | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
+            readonly osm_id: number | null;
+            notes?: string;
+            readonly summits: components["schemas"]["Summit"][];
+        };
+        /**
+         * @description Mixin for serializers with a single `coordinates` PointField on the model.
+         *
+         *     Declares writable `latitude` and `longitude` on the serializer; maps them to
+         *     `coordinates` in validated_data before create/update.
+         */
+        PeakList: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** @description Meters. */
+            elevation?: number | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
+            /** Format: int64 */
+            osm_id?: number | null;
+            notes?: string;
+            readonly summit_count: number;
+            /** Format: date */
+            readonly first_summit: string | null;
+            /** Format: date */
+            readonly last_summit: string | null;
+        };
+        PeakOnTrack: {
+            osm_id: number;
+            name: string;
+            /** @description Meters. */
+            elevation: number | null;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /**
+             * Format: double
+             * @description Meters between the peak and the track.
+             */
+            off_track: number;
+            /**
+             * Format: double
+             * @description Meters from the start of the track.
+             */
+            distance: number;
+            /** Format: date-time */
+            time: string | null;
+            /**
+             * Format: uuid
+             * @description Yours, if you keep it.
+             */
+            peak?: string | null;
+            /** @description This recording already counts as a summit of it. */
+            logged: boolean;
+        };
+        /**
+         * @description Mixin for serializers with a single `coordinates` PointField on the model.
+         *
+         *     Declares writable `latitude` and `longitude` on the serializer; maps them to
+         *     `coordinates` in validated_data before create/update.
+         */
+        PeakRequest: {
+            name: string;
+            /** @description Meters. */
+            elevation?: number | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
+            notes?: string;
         };
         PhotoSuggestion: {
             /** Format: double */
@@ -10392,6 +10742,40 @@ export interface components {
          * @enum {string}
          */
         SubscriptionStatusEnum: "trial" | "active" | "canceled" | "past_due";
+        Summit: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            peak: string;
+            readonly peak_name: string;
+            readonly elevation: number | null;
+            /** Format: date */
+            date: string;
+            /** Format: date-time */
+            time?: string | null;
+            readonly source: components["schemas"]["SummitSourceEnum"];
+            notes?: string;
+            /** Format: uuid */
+            activity?: string | null;
+            readonly activity_name: string | null;
+        };
+        SummitRequest: {
+            /** Format: uuid */
+            peak: string;
+            /** Format: date */
+            date: string;
+            /** Format: date-time */
+            time?: string | null;
+            notes?: string;
+            /** Format: uuid */
+            activity?: string | null;
+        };
+        /**
+         * @description * `track` - Found on a track
+         *     * `manual` - Entered
+         * @enum {string}
+         */
+        SummitSourceEnum: "track" | "manual";
         SunTimes: {
             /** Format: date */
             date: string;
@@ -11160,6 +11544,76 @@ export interface components {
             first_name: string;
             last_name: string;
             readonly profile_pic: string | null;
+        };
+        Traverse: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            notes?: string;
+            /** @description In the order they were made. */
+            readonly activities: components["schemas"]["LoggedActivity"][];
+            readonly totals: components["schemas"]["TraverseTotals"];
+        };
+        TraversePart: {
+            /** Format: uuid */
+            activity: string;
+            name: string;
+            /** @description Its first position in the columns. */
+            start: number;
+        };
+        TraverseRequest: {
+            name: string;
+            notes?: string;
+            /** @description The recordings it is made of. Their dates decide the order. */
+            activity_ids?: string[];
+        };
+        /** @description The tracks of a traverse one after another. Distance and time run on; the nights between do not count. */
+        TraverseSeries: {
+            latitude: number[];
+            longitude: number[];
+            /** @description Meters from the start. */
+            distance: number[];
+            /** @description Since the start. */
+            seconds: (number | null)[];
+            /** @description Meters. */
+            elevation: (number | null)[];
+            heart_rate: (number | null)[];
+            cadence: (number | null)[];
+            /** @description m/s, over a minute. */
+            speed: (number | null)[];
+            parts: components["schemas"]["TraversePart"][];
+        };
+        TraverseTotals: {
+            count: number;
+            /**
+             * Format: double
+             * @description Meters.
+             */
+            distance: number;
+            /**
+             * Format: double
+             * @description Meters.
+             */
+            elevation_gain: number;
+            /**
+             * Format: double
+             * @description Meters.
+             */
+            elevation_loss: number;
+            /** Format: double */
+            moving_seconds: number;
+            /**
+             * Format: double
+             * @description Meters.
+             */
+            highest: number | null;
+            /** Format: date-time */
+            start_date: string | null;
+            /**
+             * Format: date-time
+             * @description When the last recording started.
+             */
+            end_date: string | null;
         };
         /**
          * @description * `upcoming` - upcoming
@@ -24663,6 +25117,352 @@ export interface operations {
             };
         };
     };
+    peaks_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeakList"][];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    peaks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeakRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PeakRequest"];
+                "multipart/form-data": components["schemas"]["PeakRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Peak"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    peaks_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this peak. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Peak"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    peaks_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this peak. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    peaks_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this peak. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPeakRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPeakRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPeakRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Peak"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    peaks_on_track_get: {
+        parameters: {
+            query: {
+                activity: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeakOnTrack"][];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `activity.no_track` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description OpenStreetMap could not be reached. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    peaks_on_track_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogPeaksRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LogPeaksRequest"];
+                "multipart/form-data": components["schemas"]["LogPeaksRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summit"][];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     places_describe: {
         parameters: {
             query: {
@@ -25341,6 +26141,328 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ServerInfo"];
+                };
+            };
+        };
+    };
+    summits_list: {
+        parameters: {
+            query?: {
+                activity?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                peak?: string;
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedSummitList"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    summits_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SummitRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SummitRequest"];
+                "multipart/form-data": components["schemas"]["SummitRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summit"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    summits_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this summit. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summit"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    summits_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this summit. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SummitRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SummitRequest"];
+                "multipart/form-data": components["schemas"]["SummitRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summit"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    summits_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this summit. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    summits_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this summit. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSummitRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSummitRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSummitRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summit"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
@@ -26028,6 +27150,358 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PreconditionFailed"];
                 };
+            };
+        };
+    };
+    traverses_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Traverse"][];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    traverses_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TraverseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TraverseRequest"];
+                "multipart/form-data": components["schemas"]["TraverseRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Traverse"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    traverses_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this traverse. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Traverse"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    traverses_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this traverse. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TraverseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TraverseRequest"];
+                "multipart/form-data": components["schemas"]["TraverseRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Traverse"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    traverses_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this traverse. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    traverses_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this traverse. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTraverseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTraverseRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTraverseRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Traverse"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    traverses_series: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this traverse. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TraverseSeries"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No track to show. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

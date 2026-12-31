@@ -13161,6 +13161,338 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/peaks/:
+    get:
+      operationId: peaks_list
+      description: Peaks you climbed or want to, with your summits.
+      summary: List peaks
+      tags:
+      - Peaks
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PeakList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+    post:
+      operationId: peaks_create
+      description: Every recording of yours that goes within 60 meters of it is logged
+        as a summit, those you have and those to come. The ones you have are looked
+        through in the background.
+      summary: Create a peak
+      tags:
+      - Peaks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeakRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PeakRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PeakRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peak'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/peaks/{id}/:
+    get:
+      operationId: peaks_retrieve
+      description: Peaks you climbed or want to, with your summits.
+      summary: Get a peak
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this peak.
+        required: true
+      tags:
+      - Peaks
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peak'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    patch:
+      operationId: peaks_partial_update
+      description: Peaks you climbed or want to, with your summits.
+      summary: Update a peak
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this peak.
+        required: true
+      tags:
+      - Peaks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPeakRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPeakRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPeakRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peak'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    delete:
+      operationId: peaks_destroy
+      description: Peaks you climbed or want to, with your summits.
+      summary: Delete a peak
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this peak.
+        required: true
+      tags:
+      - Peaks
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/peaks/on-track/:
+    get:
+      operationId: peaks_on_track_get
+      description: |-
+        `GET` finds the named peaks on OpenStreetMap within 60 meters of the track, in the order they were
+        reached. `POST` logs the chosen ones as summits, and keeps the peaks.
+      summary: Peaks a recording went over
+      parameters:
+      - in: query
+        name: activity
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Peaks
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PeakOnTrack'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '404':
+          description: '`activity.no_track`'
+        '502':
+          description: OpenStreetMap could not be reached.
+    post:
+      operationId: peaks_on_track_post
+      description: |-
+        `GET` finds the named peaks on OpenStreetMap within 60 meters of the track, in the order they were
+        reached. `POST` logs the chosen ones as summits, and keeps the peaks.
+      summary: Peaks a recording went over
+      tags:
+      - Peaks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogPeaksRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LogPeaksRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogPeaksRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Summit'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
   /api/places/description/:
     get:
       operationId: places_describe
@@ -13914,6 +14246,332 @@ paths:
               schema:
                 $ref: '#/components/schemas/ServerInfo'
           description: ''
+  /api/summits/:
+    get:
+      operationId: summits_list
+      description: Your summit log, newest first.
+      summary: List summits
+      parameters:
+      - in: query
+        name: activity
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: peak
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: year
+        schema:
+          type: integer
+          maximum: 2200
+          minimum: 1800
+      tags:
+      - Peaks
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSummitList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+    post:
+      operationId: summits_create
+      description: Your summit log, newest first.
+      summary: Create a summit
+      tags:
+      - Peaks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SummitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SummitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SummitRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summit'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/summits/{id}/:
+    get:
+      operationId: summits_retrieve
+      description: Your summit log, newest first.
+      summary: Get a summit
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this summit.
+        required: true
+      tags:
+      - Peaks
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summit'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    put:
+      operationId: summits_update
+      description: Your summit log, newest first.
+      summary: Replace a summit
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this summit.
+        required: true
+      tags:
+      - Peaks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SummitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SummitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SummitRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summit'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    patch:
+      operationId: summits_partial_update
+      description: Your summit log, newest first.
+      summary: Update a summit
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this summit.
+        required: true
+      tags:
+      - Peaks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSummitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSummitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSummitRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summit'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    delete:
+      operationId: summits_destroy
+      description: Your summit log, newest first.
+      summary: Delete a summit
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this summit.
+        required: true
+      tags:
+      - Peaks
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
   /api/tags/:
     get:
       operationId: tags_list
@@ -14614,6 +15272,345 @@ paths:
                 $ref: '#/components/schemas/PreconditionFailed'
           description: The record changed since the `If-Match` version (`precondition_failed`).
             `current` is the record now.
+  /api/traverses/:
+    get:
+      operationId: traverses_list
+      description: Several recordings that were one outing, such as a tour from hut
+        to hut. Deleting one keeps the recordings.
+      summary: List traverses
+      tags:
+      - Peaks
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Traverse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+    post:
+      operationId: traverses_create
+      description: Several recordings that were one outing, such as a tour from hut
+        to hut. Deleting one keeps the recordings.
+      summary: Create a traverse
+      tags:
+      - Peaks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TraverseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TraverseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TraverseRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Traverse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/traverses/{id}/:
+    get:
+      operationId: traverses_retrieve
+      description: Several recordings that were one outing, such as a tour from hut
+        to hut. Deleting one keeps the recordings.
+      summary: Get a traverse
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this traverse.
+        required: true
+      tags:
+      - Peaks
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Traverse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    put:
+      operationId: traverses_update
+      description: Several recordings that were one outing, such as a tour from hut
+        to hut. Deleting one keeps the recordings.
+      summary: Replace a traverse
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this traverse.
+        required: true
+      tags:
+      - Peaks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TraverseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TraverseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TraverseRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Traverse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    patch:
+      operationId: traverses_partial_update
+      description: Several recordings that were one outing, such as a tour from hut
+        to hut. Deleting one keeps the recordings.
+      summary: Update a traverse
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this traverse.
+        required: true
+      tags:
+      - Peaks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTraverseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTraverseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTraverseRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Traverse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    delete:
+      operationId: traverses_destroy
+      description: Several recordings that were one outing, such as a tour from hut
+        to hut. Deleting one keeps the recordings.
+      summary: Delete a traverse
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this traverse.
+        required: true
+      tags:
+      - Peaks
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/traverses/{id}/series/:
+    get:
+      operationId: traverses_series
+      summary: The tracks of a traverse one after another, for charts
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this traverse.
+        required: true
+      tags:
+      - Peaks
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TraverseSeries'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          description: No track to show.
   /api/users/:
     get:
       operationId: users_list
@@ -23783,6 +24780,20 @@ components:
       - item
       - trip_visit
       - visit
+    LogPeaksRequest:
+      type: object
+      properties:
+        activity:
+          type: string
+          format: uuid
+        osm_ids:
+          type: array
+          items:
+            type: integer
+          maxItems: 200
+      required:
+      - activity
+      - osm_ids
     LogVisitRequest:
       type: object
       properties:
@@ -24801,6 +25812,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Region'
+    PaginatedSummitList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Summit'
     PaginatedUltraSlimCollectionList:
       type: object
       required:
@@ -25482,6 +26516,34 @@ components:
           type: string
           format: uuid
           nullable: true
+    PatchedPeakRequest:
+      type: object
+      description: |-
+        Mixin for serializers with a single `coordinates` PointField on the model.
+
+        Declares writable `latitude` and `longitude` on the serializer; maps them to
+        `coordinates` in validated_data before create/update.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        elevation:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: Meters.
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+        notes:
+          type: string
     PatchedSectorRequest:
       type: object
       description: A record stays at its crag, and its sector is one of that crag's.
@@ -25499,6 +26561,25 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+    PatchedSummitRequest:
+      type: object
+      properties:
+        peak:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+        activity:
+          type: string
+          format: uuid
+          nullable: true
     PatchedTopoRequest:
       type: object
       description: A record stays at its crag, and its sector is one of that crag's.
@@ -25663,6 +26744,23 @@ components:
           type: string
           nullable: true
           maxLength: 100
+    PatchedTraverseRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        notes:
+          type: string
+        activity_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+          description: The recordings it is made of. Their dates decide the order.
     PatchedVisitRequest:
       type: object
       description: 'A visit to a location: when, who went, its rating, cost and notes,
@@ -25745,6 +26843,184 @@ components:
           type: string
           writeOnly: true
           minLength: 1
+    Peak:
+      type: object
+      description: |-
+        Mixin for serializers with a single `coordinates` PointField on the model.
+
+        Declares writable `latitude` and `longitude` on the serializer; maps them to
+        `coordinates` in validated_data before create/update.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        elevation:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: Meters.
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+        osm_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        notes:
+          type: string
+        summits:
+          type: array
+          items:
+            $ref: '#/components/schemas/Summit'
+          readOnly: true
+      required:
+      - id
+      - name
+      - osm_id
+      - summits
+    PeakList:
+      type: object
+      description: |-
+        Mixin for serializers with a single `coordinates` PointField on the model.
+
+        Declares writable `latitude` and `longitude` on the serializer; maps them to
+        `coordinates` in validated_data before create/update.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        elevation:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: Meters.
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+        osm_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+        notes:
+          type: string
+        summit_count:
+          type: integer
+          readOnly: true
+        first_summit:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        last_summit:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+      required:
+      - first_summit
+      - id
+      - last_summit
+      - name
+      - summit_count
+    PeakOnTrack:
+      type: object
+      properties:
+        osm_id:
+          type: integer
+        name:
+          type: string
+        elevation:
+          type: integer
+          nullable: true
+          description: Meters.
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        off_track:
+          type: number
+          format: double
+          description: Meters between the peak and the track.
+        distance:
+          type: number
+          format: double
+          description: Meters from the start of the track.
+        time:
+          type: string
+          format: date-time
+          nullable: true
+        peak:
+          type: string
+          format: uuid
+          nullable: true
+          description: Yours, if you keep it.
+        logged:
+          type: boolean
+          description: This recording already counts as a summit of it.
+      required:
+      - distance
+      - elevation
+      - latitude
+      - logged
+      - longitude
+      - name
+      - off_track
+      - osm_id
+      - time
+    PeakRequest:
+      type: object
+      description: |-
+        Mixin for serializers with a single `coordinates` PointField on the model.
+
+        Declares writable `latitude` and `longitude` on the serializer; maps them to
+        `coordinates` in validated_data before create/update.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        elevation:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: Meters.
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+        notes:
+          type: string
+      required:
+      - name
     PhotoSuggestion:
       type: object
       properties:
@@ -28020,6 +29296,82 @@ components:
         * `active` - Active
         * `canceled` - Canceled
         * `past_due` - Past Due
+    Summit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        peak:
+          type: string
+          format: uuid
+        peak_name:
+          type: string
+          readOnly: true
+        elevation:
+          type: integer
+          readOnly: true
+          nullable: true
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          format: date-time
+          nullable: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SummitSourceEnum'
+          readOnly: true
+        notes:
+          type: string
+        activity:
+          type: string
+          format: uuid
+          nullable: true
+        activity_name:
+          type: string
+          readOnly: true
+          nullable: true
+      required:
+      - activity_name
+      - date
+      - elevation
+      - id
+      - peak
+      - peak_name
+      - source
+    SummitRequest:
+      type: object
+      properties:
+        peak:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+        activity:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - date
+      - peak
+    SummitSourceEnum:
+      enum:
+      - track
+      - manual
+      type: string
+      description: |-
+        * `track` - Found on a track
+        * `manual` - Entered
     SunTimes:
       type: object
       properties:
@@ -29686,6 +31038,178 @@ components:
       - profile_pic
       - username
       - uuid
+    Traverse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        notes:
+          type: string
+        activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoggedActivity'
+          readOnly: true
+          description: In the order they were made.
+        totals:
+          allOf:
+          - $ref: '#/components/schemas/TraverseTotals'
+          readOnly: true
+      required:
+      - activities
+      - id
+      - name
+      - totals
+    TraversePart:
+      type: object
+      properties:
+        activity:
+          type: string
+          format: uuid
+        name:
+          type: string
+        start:
+          type: integer
+          description: Its first position in the columns.
+      required:
+      - activity
+      - name
+      - start
+    TraverseRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        notes:
+          type: string
+        activity_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+          description: The recordings it is made of. Their dates decide the order.
+      required:
+      - name
+    TraverseSeries:
+      type: object
+      description: The tracks of a traverse one after another. Distance and time run
+        on; the nights between do not count.
+      properties:
+        latitude:
+          type: array
+          items:
+            type: number
+            format: double
+        longitude:
+          type: array
+          items:
+            type: number
+            format: double
+        distance:
+          type: array
+          items:
+            type: number
+            format: double
+          description: Meters from the start.
+        seconds:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          description: Since the start.
+        elevation:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          description: Meters.
+        heart_rate:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+        cadence:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+        speed:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          description: m/s, over a minute.
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/TraversePart'
+      required:
+      - cadence
+      - distance
+      - elevation
+      - heart_rate
+      - latitude
+      - longitude
+      - parts
+      - seconds
+      - speed
+    TraverseTotals:
+      type: object
+      properties:
+        count:
+          type: integer
+        distance:
+          type: number
+          format: double
+          description: Meters.
+        elevation_gain:
+          type: number
+          format: double
+          description: Meters.
+        elevation_loss:
+          type: number
+          format: double
+          description: Meters.
+        moving_seconds:
+          type: number
+          format: double
+        highest:
+          type: number
+          format: double
+          nullable: true
+          description: Meters.
+        start_date:
+          type: string
+          format: date-time
+          nullable: true
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the last recording started.
+      required:
+      - count
+      - distance
+      - elevation_gain
+      - elevation_loss
+      - end_date
+      - highest
+      - moving_seconds
+      - start_date
     TripStatusEnum:
       enum:
       - upcoming
@@ -30931,6 +32455,9 @@ tags:
 - name: Climbing
   description: Crags with their sectors, routes and topos (route lines drawn on a
     photo), and your logbook of ascents.
+- name: Peaks
+  description: Your summit log, the peaks a recording went over, and traverses made
+    of several recordings.
 - name: Trails
   description: Links to trails, optionally from a Wanderer server.
 - name: Categories & tags

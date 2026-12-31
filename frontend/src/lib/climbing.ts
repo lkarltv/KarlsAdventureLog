@@ -1,9 +1,7 @@
 /** Crags, routes and the logbook: shapes, choices and requests shared by the climbing pages. */
 
-import { get } from 'svelte/store';
-import { t } from 'svelte-i18n';
-import { apiErrorMessage, type Schemas } from '#lib/api/index.js';
-import { addToast } from '#lib/toasts.js';
+import type { Schemas } from '#lib/api/index.js';
+import { mountainApi } from '#lib/mountains.js';
 
 export type Crag = Schemas['Crag'];
 export type CragSummary = Schemas['CragList'];
@@ -42,27 +40,12 @@ export const isSend = (style: AscentStyle | null | undefined) =>
 
 export const ASPECTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
 
-/**
- * Calls the climbing API. Returns the answer, or null after showing what went wrong.
- * A deletion answers with true.
- */
-export async function climbingApi<T = true>(
-	method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
+/** `mountainApi` for `/api/climbing/`. */
+export const climbingApi = <T = true>(
+	method: Parameters<typeof mountainApi>[0],
 	path: string,
 	body?: unknown
-): Promise<T | null> {
-	const response = await fetch(`/api/climbing/${path}`, {
-		method,
-		...(body === undefined
-			? {}
-			: { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-	}).catch(() => null);
-	if (response?.status === 204) return true as T;
-	const data = await response?.json().catch(() => null);
-	if (response?.ok) return data as T;
-	addToast('error', apiErrorMessage(data, get(t)('climbing.failed')));
-	return null;
-}
+) => mountainApi<T>(method, `climbing/${path}`, body);
 
 export type RouteDraft = {
 	name: string;
