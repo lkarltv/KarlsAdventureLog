@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { ContentImage } from '#lib/types.js';
 	import ImageFrame from '#lib/components/ImageFrame.svelte';
+	import VideoMark from '#lib/components/VideoMark.svelte';
 	import VisitPhotoLabel from '#lib/components/VisitPhotoLabel.svelte';
 
 	interface Props {
@@ -37,6 +38,7 @@
 				/>
 				{#snippet overlays()}
 					<VisitPhotoLabel {image} />
+					{#if image.video}<VideoMark />{/if}
 				{/snippet}
 			</ImageFrame>
 		</button>

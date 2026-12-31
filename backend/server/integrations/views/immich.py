@@ -9,21 +9,26 @@ from rest_framework.response import Response
 from rest_framework.utils.urls import remove_query_param, replace_query_param
 from integrations.serializers import (
     ImmichAssetQuerySerializer, ImmichAssetSerializer, ImmichIntegrationSerializer, ImmichSearchQuerySerializer,
+    PhotosPlacedSerializer, PlacePhotosSerializer, PutAwayPhotosSerializer, TrackPhotoAddSerializer,
+    TrackPhotoQuerySerializer, TrackPhotosAddedSerializer, TrackPhotoSerializer, UntaggedPhotoQuerySerializer,
+    UntaggedPhotosSerializer,
 )
-from core.net import self_hosted_session
 from integrations.errors import IntegrationError
 from integrations.services import server_urls
+from integrations.services import geotag, track_photos
+from integrations.services.immich import REQUEST_TIMEOUT, ImmichError, immich_get, search_assets
 from integrations.models import ImmichIntegration
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny
 import requests
-from adventures.models import ContentImage
+from adventures.models import Activity, ContentImage, Location
 from adventures.access.audience import has_guest_token
 from adventures.access.file_permissions import can_read_content_image
 from adventures.services.places.photos import SAFE_CONTENT_TYPES
 from adventures.throttling import ImageProxyThrottle
-from django.http import HttpResponse
+from django.http import HttpResponse, StreamingHttpResponse
 from core.exceptions import APIError
+from core.net import streaming_self_hosted_session
 from core.pagination import StandardResultsSetPagination
 from core.parsing import as_uuid
 from core.public_url import get_public_url
@@ -32,20 +37,10 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-IMMICH_SEARCH_VISIBILITY = 'timeline'
-# Seconds to wait on the user's Immich server for list/search calls; large libraries can be slow.
-IMMICH_REQUEST_TIMEOUT = 30
+# What a browser plays. Like pictures, nothing it could run goes through.
+PLAYABLE_TYPES = {'video/mp4', 'video/webm', 'video/quicktime', 'video/ogg', 'video/x-matroska', 'video/3gpp'}
 
-def immich_get(url, **kwargs):
-    """GET from an Immich server the user configured. Never dials a metadata or link-local address."""
-    with self_hosted_session() as session:
-        return session.get(url, **kwargs)
-
-
-def immich_post(url, **kwargs):
-    with self_hosted_session() as session:
-        return session.post(url, **kwargs)
-
+IMMICH_REQUEST_TIMEOUT = REQUEST_TIMEOUT
 
 def _server_down():
     return APIError('The Immich server is down or unreachable.', code='immich.server_down', status=503)
@@ -66,7 +61,7 @@ _ASSET_PAGE = inline_serializer('PaginatedImmichAssetList', fields={
 
 
 def _paginated_assets():
-    return OpenApiResponse(_ASSET_PAGE, description='A page of assets (`?page=`, `?page_size=`).')
+    return OpenApiResponse(_ASSET_PAGE, description='A page of assets. Follow `next` for more; `?page_size=` sets how many.')
 
 
 _NOT_CONNECTED = OpenApiResponse(description='You have not connected Immich (`immich.integration_missing`).')
@@ -252,21 +247,16 @@ class ImmichViewSet(viewsets.GenericViewSet):
 
     # -- Browsing ------------------------------------------------------------------------
 
-    def _build_date_range_arguments(self, selected_date, tz_name=None):
+    @staticmethod
+    def _day_bounds(selected_date, tz_name=None):
         """
-        The day ``selected_date`` as Immich's UTC ``takenAfter``/``takenBefore``: local midnight to
-        the next local midnight in ``tz_name`` (a daylight-saving day is 23 or 25 hours), or UTC.
+        The day ``selected_date`` as aware datetimes: local midnight to the next local midnight in
+        ``tz_name`` (a daylight-saving day is 23 or 25 hours), or UTC.
         """
         zone = ZoneInfo(tz_name) if tz_name else dt_timezone.utc
-
-        def utc_midnight(day):
-            local = datetime.combine(day, time.min, tzinfo=zone)
-            return local.astimezone(dt_timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
-
-        return {
-            'takenAfter': utc_midnight(selected_date),
-            'takenBefore': utc_midnight(selected_date + timedelta(days=1)),
-        }
+        return tuple(
+            datetime.combine(day, time.min, tzinfo=zone) for day in (selected_date, selected_date + timedelta(days=1))
+        )
 
     @staticmethod
     def _add_image_urls(integration, items):
@@ -282,67 +272,35 @@ class ImmichViewSet(viewsets.GenericViewSet):
         self._add_image_urls(integration, result_page)
         return paginator.get_paginated_response(result_page)
 
-    def _fetch_immich_search_assets(
-        self,
-        integration,
-        request,
-        arguments,
-        search_type='metadata',
-        not_found_code='immich.no_items_found',
-    ):
+    def _search_page(self, integration, request, not_found_code='immich.no_items_found', **wanted):
         """
-        One page of a search, as one page of Immich's own search.
-
-        Never read further pages to count them: smart search ranks the whole library, so any
-        text "matches" every photo in it.
+        One page of a search. ``next`` carries Immich's own cursor. A ``page`` number still works, on
+        servers that page that way.
         """
         paginator = self.pagination_class()
-        page_param = paginator.page_query_param
         size = paginator.get_page_size(request)
-        try:
-            page = int(request.query_params.get(page_param, 1))
-        except ValueError:
-            page = 0
-        if page < 1:
+        cursor = request.query_params.get('cursor') or None
+        number = None if cursor else request.query_params.get(paginator.page_query_param)
+        if number is not None and (not number.isdigit() or int(number) < 1):
             raise NotFound('Invalid page.')
-
         try:
-            immich_fetch = immich_post(
-                f'{integration.server_url}/search/{search_type}',
-                headers={'x-api-key': integration.api_key},
-                json={'size': size, 'page': page, 'visibility': IMMICH_SEARCH_VISIBILITY, **arguments},
-                timeout=IMMICH_REQUEST_TIMEOUT,
+            found = search_assets(
+                integration, size=size, cursor=cursor, page=int(number) if number and int(number) > 1 else None, **wanted,
             )
-            res = immich_fetch.json()
-        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
-            raise _server_down()
-
-        if not immich_fetch.ok:
-            logger.warning(
-                'Immich search request failed: status=%s response=%s',
-                immich_fetch.status_code,
-                res,
-            )
+        except ImmichError as error:
+            if error.code == 'immich.search_failed':
+                raise _no_items(not_found_code)
+            raise
+        if not found.items:
             raise _no_items(not_found_code)
-
-        assets = res.get('assets')
-        items = (assets.get('items') or []) if isinstance(assets, dict) else []
-        if not items:
-            raise _no_items(not_found_code)
-
-        self._add_image_urls(integration, items)
-        has_next = bool(assets.get('nextPage'))
-        url = request.build_absolute_uri()
-        previous = None
-        if page == 2:
-            previous = remove_query_param(url, page_param)
-        elif page > 2:
-            previous = replace_query_param(url, page_param, page - 1)
+        self._add_image_urls(integration, found.items)
+        first = cursor is None and number in (None, '1')
+        url = remove_query_param(request.build_absolute_uri(), paginator.page_query_param)
         return Response({
-            'count': None if has_next else (page - 1) * size + len(items),
-            'next': replace_query_param(url, page_param, page + 1) if has_next else None,
-            'previous': previous,
-            'results': items,
+            'count': len(found.items) if first and not found.cursor else None,
+            'next': replace_query_param(url, 'cursor', found.cursor) if found.cursor else None,
+            'previous': None,
+            'results': found.items,
         })
 
     @extend_schema(
@@ -359,14 +317,8 @@ class ImmichViewSet(viewsets.GenericViewSet):
         """
         integration = self.get_integration()
         params = validated(ImmichSearchQuerySerializer, request.query_params)
-        arguments = {}
-        if params.get('query'):
-            arguments['query'] = params['query']
-        if params.get('date'):
-            arguments.update(self._build_date_range_arguments(params['date'], params.get('tz')))
-        return self._fetch_immich_search_assets(
-            integration, request, arguments, search_type='smart' if params.get('query') else 'metadata',
-        )
+        after, before = self._day_bounds(params['date'], params.get('tz')) if params.get('date') else (None, None)
+        return self._search_page(integration, request, query=params.get('query'), after=after, before=before)
 
     @extend_schema(
         responses={200: OpenApiResponse({'type': 'array', 'items': {'type': 'object'}},
@@ -403,10 +355,121 @@ class ImmichViewSet(viewsets.GenericViewSet):
         album_assets = res.get('assets') if isinstance(res, dict) else None
         if isinstance(album_assets, list) and album_assets:
             return self._paginate_immich_assets(integration, request, album_assets)
-        return self._fetch_immich_search_assets(
-            integration, request, {'albumIds': [album_id]}, search_type='metadata',
-            not_found_code='immich.no_assets_found',
+        return self._search_page(integration, request, album=album_id, not_found_code='immich.no_assets_found')
+
+    # -- Photos and the outings they are from ------------------------------------------------
+
+    def _thumbnail(self, integration, asset_id):
+        return f'{get_public_url()}/api/integrations/immich/assets/{integration.id}/{asset_id}/?size=thumbnail'
+
+    def _own_activity(self, pk):
+        activity = Activity.objects.filter(user=self.request.user, pk=pk).select_related('visit__location').first()
+        if activity is None:
+            raise NotFound('Activity not found.')
+        return activity
+
+    @extend_schema(
+        methods=['GET'], parameters=[TrackPhotoQuerySerializer],
+        responses={
+            200: TrackPhotoSerializer(many=True),
+            400: OpenApiResponse(description='`activity.no_track` or `activity.no_timestamps`.'),
+            404: _NOT_CONNECTED, 503: _DOWN,
+        },
+    )
+    @extend_schema(
+        methods=['POST'], request=TrackPhotoAddSerializer,
+        responses={
+            201: TrackPhotosAddedSerializer,
+            400: OpenApiResponse(description='`activity.no_track`, `activity.no_timestamps` or `activity.no_visit`.'),
+            404: _NOT_CONNECTED, 503: _DOWN,
+        },
+    )
+    @action(detail=False, methods=['get', 'post'], url_path='track-photos', pagination_class=None)
+    def track_photos(self, request):
+        """
+        Photos taken on an activity
+
+        GET finds the photos and videos in your Immich library from during an activity: ones taken close to
+        its track, and ones without a position, placed where the track was at that moment. POST adds the
+        ones you choose to the activity's visit; ones already there are left alone.
+        """
+        integration = self.get_integration()
+        adding = request.method == 'POST'
+        params = validated(
+            TrackPhotoAddSerializer if adding else TrackPhotoQuerySerializer,
+            request.data if adding else request.query_params,
         )
+        activity = self._own_activity(params['activity'])
+        offset = timedelta(minutes=params['clock_offset_minutes'])
+        if adding:
+            added = track_photos.add_track_photos(integration, activity, params['asset_ids'], offset)
+            return Response({'added': len(added)}, status=status.HTTP_201_CREATED)
+        photos = track_photos.find_track_photos(integration, activity, offset)
+        for photo in photos:
+            photo.image_url = self._thumbnail(integration, photo.id)
+        return Response(TrackPhotoSerializer(photos, many=True).data)
+
+    @extend_schema(
+        parameters=[UntaggedPhotoQuerySerializer],
+        responses={200: UntaggedPhotosSerializer, 404: _NOT_CONNECTED, 503: _DOWN},
+    )
+    @action(detail=False, methods=['get'], url_path='untagged', pagination_class=None)
+    def untagged(self, request):
+        """
+        Photos without a position
+
+        Camera photos and videos in your Immich library that have no location, newest first, without the ones
+        you put away. Each comes with the spot on your own recording from that moment, when there is one. A page
+        can be short, or empty, before the last one: go on while `cursor` is not null.
+        """
+        integration = self.get_integration()
+        params = validated(UntaggedPhotoQuerySerializer, request.query_params)
+        photos, cursor = geotag.untagged_photos(integration, cursor=params.get('cursor'))
+        for photo in photos:
+            photo['image_url'] = self._thumbnail(integration, photo['id'])
+        return Response(UntaggedPhotosSerializer({'results': photos, 'cursor': cursor}).data)
+
+    @extend_schema(
+        request=PlacePhotosSerializer,
+        responses={
+            201: PhotosPlacedSerializer,
+            403: OpenApiResponse(description='`immich.write_forbidden`: the key may not change photos.'),
+            404: OpenApiResponse(description='Not connected, or not one of your places.'), 503: _DOWN,
+        },
+    )
+    @action(detail=False, methods=['post'], url_path='untagged/place')
+    def place_untagged(self, request):
+        """
+        Say where photos were taken
+
+        Adds the photos to one of your places at a position, and takes them out of the list of photos without one.
+        """
+        integration = self.get_integration()
+        params = validated(PlacePhotosSerializer, request.data)
+        location = None
+        if params.get('location'):
+            location = Location.objects.filter(user=request.user, pk=params['location']).first()
+            if location is None:
+                raise NotFound('Location not found.')
+        place = geotag.place_photos(
+            integration, [(photo['id'], photo['is_video']) for photo in params['photos']],
+            lat=params['latitude'], lon=params['longitude'], location=location,
+            location_name=params.get('location_name', '').strip(), write_back=params['write_back'],
+        )
+        return Response({'location': place.pk, 'location_name': place.name}, status=status.HTTP_201_CREATED)
+
+    @extend_schema(request=PutAwayPhotosSerializer, responses={204: OpenApiResponse(description='Put away.')})
+    @action(detail=False, methods=['post'], url_path='untagged/put-away')
+    def put_away_untagged(self, request):
+        """
+        Snooze or dismiss photos without a position
+
+        They leave the list for `days`, or for good. Nothing changes in Immich.
+        """
+        self.get_integration()
+        params = validated(PutAwayPhotosSerializer, request.data)
+        geotag.put_away(request.user, params['asset_ids'], params.get('days'))
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @extend_schema(
         parameters=[
@@ -438,24 +501,7 @@ class ImmichViewSet(viewsets.GenericViewSet):
         any photo from their server.
         """
         size = validated(ImmichAssetQuerySerializer, request.query_params)['size']
-        integration = ImmichIntegration.objects.filter(id=as_uuid(integration_id)).first() \
-            if as_uuid(integration_id) else None
-        if integration is None:
-            raise NotFound('Immich connection not found.')
-        owner = integration.user
-
-        # Every photo of this Immich asset that the integration's owner has added somewhere
-        image_entries = list(
-            ContentImage.objects.filter(immich_id=asset_id, user=owner).select_related('content_type')
-        )
-        user = request.user if request.user.is_authenticated else None
-        if user is None or user != owner:
-            # The same rule as the rest of the app serves files by: members and guest links of
-            # a collection, readers of its public story, and a place's own public flag.
-            if not any(can_read_content_image(entry, user, request) for entry in image_entries):
-                if image_entries:
-                    raise APIError('This photo is private.', code='immich.permission_denied', status=403)
-                raise APIError('This photo is not on any record you can see.', code='immich.not_found', status=404)
+        integration, user = self._readable_asset(request, integration_id, asset_id)
 
         try:
             immich_response = immich_get(
@@ -480,3 +526,85 @@ class ImmichViewSet(viewsets.GenericViewSet):
         visibility = 'public' if user is None and not has_guest_token(request) else 'private'
         response['Cache-Control'] = f'{visibility}, max-age=86400, stale-while-revalidate=3600'
         return response
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter('integration_id', OpenApiTypes.UUID, OpenApiParameter.PATH,
+                             description='The Immich connection the video comes from.'),
+            OpenApiParameter('asset_id', str, OpenApiParameter.PATH, description='The Immich asset id.'),
+        ],
+        responses={
+            (200, 'video/*'): OpenApiResponse(response=bytes, description='The video.'),
+            (206, 'video/*'): OpenApiResponse(response=bytes, description='The part asked for with `Range`.'),
+            403: OpenApiResponse(description='The video is on records you cannot see (`immich.permission_denied`).'),
+            404: OpenApiResponse(description='Unknown connection or video.'),
+            502: OpenApiResponse(description='Immich did not return a video (`immich.invalid_content`).'),
+            503: _DOWN,
+        },
+    )
+    @action(
+        detail=False, methods=['get'], url_path=r'assets/(?P<integration_id>[^/.]+)/(?P<asset_id>[^/.]+)/video',
+        permission_classes=[AllowAny], throttle_classes=[ImageProxyThrottle],
+    )
+    def video(self, request, integration_id=None, asset_id=None):
+        """
+        Play an Immich video
+
+        Streams a video from the owner's Immich server, to the same people who can see its still picture.
+        """
+        integration, _ = self._readable_asset(request, integration_id, asset_id)
+        headers = {'x-api-key': integration.api_key}
+        if request.headers.get('Range'):
+            headers['Range'] = request.headers['Range']
+        # Not a ``with``: the session has to outlive this function while the video is read.
+        session = streaming_self_hosted_session()
+        try:
+            source = session.get(
+                f'{integration.server_url}/assets/{asset_id}/video/playback', headers=headers, stream=True, timeout=(5, 60),
+            )
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+            session.close()
+            raise _server_down()
+        content_type = source.headers.get('Content-Type', '').split(';')[0].strip().lower()
+        if source.status_code not in (200, 206) or content_type not in PLAYABLE_TYPES:
+            source.close()
+            session.close()
+            raise APIError('Immich did not return a video.', code='immich.invalid_content', status=502)
+
+        def chunks():
+            try:
+                yield from source.raw.stream(256 * 1024)
+            finally:
+                source.close()
+                session.close()
+
+        response = StreamingHttpResponse(chunks(), status=source.status_code, content_type=content_type)
+        for name in ('Content-Length', 'Content-Range', 'Accept-Ranges'):
+            if source.headers.get(name):
+                response[name] = source.headers[name]
+        response['X-Content-Type-Options'] = 'nosniff'
+        response['Content-Security-Policy'] = "default-src 'none'; sandbox"
+        response['Cache-Control'] = 'private, max-age=3600'
+        return response
+
+    def _readable_asset(self, request, integration_id, asset_id):
+        """The connection an asset is served through and who is asking, or an error when they may not see it."""
+        integration = ImmichIntegration.objects.filter(id=as_uuid(integration_id)).first() \
+            if as_uuid(integration_id) else None
+        if integration is None:
+            raise NotFound('Immich connection not found.')
+        owner = integration.user
+
+        # Every photo of this Immich asset that the integration's owner has added somewhere
+        image_entries = list(
+            ContentImage.objects.filter(immich_id=asset_id, user=owner).select_related('content_type')
+        )
+        user = request.user if request.user.is_authenticated else None
+        if user is None or user != owner:
+            # The same rule as the rest of the app serves files by: members and guest links of
+            # a collection, readers of its public story, and a place's own public flag.
+            if not any(can_read_content_image(entry, user, request) for entry in image_entries):
+                if image_entries:
+                    raise APIError('This photo is private.', code='immich.permission_denied', status=403)
+                raise APIError('This photo is not on any record you can see.', code='immich.not_found', status=404)
+        return integration, user

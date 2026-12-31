@@ -82,6 +82,7 @@ def serialize_images(images):
         lat, lon = point_to_lat_lon(image.coordinates)
         entry = {
             'immich_id': image.immich_id,
+            'is_video': image.is_video,
             'is_primary': image.is_primary,
             'source': image.source,
             'source_url': image.source_url,

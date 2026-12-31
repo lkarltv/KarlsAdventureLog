@@ -31,6 +31,7 @@
 	import FileUpload from '~icons/mdi/file-upload-outline';
 	import SearchIcon from '~icons/mdi/magnify';
 	import Plus from '~icons/mdi/plus';
+	import MapMarkerQuestion from '~icons/mdi/map-marker-question-outline';
 	import MapMarker from '~icons/mdi/map-marker';
 	import Sort from '~icons/mdi/sort';
 
@@ -63,13 +64,6 @@
 			value: log.totals.highest == null ? '–' : elevation(log.totals.highest)
 		}
 	]);
-
-	const href = (activity: LoggedActivity) =>
-		activity.location
-			? `/locations/${activity.location.id}`
-			: activity.trip
-				? `/collections/${activity.trip.id}`
-				: undefined;
 
 	// The address holds the search, the filters and the page; the server does the rest.
 	function show(changes: Record<string, string | null>) {
@@ -153,6 +147,10 @@
 	onClearFilters={clearFilters}
 >
 	{#snippet actions()}
+		<a class="btn btn-sm" href="/photos">
+			<MapMarkerQuestion class="h-5 w-5" />
+			{$t('geotag.open')}
+		</a>
 		<button type="button" class="btn btn-sm" onclick={() => (adding = true)}>
 			<Plus class="h-5 w-5" />
 			{$t('activities.session_add')}
@@ -272,7 +270,7 @@
 {#snippet row(activity: LoggedActivity)}
 	<li class="flex items-center hover:bg-base-200/60">
 		<a
-			href={href(activity)}
+			href="/activities/{activity.id}"
 			class="flex min-w-0 flex-1 items-center gap-3 py-3 ps-3 sm:gap-4 sm:ps-4"
 		>
 			<span

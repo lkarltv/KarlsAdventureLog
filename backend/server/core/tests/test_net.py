@@ -417,11 +417,9 @@ class SelfHostedSessionTests(SimpleTestCase):
 class ResponseSizeLimitTests(SimpleTestCase):
     """GHSA-82gw-wvxh-722h: a body is cut off by what arrives, not by what Content-Length says."""
 
-    def get(self, size):
+    def serve(self, size):
         import http.server
         import threading
-
-        from core.net import self_hosted_session
 
         class Handler(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
@@ -439,8 +437,20 @@ class ResponseSizeLimitTests(SimpleTestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
+        return f'http://127.0.0.1:{server.server_port}/'
+
+    def get(self, size):
+        from core.net import self_hosted_session
+
         with patch('core.net.SELF_HOSTED_MAX_BYTES', 200_000), self_hosted_session() as session:
-            return session.get(f'http://127.0.0.1:{server.server_port}/', timeout=5)
+            return session.get(self.serve(size), timeout=5)
+
+    def test_a_streaming_session_reads_nothing_ahead_and_has_no_limit(self):
+        from core.net import streaming_self_hosted_session
+
+        with patch('core.net.SELF_HOSTED_MAX_BYTES', 200_000), streaming_self_hosted_session() as session:
+            with session.get(self.serve(1_000_000), timeout=5, stream=True) as response:
+                self.assertEqual(sum(len(chunk) for chunk in response.raw.stream(65_536)), 1_000_000)
 
     def test_a_body_within_the_limit_is_read_whole(self):
         self.assertEqual(len(self.get(200_000).content), 200_000)

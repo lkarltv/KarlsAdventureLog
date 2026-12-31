@@ -1712,7 +1712,8 @@
 			"wikipedia": "Photo from Wikipedia",
 			"immich": "Photo from Immich",
 			"url": "Photo from external URL"
-		}
+		},
+		"video": "Video"
 	},
 	"immich": {
 		"immich": "Immich",
@@ -2374,7 +2375,7 @@
 		"average_heart_rate": "Average heart rate",
 		"max_heart_rate": "Max heart rate",
 		"current_track": "Current track file",
-		"no_track": "No track file",
+		"no_track": "This activity has no track.",
 		"add_file": "Add a file",
 		"replace_file": "Replace file",
 		"read_failed": "This file could not be read as an activity. Try a GPX, FIT, TCX, KML or KMZ file.",
@@ -2448,7 +2449,18 @@
 		"session_name": "Name (optional)",
 		"session_save": "Save activity",
 		"session_failed": "Could not save this activity.",
-		"session_date_missing": "Choose when it started."
+		"session_date_missing": "Choose when it started.",
+		"charts": "Along the way",
+		"chart_elevation": "Elevation",
+		"chart_heart_rate": "Heart rate",
+		"chart_speed": "Speed",
+		"chart_axis": "Show along",
+		"chart_hint": "Move over the charts to follow the track",
+		"chart_position": "Position on the track",
+		"open_place": "Open the place",
+		"open_trip": "Open the trip",
+		"delete_confirm": "This deletes the activity and its track. The place and the visit stay.",
+		"delete_failed": "Could not delete this activity."
 	},
 	"merge_copies": {
 		"banner": "{count, plural, one {You already have # copy of a location in this trip.} other {You already have # copies of locations in this trip.}}",
@@ -2487,5 +2499,45 @@
 		"previous_month": "Previous month",
 		"next_month": "Next month",
 		"today": "Today"
+	},
+	"track_photos": {
+		"title": "Photos from this activity",
+		"subtitle": "From your Immich library, by where and when they were taken.",
+		"find": "Find in Immich",
+		"clock": "Camera clock off by (minutes)",
+		"clock_hint": "Use this when your camera's clock was wrong: positive when it ran ahead.",
+		"search": "Search again",
+		"none": "No photos from during this activity.",
+		"empty": "No photos yet.",
+		"failed": "Could not get photos from Immich.",
+		"already": "Already added",
+		"by_time": "Placed by time",
+		"by_gps": "Placed by GPS",
+		"add": "{count, plural, =0 {Add photos} one {Add # photo} other {Add # photos}}",
+		"added": "{count, plural, one {# photo added} other {# photos added}}"
+	},
+	"geotag": {
+		"open": "Photos to place",
+		"title": "Photos without a place",
+		"subtitle": "Immich photos that do not say where they were taken",
+		"connect_title": "Connect Immich first",
+		"connect_text": "This page lists photos from your Immich library that have no location.",
+		"connect": "Open settings",
+		"empty_title": "All done",
+		"empty_text": "Every camera photo in your library has a place, or was put away.",
+		"failed": "Could not get photos from Immich.",
+		"save_failed": "Could not save this.",
+		"more": "Show more",
+		"choose": "Choose photos",
+		"chosen": "{count, plural, one {# photo chosen} other {# photos chosen}}",
+		"use_suggestions": "Put them on their track",
+		"map_hint": "Or click the map where they were taken.",
+		"place": "Place (optional)",
+		"put_here": "Put them here",
+		"write_back": "Also save the position in Immich",
+		"write_back_hint": "Changes the photos in your library. Your Immich key needs the asset.update permission.",
+		"snooze": "Not now (30 days)",
+		"dismiss": "Never show",
+		"placed": "{count, plural, one {# photo placed} other {# photos placed}}"
 	}
 }

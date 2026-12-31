@@ -46,8 +46,12 @@
 
 	// Fit once the map exists, and again only when the points themselves change.
 	let fitKey = $derived(fitPoints && fitPoints.length > 1 ? JSON.stringify(fitPoints) : null);
+	// Moving the map runs the effect again, so it has to know what it did.
+	const fitted: { map?: unknown; key?: string } = {};
 	$effect(() => {
 		if (!map || !fitKey || !fitPoints) return;
+		if (fitted.map === map && fitted.key === fitKey) return;
+		Object.assign(fitted, { map, key: fitKey });
 		const points = fitPoints;
 		const fit = () => {
 			const lngs = points.map((p) => p[0]);
@@ -65,8 +69,10 @@
 			}
 		};
 		if (map.loaded?.() === false) {
+			// Not only on load: a map that is still reading a track may have had that event already.
+			requestAnimationFrame(fit);
 			map.once('load', fit);
-			return () => map.off?.('load', fit);
+			return;
 		}
 		fit();
 	});

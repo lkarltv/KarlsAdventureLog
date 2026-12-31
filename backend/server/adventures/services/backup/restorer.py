@@ -635,6 +635,7 @@ class BackupRestorer(FileRestore, DayPlanRestore):
                         explicit_source=explicit_source or ContentImage.Source.IMMICH,
                         source_url=source_url,
                         coordinates=coordinates,
+                        is_video=bool(img_data.get('is_video')),
                     )
                 )
                 self.summary['images'] += 1

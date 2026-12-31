@@ -518,6 +518,19 @@ class LoggedActivitySerializer(serializers.ModelSerializer):
         return bool(obj.gpx_file)
 
 
+class ActivitySeriesSerializer(serializers.Serializer):
+    """A track as columns: the same position in every list is the same moment."""
+
+    latitude = serializers.ListField(child=serializers.FloatField())
+    longitude = serializers.ListField(child=serializers.FloatField())
+    distance = serializers.ListField(child=serializers.FloatField(), help_text='Meters from the start.')
+    seconds = serializers.ListField(child=serializers.FloatField(allow_null=True), help_text='Since the start.')
+    elevation = serializers.ListField(child=serializers.FloatField(allow_null=True), help_text='Meters.')
+    heart_rate = serializers.ListField(child=serializers.FloatField(allow_null=True))
+    cadence = serializers.ListField(child=serializers.FloatField(allow_null=True))
+    speed = serializers.ListField(child=serializers.FloatField(allow_null=True), help_text='m/s, over a minute.')
+
+
 class ActivityTotalsSerializer(serializers.Serializer):
     count = serializers.IntegerField()
     distance = serializers.FloatField(help_text='Meters.')
