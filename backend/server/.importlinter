@@ -6,6 +6,7 @@ root_packages =
     adventures
     users
     integrations
+    mountains
     billing
     cloud
     main
@@ -16,7 +17,7 @@ type = layers
 layers =
     main
     cloud : billing
-    users | integrations
+    users | integrations | mountains
     adventures
     worldtravel | jobs
     core

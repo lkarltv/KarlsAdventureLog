@@ -54,6 +54,7 @@
 		{ path: '/locations', icon: sectionIcons.locations, label: 'locations.locations' },
 		{ path: '/collections', icon: sectionIcons.collections, label: 'navbar.collections' },
 		{ path: '/activities', icon: sectionIcons.activities, label: 'navbar.activities' },
+		{ path: '/climbing', icon: sectionIcons.climbing, label: 'climbing.title' },
 		{ path: '/worldtravel', icon: sectionIcons.worldtravel, label: 'navbar.worldtravel' },
 		{ path: '/map', icon: sectionIcons.map, label: 'navbar.map' },
 		{ path: '/calendar', icon: sectionIcons.calendar, label: 'navbar.calendar' }

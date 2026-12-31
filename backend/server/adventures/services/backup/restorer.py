@@ -47,6 +47,7 @@ from worldtravel.models import Region
 from worldtravel.services import mark_cities_visited, mark_regions_visited, resolve_city, source_or_manual
 
 from . import serialization as ser
+from .extensions import restore_extensions
 from .members import read_file
 from .restore_day_plan import DayPlanRestore
 from .restore_files import FileRestore
@@ -102,6 +103,7 @@ class BackupRestorer(FileRestore, DayPlanRestore):
         self.guest_links = {}      # collection export id -> {exported guest token: restored link}
         self.locations = {}        # export id -> Location
         self.visits = {}           # (location export id, visit export id) -> Visit
+        self.activities = {}       # (location export id, visit export id, position in the visit) -> Activity
         self.trails = {}           # (location id, trail name) -> Trail
         self.transportation = {}
         self.notes = {}
@@ -134,6 +136,7 @@ class BackupRestorer(FileRestore, DayPlanRestore):
             self._comments()
         if not has_day_plan:
             self._build_day_plans()
+        restore_extensions(self)
         return RestoreResult(self.summary, list(self.collections.values()))
 
     # ---- geography and categories
@@ -432,14 +435,15 @@ class BackupRestorer(FileRestore, DayPlanRestore):
             self.images['visit'].setdefault(key, [])
             self.visits[key] = visit
 
-        created = self._visit_contents(location, visit, visit_data)
+        created = self._visit_contents(location, visit, visit_data, location_export_id)
         if visit_export_id is not None:
             self.images['visit'][key].extend(created)
 
-    def _visit_contents(self, location, visit, visit_data):
+    def _visit_contents(self, location, visit, visit_data, location_export_id=None):
         """A visit's activities, photos and files from the file. Returns the photos created."""
-        for activity_data in visit_data.get('activities', []):
-            self._visit_activity(location, visit, activity_data)
+        for position, activity_data in enumerate(visit_data.get('activities', [])):
+            activity = self._visit_activity(location, visit, activity_data)
+            self.activities[(location_export_id, visit_data.get('export_id'), position)] = activity
 
         created = self._images(visit_data.get('images', []), ContentType.objects.get_for_model(Visit), visit.id)
         self._attachments(visit_data.get('attachments', []), ContentType.objects.get_for_model(Visit), visit.id)
@@ -487,6 +491,7 @@ class BackupRestorer(FileRestore, DayPlanRestore):
         activity.save()
         self._images(activity_data.get('images') or [], ContentType.objects.get_for_model(Activity), activity.id)
         self.summary['activities'] += 1
+        return activity
 
     # ---- records that live in a collection
 

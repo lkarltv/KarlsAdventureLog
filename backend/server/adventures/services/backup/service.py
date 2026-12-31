@@ -11,6 +11,7 @@ from adventures.utils.collection_type import UnsupportedBackupSchema, ensure_bac
 from adventures.services.account_data import clear_user_adventure_data
 
 from .errors import BackupError
+from .extensions import clear_extensions
 from .exporter import COLLECTION_ARCHIVE, BackupExporter
 from .members import read_data
 from .restorer import BackupRestorer
@@ -92,5 +93,6 @@ def restore_account_backup(upload, user):
         restorer = BackupRestorer(data, archive, user)
         with restorer.all_or_nothing():
             # Cleared first: the storage check then counts only what stays next to the new files.
+            clear_extensions(user)
             clear_user_adventure_data(user, restoring=True)
             return restorer.restore().summary

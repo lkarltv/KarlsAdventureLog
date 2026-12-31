@@ -32,6 +32,7 @@ from adventures.services.day_plan.files import day_file_activities, day_file_ima
 from adventures.services.visited import where_ive_been_q
 
 from . import serialization as ser
+from .extensions import exported_extensions
 from .media import ArchiveMedia
 
 COLLECTION_ARCHIVE = 'collection'
@@ -86,6 +87,7 @@ class BackupExporter:
         }
         self.image_refs = {}
         self.visit_refs = {}
+        self.activity_refs = {}  # activity id -> [location export id, visit export id, position]
         self.placement_positions = {}
 
     # ---- what of a place is the user's
@@ -175,6 +177,8 @@ class BackupExporter:
             self._day_files(data, collection, index)
 
         self._primary_images(data)
+        if self.whole_account:
+            data.update(exported_extensions(self))
         return data
 
     def _categories(self):
@@ -362,6 +366,9 @@ class BackupExporter:
         for visit_index, visit in enumerate(self._visits(location)):
             self.visit_refs[visit.id] = [index, visit_index]
             images = self._visit_images(location, visit)
+            activities = list(self._visit_activities(location, visit))
+            for position, activity in enumerate(activities):
+                self.activity_refs[activity.id] = [index, visit_index, position]
             cost, cost_currency = ser.money_fields(visit.cost)
             data['visits'].append({
                 'export_id': visit_index,
@@ -376,7 +383,7 @@ class BackupExporter:
                 'collection_export_id': self._collection_ref(visit),
                 # Who marked it, as comment authors are kept: a restore keeps it only when that was the importer.
                 'created_by_user_uuid': str(visit.created_by.uuid) if visit.created_by_id else None,
-                'activities': [self._visit_activity(a) for a in self._visit_activities(location, visit)],
+                'activities': [self._visit_activity(a) for a in activities],
                 'images': ser.serialize_images(images),
                 'attachments': ser.serialize_attachments(self._mine(location, visit.attachments)),
             })

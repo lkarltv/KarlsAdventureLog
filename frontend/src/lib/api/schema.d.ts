@@ -838,6 +838,349 @@ export interface paths {
         patch: operations["checklists_partial_update"];
         trace?: never;
     };
+    "/api/climbing/ascents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List ascents
+         * @description Your logbook: every ascent and attempt, newest first.
+         */
+        get: operations["climbing_ascents_list"];
+        put?: never;
+        /**
+         * Create an ascent
+         * @description A project climbed onsight, flash or redpoint stops being one.
+         */
+        post: operations["climbing_ascents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/climbing/ascents/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an ascent
+         * @description Your logbook: every ascent and attempt, newest first.
+         */
+        get: operations["climbing_ascents_retrieve"];
+        /**
+         * Replace an ascent
+         * @description Your logbook: every ascent and attempt, newest first.
+         */
+        put: operations["climbing_ascents_update"];
+        post?: never;
+        /**
+         * Delete an ascent
+         * @description Your logbook: every ascent and attempt, newest first.
+         */
+        delete: operations["climbing_ascents_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update an ascent
+         * @description Your logbook: every ascent and attempt, newest first.
+         */
+        patch: operations["climbing_ascents_partial_update"];
+        trace?: never;
+    };
+    "/api/climbing/crags/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List crags
+         * @description Crags: your places with climbing on them.
+         *
+         *     A crag comes with its sectors, routes (with your ascents) and topos. Its name, position, photos and visits
+         *     are those of its `location`. Deleting a crag deletes its routes, topos and ascents, and keeps the location.
+         */
+        get: operations["climbing_crags_list"];
+        put?: never;
+        /**
+         * Create a crag
+         * @description Crags: your places with climbing on them.
+         *
+         *     A crag comes with its sectors, routes (with your ascents) and topos. Its name, position, photos and visits
+         *     are those of its `location`. Deleting a crag deletes its routes, topos and ascents, and keeps the location.
+         */
+        post: operations["climbing_crags_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/climbing/crags/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a crag
+         * @description Crags: your places with climbing on them.
+         *
+         *     A crag comes with its sectors, routes (with your ascents) and topos. Its name, position, photos and visits
+         *     are those of its `location`. Deleting a crag deletes its routes, topos and ascents, and keeps the location.
+         */
+        get: operations["climbing_crags_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a crag
+         * @description Crags: your places with climbing on them.
+         *
+         *     A crag comes with its sectors, routes (with your ascents) and topos. Its name, position, photos and visits
+         *     are those of its `location`. Deleting a crag deletes its routes, topos and ascents, and keeps the location.
+         */
+        delete: operations["climbing_crags_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a crag
+         * @description Crags: your places with climbing on them.
+         *
+         *     A crag comes with its sectors, routes (with your ascents) and topos. Its name, position, photos and visits
+         *     are those of its `location`. Deleting a crag deletes its routes, topos and ascents, and keeps the location.
+         */
+        patch: operations["climbing_crags_partial_update"];
+        trace?: never;
+    };
+    "/api/climbing/routes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List climbing routes
+         * @description Routes, boulders and via ferratas at a crag, each with your ascents of it.
+         */
+        get: operations["climbing_routes_list"];
+        put?: never;
+        /**
+         * Create a climbing route
+         * @description Routes, boulders and via ferratas at a crag, each with your ascents of it.
+         */
+        post: operations["climbing_routes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/climbing/routes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a climbing route
+         * @description Routes, boulders and via ferratas at a crag, each with your ascents of it.
+         */
+        get: operations["climbing_routes_retrieve"];
+        /**
+         * Replace a climbing route
+         * @description Routes, boulders and via ferratas at a crag, each with your ascents of it.
+         */
+        put: operations["climbing_routes_update"];
+        post?: never;
+        /**
+         * Delete a climbing route
+         * @description Routes, boulders and via ferratas at a crag, each with your ascents of it.
+         */
+        delete: operations["climbing_routes_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a climbing route
+         * @description Routes, boulders and via ferratas at a crag, each with your ascents of it.
+         */
+        patch: operations["climbing_routes_partial_update"];
+        trace?: never;
+    };
+    "/api/climbing/routes/add-many/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add several routes to one crag
+         * @description All of them or none: one unknown grade refuses the whole list.
+         */
+        post: operations["climbing_routes_add_many"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/climbing/sectors/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a sector
+         * @description The parts of a crag. Deleting one keeps its routes, without a sector.
+         */
+        post: operations["climbing_sectors_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/climbing/sectors/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a sector
+         * @description The parts of a crag. Deleting one keeps its routes, without a sector.
+         */
+        get: operations["climbing_sectors_retrieve"];
+        /**
+         * Replace a sector
+         * @description The parts of a crag. Deleting one keeps its routes, without a sector.
+         */
+        put: operations["climbing_sectors_update"];
+        post?: never;
+        /**
+         * Delete a sector
+         * @description The parts of a crag. Deleting one keeps its routes, without a sector.
+         */
+        delete: operations["climbing_sectors_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a sector
+         * @description The parts of a crag. Deleting one keeps its routes, without a sector.
+         */
+        patch: operations["climbing_sectors_partial_update"];
+        trace?: never;
+    };
+    "/api/climbing/stats/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your climbing in numbers
+         * @description Totals, a grade pyramid for each scale, and every year. The years are always all there.
+         */
+        get: operations["climbing_stats_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/climbing/topos/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a topo
+         * @description Photos of a crag with its routes drawn on them. Deleting a topo keeps the photo and the routes.
+         */
+        post: operations["climbing_topos_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/climbing/topos/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a topo
+         * @description Photos of a crag with its routes drawn on them. Deleting a topo keeps the photo and the routes.
+         */
+        get: operations["climbing_topos_retrieve"];
+        /**
+         * Replace a topo
+         * @description Photos of a crag with its routes drawn on them. Deleting a topo keeps the photo and the routes.
+         */
+        put: operations["climbing_topos_update"];
+        post?: never;
+        /**
+         * Delete a topo
+         * @description Photos of a crag with its routes drawn on them. Deleting a topo keeps the photo and the routes.
+         */
+        delete: operations["climbing_topos_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a topo
+         * @description Photos of a crag with its routes drawn on them. Deleting a topo keeps the photo and the routes.
+         */
+        patch: operations["climbing_topos_partial_update"];
+        trace?: never;
+    };
+    "/api/climbing/topos/{id}/lines/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace everything drawn on a topo
+         * @description Send every line that should be there; one that is left out is taken off the photo.
+         */
+        put: operations["topos_lines"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/collections/": {
         parameters: {
             query?: never;
@@ -5805,6 +6148,71 @@ export interface components {
             visits: number;
             locations: number;
         };
+        Ascent: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            route: string;
+            /** Format: date */
+            date: string;
+            style: components["schemas"]["AscentStyleEnum"];
+            tries?: number | null;
+            partner?: string;
+            felt_grade?: string;
+            rating?: number | null;
+            notes?: string;
+            /**
+             * Format: uuid
+             * @description The recording of that session.
+             */
+            activity?: string | null;
+            readonly route_name: string;
+            readonly route_grade: string;
+            readonly grade_system: string;
+            readonly discipline: components["schemas"]["ClimbingDisciplineEnum"];
+            /** Format: uuid */
+            readonly crag: string;
+            readonly crag_name: string;
+        };
+        AscentRequest: {
+            /** Format: uuid */
+            route: string;
+            /** Format: date */
+            date: string;
+            style: components["schemas"]["AscentStyleEnum"];
+            tries?: number | null;
+            partner?: string;
+            felt_grade?: string;
+            rating?: number | null;
+            notes?: string;
+            /**
+             * Format: uuid
+             * @description The recording of that session.
+             */
+            activity?: string | null;
+        };
+        /**
+         * @description * `onsight` - Onsight
+         *     * `flash` - Flash
+         *     * `redpoint` - Redpoint
+         *     * `top_rope` - Top rope
+         *     * `hung` - With rests
+         *     * `attempt` - Attempt
+         * @enum {string}
+         */
+        AscentStyleEnum: "onsight" | "flash" | "redpoint" | "top_rope" | "hung" | "attempt";
+        /**
+         * @description * `N` - North
+         *     * `NE` - Northeast
+         *     * `E` - East
+         *     * `SE` - Southeast
+         *     * `S` - South
+         *     * `SW` - Southwest
+         *     * `W` - West
+         *     * `NW` - Northwest
+         * @enum {string}
+         */
+        AspectEnum: "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
         /** @description A model serializer that shows the owning ``user`` by uuid. */
         Attachment: {
             /** Format: uuid */
@@ -6089,6 +6497,87 @@ export interface components {
             readonly country_name: string;
             readonly name: string;
             readonly region: string;
+        };
+        /**
+         * @description * `sport` - Sport
+         *     * `trad` - Trad
+         *     * `multi_pitch` - Multi-pitch
+         *     * `boulder` - Boulder
+         *     * `via_ferrata` - Via ferrata
+         *     * `alpine` - Alpine
+         *     * `ice` - Ice
+         * @enum {string}
+         */
+        ClimbingDisciplineEnum: "sport" | "trad" | "multi_pitch" | "boulder" | "via_ferrata" | "alpine" | "ice";
+        /** @description A record stays at its crag, and its sector is one of that crag's. */
+        ClimbingRoute: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            crag: string;
+            readonly crag_name: string;
+            /** Format: uuid */
+            sector?: string | null;
+            name: string;
+            discipline?: components["schemas"]["ClimbingDisciplineEnum"];
+            /** @description Read in `grade_system`. Without one: in the French system of the discipline, or in the system only this grade could be in, such as 5.10a, V5, WI4 or VII+. */
+            grade?: string;
+            grade_system?: components["schemas"]["GradeSystemEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Meters. */
+            length?: number | null;
+            pitches?: number | null;
+            bolts?: number | null;
+            stars?: number | null;
+            notes?: string;
+            is_project?: boolean;
+            position?: number;
+            /** @description About the same grade in the French or Fontainebleau system, for one given in another. */
+            readonly grade_french: string | null;
+            /** @description The best way you climbed it; null if you never tried it. */
+            readonly best_style: (components["schemas"]["AscentStyleEnum"] | components["schemas"]["NullEnum"]) | null;
+            readonly ascents: components["schemas"]["Ascent"][];
+        };
+        /** @description A record stays at its crag, and its sector is one of that crag's. */
+        ClimbingRouteRequest: {
+            /** Format: uuid */
+            crag: string;
+            /** Format: uuid */
+            sector?: string | null;
+            name: string;
+            discipline?: components["schemas"]["ClimbingDisciplineEnum"];
+            /** @description Read in `grade_system`. Without one: in the French system of the discipline, or in the system only this grade could be in, such as 5.10a, V5, WI4 or VII+. */
+            grade?: string;
+            grade_system?: components["schemas"]["GradeSystemEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Meters. */
+            length?: number | null;
+            pitches?: number | null;
+            bolts?: number | null;
+            stars?: number | null;
+            notes?: string;
+            is_project?: boolean;
+            position?: number;
+        };
+        ClimbingStats: {
+            /** @description Attempts included. */
+            ascents: number;
+            days: number;
+            /** @description Different routes climbed onsight, flash or redpoint. */
+            routes_sent: number;
+            /** @description The length of what was climbed, attempts left out. */
+            meters: number;
+            projects: number;
+            pyramids: components["schemas"]["Pyramid"][];
+            years: components["schemas"]["ClimbingYear"][];
+        };
+        ClimbingYear: {
+            /** @description Attempts included. */
+            ascents: number;
+            days: number;
+            /** @description Different routes climbed onsight, flash or redpoint. */
+            routes_sent: number;
+            /** @description The length of what was climbed, attempts left out. */
+            meters: number;
+            year: number;
         };
         /** @description Who is on a collection and where it stands in time, shared by the full and slim serializers. */
         Collection: {
@@ -6701,6 +7190,61 @@ export interface components {
             readonly capital: string | null;
             readonly native_name: string | null;
         };
+        Crag: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly location: components["schemas"]["CragPlace"];
+            approach?: string;
+            approach_minutes?: number | null;
+            descent?: string;
+            aspect?: components["schemas"]["AspectEnum"] | components["schemas"]["BlankEnum"];
+            rock?: string;
+            readonly sectors: components["schemas"]["Sector"][];
+            readonly routes: components["schemas"]["ClimbingRoute"][];
+            readonly topos: components["schemas"]["Topo"][];
+        };
+        CragCreateRequest: {
+            /**
+             * Format: uuid
+             * @description One of your places. Without it, a new one is made.
+             */
+            location?: string;
+            /** @description For a new place. */
+            name?: string;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
+            approach?: string;
+            approach_minutes?: number | null;
+            descent?: string;
+            aspect?: components["schemas"]["AspectEnum"] | components["schemas"]["BlankEnum"];
+            rock?: string;
+        };
+        CragList: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly location: components["schemas"]["CragPlace"];
+            readonly route_count: number;
+            /** @description Routes climbed clean at least once. */
+            readonly sent_count: number;
+            readonly project_count: number;
+            /** Format: date */
+            readonly last_climbed: string | null;
+            readonly photo: components["schemas"]["ContentImage"] | null;
+            aspect?: components["schemas"]["AspectEnum"] | components["schemas"]["BlankEnum"];
+            rock?: string;
+            approach_minutes?: number | null;
+        };
+        CragPlace: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+            /** Format: double */
+            readonly latitude: number | null;
+            /** Format: double */
+            readonly longitude: number | null;
+        };
         CsrfToken: {
             /** @description Send as `X-CSRFToken` on requests that change data. */
             csrf_token: string;
@@ -7159,6 +7703,19 @@ export interface components {
              * @description When the link stops working. Must be in the future.
              */
             expires_at?: string | null;
+        };
+        HardestSend: {
+            /** Format: uuid */
+            route: string;
+            name: string;
+            grade: string;
+            grade_system: string;
+            /** Format: uuid */
+            crag: string;
+            crag_name: string;
+            /** Format: date */
+            date: string;
+            style: components["schemas"]["AscentStyleEnum"];
         };
         HostedAccount: {
             user: components["schemas"]["CustomUserDetails"];
@@ -8322,6 +8879,36 @@ export interface components {
         };
         /** @enum {unknown} */
         NullEnum: null;
+        PaginatedAscentList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Ascent"][];
+        };
+        PaginatedClimbingRouteList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ClimbingRoute"][];
+        };
         PaginatedCollectionLocationList: {
             /** @example 123 */
             count: number;
@@ -8475,6 +9062,23 @@ export interface components {
             external_service_id?: string | null;
             source_attribution?: string | null;
         };
+        PatchedAscentRequest: {
+            /** Format: uuid */
+            route?: string;
+            /** Format: date */
+            date?: string;
+            style?: components["schemas"]["AscentStyleEnum"];
+            tries?: number | null;
+            partner?: string;
+            felt_grade?: string;
+            rating?: number | null;
+            notes?: string;
+            /**
+             * Format: uuid
+             * @description The recording of that session.
+             */
+            activity?: string | null;
+        };
         /** @description A model serializer that shows the owning ``user`` by uuid. */
         PatchedAttachmentRequest: {
             /** Format: binary */
@@ -8495,6 +9099,26 @@ export interface components {
             /** Format: uuid */
             collection?: string | null;
             items?: components["schemas"]["ChecklistItemRequest"][];
+        };
+        /** @description A record stays at its crag, and its sector is one of that crag's. */
+        PatchedClimbingRouteRequest: {
+            /** Format: uuid */
+            crag?: string;
+            /** Format: uuid */
+            sector?: string | null;
+            name?: string;
+            discipline?: components["schemas"]["ClimbingDisciplineEnum"];
+            /** @description Read in `grade_system`. Without one: in the French system of the discipline, or in the system only this grade could be in, such as 5.10a, V5, WI4 or VII+. */
+            grade?: string;
+            grade_system?: components["schemas"]["GradeSystemEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Meters. */
+            length?: number | null;
+            pitches?: number | null;
+            bolts?: number | null;
+            stars?: number | null;
+            notes?: string;
+            is_project?: boolean;
+            position?: number;
         };
         /** @description A model serializer that shows the owning ``user`` by uuid. */
         PatchedCollectionItineraryDayRequest: {
@@ -8540,6 +9164,13 @@ export interface components {
             latitude?: number | null;
             /** Format: double */
             longitude?: number | null;
+        };
+        PatchedCragRequest: {
+            approach?: string;
+            approach_minutes?: number | null;
+            descent?: string;
+            aspect?: components["schemas"]["AspectEnum"] | components["schemas"]["BlankEnum"];
+            rock?: string;
         };
         /** @description Custom serializer to add additional fields and logic for the user details. */
         PatchedCustomUserDetailsRequest: {
@@ -8648,6 +9279,28 @@ export interface components {
             is_private?: boolean;
             /** Format: uuid */
             collection?: string | null;
+        };
+        /** @description A record stays at its crag, and its sector is one of that crag's. */
+        PatchedSectorRequest: {
+            /** Format: uuid */
+            crag?: string;
+            name?: string;
+            notes?: string;
+            position?: number;
+        };
+        /** @description A record stays at its crag, and its sector is one of that crag's. */
+        PatchedTopoRequest: {
+            /** Format: uuid */
+            crag?: string;
+            /** Format: uuid */
+            sector?: string | null;
+            /**
+             * Format: uuid
+             * @description One of the photos on the crag's location (`/api/images/`).
+             */
+            image?: string;
+            name?: string;
+            position?: number;
         };
         /** @description A model serializer that shows the owning ``user`` by uuid. */
         PatchedTrailRequest: {
@@ -9270,6 +9923,20 @@ export interface components {
             /** @description Show them again after this long. Leave out: never. */
             days?: number | null;
         };
+        Pyramid: {
+            system: components["schemas"]["GradeSystemEnum"];
+            /** @description Hardest first. Every route counts once, at its best style. */
+            grades: components["schemas"]["PyramidStep"][];
+            hardest: components["schemas"]["HardestSend"] | null;
+        };
+        PyramidStep: {
+            grade: string;
+            onsight: number;
+            flash: number;
+            redpoint: number;
+            top_rope: number;
+            hung: number;
+        };
         QuickAddImageImport: {
             created_count: number;
             failed_count: number;
@@ -9498,6 +10165,29 @@ export interface components {
             place?: components["schemas"]["PlaceSearchResult"] | null;
             provider?: string;
         };
+        /** @description What someone writes about a route. */
+        RouteFieldsRequest: {
+            /** Format: uuid */
+            sector?: string | null;
+            name: string;
+            discipline?: components["schemas"]["ClimbingDisciplineEnum"];
+            /** @description Read in `grade_system`. Without one: in the French system of the discipline, or in the system only this grade could be in, such as 5.10a, V5, WI4 or VII+. */
+            grade?: string;
+            grade_system?: components["schemas"]["GradeSystemEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Meters. */
+            length?: number | null;
+            pitches?: number | null;
+            bolts?: number | null;
+            stars?: number | null;
+            notes?: string;
+            is_project?: boolean;
+            position?: number;
+        };
+        RoutesAddRequest: {
+            /** Format: uuid */
+            crag: string;
+            routes: components["schemas"]["RouteFieldsRequest"][];
+        };
         SearchHit: {
             type: string;
             id: string;
@@ -9521,6 +10211,24 @@ export interface components {
             facets: {
                 [key: string]: number;
             };
+        };
+        /** @description A record stays at its crag, and its sector is one of that crag's. */
+        Sector: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            crag: string;
+            name: string;
+            notes?: string;
+            position?: number;
+        };
+        /** @description A record stays at its crag, and its sector is one of that crag's. */
+        SectorRequest: {
+            /** Format: uuid */
+            crag: string;
+            name: string;
+            notes?: string;
+            position?: number;
         };
         ServerInfo: {
             /**
@@ -10164,6 +10872,79 @@ export interface components {
          * @enum {string}
          */
         TimezoneEnum: "UTC" | "Africa/Abidjan" | "Africa/Accra" | "Africa/Addis_Ababa" | "Africa/Algiers" | "Africa/Asmara" | "Africa/Asmera" | "Africa/Bamako" | "Africa/Bangui" | "Africa/Banjul" | "Africa/Bissau" | "Africa/Blantyre" | "Africa/Brazzaville" | "Africa/Bujumbura" | "Africa/Cairo" | "Africa/Casablanca" | "Africa/Ceuta" | "Africa/Conakry" | "Africa/Dakar" | "Africa/Dar_es_Salaam" | "Africa/Djibouti" | "Africa/Douala" | "Africa/El_Aaiun" | "Africa/Freetown" | "Africa/Gaborone" | "Africa/Harare" | "Africa/Johannesburg" | "Africa/Juba" | "Africa/Kampala" | "Africa/Khartoum" | "Africa/Kigali" | "Africa/Kinshasa" | "Africa/Lagos" | "Africa/Libreville" | "Africa/Lome" | "Africa/Luanda" | "Africa/Lubumbashi" | "Africa/Lusaka" | "Africa/Malabo" | "Africa/Maputo" | "Africa/Maseru" | "Africa/Mbabane" | "Africa/Mogadishu" | "Africa/Monrovia" | "Africa/Nairobi" | "Africa/Ndjamena" | "Africa/Niamey" | "Africa/Nouakchott" | "Africa/Ouagadougou" | "Africa/Porto-Novo" | "Africa/Sao_Tome" | "Africa/Tripoli" | "Africa/Tunis" | "Africa/Windhoek" | "America/Adak" | "America/Anchorage" | "America/Anguilla" | "America/Antigua" | "America/Araguaina" | "America/Argentina/Buenos_Aires" | "America/Argentina/Catamarca" | "America/Argentina/Cordoba" | "America/Argentina/Jujuy" | "America/Argentina/La_Rioja" | "America/Argentina/Mendoza" | "America/Argentina/Rio_Gallegos" | "America/Argentina/Salta" | "America/Argentina/San_Juan" | "America/Argentina/San_Luis" | "America/Argentina/Tucuman" | "America/Argentina/Ushuaia" | "America/Aruba" | "America/Asuncion" | "America/Atikokan" | "America/Bahia" | "America/Bahia_Banderas" | "America/Barbados" | "America/Belem" | "America/Belize" | "America/Blanc-Sablon" | "America/Boa_Vista" | "America/Bogota" | "America/Boise" | "America/Buenos_Aires" | "America/Cambridge_Bay" | "America/Campo_Grande" | "America/Cancun" | "America/Caracas" | "America/Catamarca" | "America/Cayenne" | "America/Cayman" | "America/Chicago" | "America/Chihuahua" | "America/Ciudad_Juarez" | "America/Coral_Harbour" | "America/Cordoba" | "America/Costa_Rica" | "America/Coyhaique" | "America/Creston" | "America/Cuiaba" | "America/Curacao" | "America/Danmarkshavn" | "America/Dawson" | "America/Dawson_Creek" | "America/Denver" | "America/Detroit" | "America/Dominica" | "America/Edmonton" | "America/Eirunepe" | "America/El_Salvador" | "America/Fort_Nelson" | "America/Fortaleza" | "America/Glace_Bay" | "America/Godthab" | "America/Goose_Bay" | "America/Grand_Turk" | "America/Grenada" | "America/Guadeloupe" | "America/Guatemala" | "America/Guayaquil" | "America/Guyana" | "America/Halifax" | "America/Havana" | "America/Hermosillo" | "America/Indiana/Indianapolis" | "America/Indiana/Knox" | "America/Indiana/Marengo" | "America/Indiana/Petersburg" | "America/Indiana/Tell_City" | "America/Indiana/Vevay" | "America/Indiana/Vincennes" | "America/Indiana/Winamac" | "America/Indianapolis" | "America/Inuvik" | "America/Iqaluit" | "America/Jamaica" | "America/Jujuy" | "America/Juneau" | "America/Kentucky/Louisville" | "America/Kentucky/Monticello" | "America/Kralendijk" | "America/La_Paz" | "America/Lima" | "America/Los_Angeles" | "America/Louisville" | "America/Lower_Princes" | "America/Maceio" | "America/Managua" | "America/Manaus" | "America/Marigot" | "America/Martinique" | "America/Matamoros" | "America/Mazatlan" | "America/Mendoza" | "America/Menominee" | "America/Merida" | "America/Metlakatla" | "America/Mexico_City" | "America/Miquelon" | "America/Moncton" | "America/Monterrey" | "America/Montevideo" | "America/Montserrat" | "America/Nassau" | "America/New_York" | "America/Nome" | "America/Noronha" | "America/North_Dakota/Beulah" | "America/North_Dakota/Center" | "America/North_Dakota/New_Salem" | "America/Nuuk" | "America/Ojinaga" | "America/Panama" | "America/Paramaribo" | "America/Phoenix" | "America/Port-au-Prince" | "America/Port_of_Spain" | "America/Porto_Velho" | "America/Puerto_Rico" | "America/Punta_Arenas" | "America/Rankin_Inlet" | "America/Recife" | "America/Regina" | "America/Resolute" | "America/Rio_Branco" | "America/Santarem" | "America/Santiago" | "America/Santo_Domingo" | "America/Sao_Paulo" | "America/Scoresbysund" | "America/Sitka" | "America/St_Barthelemy" | "America/St_Johns" | "America/St_Kitts" | "America/St_Lucia" | "America/St_Thomas" | "America/St_Vincent" | "America/Swift_Current" | "America/Tegucigalpa" | "America/Thule" | "America/Tijuana" | "America/Toronto" | "America/Tortola" | "America/Vancouver" | "America/Whitehorse" | "America/Winnipeg" | "America/Yakutat" | "Antarctica/Casey" | "Antarctica/Davis" | "Antarctica/DumontDUrville" | "Antarctica/Macquarie" | "Antarctica/Mawson" | "Antarctica/McMurdo" | "Antarctica/Palmer" | "Antarctica/Rothera" | "Antarctica/Syowa" | "Antarctica/Troll" | "Antarctica/Vostok" | "Arctic/Longyearbyen" | "Asia/Aden" | "Asia/Almaty" | "Asia/Amman" | "Asia/Anadyr" | "Asia/Aqtau" | "Asia/Aqtobe" | "Asia/Ashgabat" | "Asia/Atyrau" | "Asia/Baghdad" | "Asia/Bahrain" | "Asia/Baku" | "Asia/Bangkok" | "Asia/Barnaul" | "Asia/Beirut" | "Asia/Bishkek" | "Asia/Brunei" | "Asia/Calcutta" | "Asia/Chita" | "Asia/Colombo" | "Asia/Damascus" | "Asia/Dhaka" | "Asia/Dili" | "Asia/Dubai" | "Asia/Dushanbe" | "Asia/Famagusta" | "Asia/Gaza" | "Asia/Hebron" | "Asia/Ho_Chi_Minh" | "Asia/Hong_Kong" | "Asia/Hovd" | "Asia/Irkutsk" | "Asia/Jakarta" | "Asia/Jayapura" | "Asia/Jerusalem" | "Asia/Kabul" | "Asia/Kamchatka" | "Asia/Karachi" | "Asia/Katmandu" | "Asia/Kathmandu" | "Asia/Khandyga" | "Asia/Kolkata" | "Asia/Krasnoyarsk" | "Asia/Kuala_Lumpur" | "Asia/Kuching" | "Asia/Kuwait" | "Asia/Macau" | "Asia/Magadan" | "Asia/Makassar" | "Asia/Manila" | "Asia/Muscat" | "Asia/Nicosia" | "Asia/Novokuznetsk" | "Asia/Novosibirsk" | "Asia/Omsk" | "Asia/Oral" | "Asia/Phnom_Penh" | "Asia/Pontianak" | "Asia/Pyongyang" | "Asia/Qatar" | "Asia/Qostanay" | "Asia/Qyzylorda" | "Asia/Rangoon" | "Asia/Riyadh" | "Asia/Saigon" | "Asia/Sakhalin" | "Asia/Samarkand" | "Asia/Seoul" | "Asia/Shanghai" | "Asia/Singapore" | "Asia/Srednekolymsk" | "Asia/Taipei" | "Asia/Tashkent" | "Asia/Tbilisi" | "Asia/Tehran" | "Asia/Thimphu" | "Asia/Tokyo" | "Asia/Tomsk" | "Asia/Ulaanbaatar" | "Asia/Urumqi" | "Asia/Ust-Nera" | "Asia/Vientiane" | "Asia/Vladivostok" | "Asia/Yakutsk" | "Asia/Yangon" | "Asia/Yekaterinburg" | "Asia/Yerevan" | "Atlantic/Azores" | "Atlantic/Bermuda" | "Atlantic/Canary" | "Atlantic/Cape_Verde" | "Atlantic/Faeroe" | "Atlantic/Madeira" | "Atlantic/Reykjavik" | "Atlantic/South_Georgia" | "Atlantic/St_Helena" | "Atlantic/Stanley" | "Australia/Adelaide" | "Australia/Brisbane" | "Australia/Broken_Hill" | "Australia/Darwin" | "Australia/Eucla" | "Australia/Hobart" | "Australia/Lindeman" | "Australia/Lord_Howe" | "Australia/Melbourne" | "Australia/Perth" | "Australia/Sydney" | "Etc/GMT+1" | "Etc/GMT+10" | "Etc/GMT+11" | "Etc/GMT+12" | "Etc/GMT+2" | "Etc/GMT+3" | "Etc/GMT+4" | "Etc/GMT+5" | "Etc/GMT+6" | "Etc/GMT+7" | "Etc/GMT+8" | "Etc/GMT+9" | "Etc/GMT-1" | "Etc/GMT-10" | "Etc/GMT-11" | "Etc/GMT-12" | "Etc/GMT-13" | "Etc/GMT-14" | "Etc/GMT-2" | "Etc/GMT-3" | "Etc/GMT-4" | "Etc/GMT-5" | "Etc/GMT-6" | "Etc/GMT-7" | "Etc/GMT-8" | "Etc/GMT-9" | "Europe/Amsterdam" | "Europe/Andorra" | "Europe/Astrakhan" | "Europe/Athens" | "Europe/Belgrade" | "Europe/Berlin" | "Europe/Bratislava" | "Europe/Brussels" | "Europe/Bucharest" | "Europe/Budapest" | "Europe/Busingen" | "Europe/Chisinau" | "Europe/Copenhagen" | "Europe/Dublin" | "Europe/Gibraltar" | "Europe/Guernsey" | "Europe/Helsinki" | "Europe/Isle_of_Man" | "Europe/Istanbul" | "Europe/Jersey" | "Europe/Kaliningrad" | "Europe/Kiev" | "Europe/Kirov" | "Europe/Kyiv" | "Europe/Lisbon" | "Europe/Ljubljana" | "Europe/London" | "Europe/Luxembourg" | "Europe/Madrid" | "Europe/Malta" | "Europe/Mariehamn" | "Europe/Minsk" | "Europe/Monaco" | "Europe/Moscow" | "Europe/Oslo" | "Europe/Paris" | "Europe/Podgorica" | "Europe/Prague" | "Europe/Riga" | "Europe/Rome" | "Europe/Samara" | "Europe/San_Marino" | "Europe/Sarajevo" | "Europe/Saratov" | "Europe/Simferopol" | "Europe/Skopje" | "Europe/Sofia" | "Europe/Stockholm" | "Europe/Tallinn" | "Europe/Tirane" | "Europe/Ulyanovsk" | "Europe/Vaduz" | "Europe/Vatican" | "Europe/Vienna" | "Europe/Vilnius" | "Europe/Volgograd" | "Europe/Warsaw" | "Europe/Zagreb" | "Europe/Zurich" | "Indian/Antananarivo" | "Indian/Chagos" | "Indian/Christmas" | "Indian/Cocos" | "Indian/Comoro" | "Indian/Kerguelen" | "Indian/Mahe" | "Indian/Maldives" | "Indian/Mauritius" | "Indian/Mayotte" | "Indian/Reunion" | "Pacific/Apia" | "Pacific/Auckland" | "Pacific/Bougainville" | "Pacific/Chatham" | "Pacific/Chuuk" | "Pacific/Easter" | "Pacific/Efate" | "Pacific/Enderbury" | "Pacific/Fakaofo" | "Pacific/Fiji" | "Pacific/Funafuti" | "Pacific/Galapagos" | "Pacific/Gambier" | "Pacific/Guadalcanal" | "Pacific/Guam" | "Pacific/Honolulu" | "Pacific/Kanton" | "Pacific/Kiritimati" | "Pacific/Kosrae" | "Pacific/Kwajalein" | "Pacific/Majuro" | "Pacific/Marquesas" | "Pacific/Midway" | "Pacific/Nauru" | "Pacific/Niue" | "Pacific/Norfolk" | "Pacific/Noumea" | "Pacific/Pago_Pago" | "Pacific/Palau" | "Pacific/Pitcairn" | "Pacific/Ponape" | "Pacific/Pohnpei" | "Pacific/Port_Moresby" | "Pacific/Rarotonga" | "Pacific/Saipan" | "Pacific/Tahiti" | "Pacific/Tarawa" | "Pacific/Tongatapu" | "Pacific/Truk" | "Pacific/Wake" | "Pacific/Wallis";
+        /** @description A record stays at its crag, and its sector is one of that crag's. */
+        Topo: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            crag: string;
+            /** Format: uuid */
+            sector?: string | null;
+            /**
+             * Format: uuid
+             * @description One of the photos on the crag's location (`/api/images/`).
+             */
+            image: string;
+            /** @description Null when its Immich connection is gone. */
+            readonly photo: components["schemas"]["ContentImage"] | null;
+            name?: string;
+            position?: number;
+            readonly lines: components["schemas"]["TopoLine"][];
+        };
+        TopoLine: {
+            /** Format: uuid */
+            route: string;
+            /** @description The line from bottom to top: [x, y] pairs, 0 to 1, from the top left corner of the photo. */
+            points: number[][];
+            markers?: components["schemas"]["TopoMarker"][];
+        };
+        TopoLineRequest: {
+            /** Format: uuid */
+            route: string;
+            /** @description The line from bottom to top: [x, y] pairs, 0 to 1, from the top left corner of the photo. */
+            points: number[][];
+            markers?: components["schemas"]["TopoMarkerRequest"][];
+        };
+        TopoLinesRequest: {
+            lines: components["schemas"]["TopoLineRequest"][];
+        };
+        TopoMarker: {
+            type: components["schemas"]["TopoMarkerEnum"];
+            /** Format: double */
+            x: number;
+            /** Format: double */
+            y: number;
+        };
+        /**
+         * @description * `bolt` - Bolt
+         *     * `anchor` - Anchor or belay
+         *     * `start` - Start
+         *     * `top` - Top
+         *     * `crux` - Crux
+         * @enum {string}
+         */
+        TopoMarkerEnum: "bolt" | "anchor" | "start" | "top" | "crux";
+        TopoMarkerRequest: {
+            type: components["schemas"]["TopoMarkerEnum"];
+            /** Format: double */
+            x: number;
+            /** Format: double */
+            y: number;
+        };
+        /** @description A record stays at its crag, and its sector is one of that crag's. */
+        TopoRequest: {
+            /** Format: uuid */
+            crag: string;
+            /** Format: uuid */
+            sector?: string | null;
+            /**
+             * Format: uuid
+             * @description One of the photos on the crag's location (`/api/images/`).
+             */
+            image: string;
+            name?: string;
+            position?: number;
+        };
         TrackPhoto: {
             /** @description The Immich asset id. */
             id: string;
@@ -13636,6 +14417,1637 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PreconditionFailed"];
+                };
+            };
+        };
+    };
+    climbing_ascents_list: {
+        parameters: {
+            query?: {
+                activity?: string;
+                crag?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                route?: string;
+                /**
+                 * @description * `onsight` - Onsight
+                 *     * `flash` - Flash
+                 *     * `redpoint` - Redpoint
+                 *     * `top_rope` - Top rope
+                 *     * `hung` - With rests
+                 *     * `attempt` - Attempt
+                 */
+                style?: "onsight" | "flash" | "redpoint" | "top_rope" | "hung" | "attempt";
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAscentList"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_ascents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AscentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AscentRequest"];
+                "multipart/form-data": components["schemas"]["AscentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ascent"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_ascents_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this ascent. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ascent"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_ascents_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this ascent. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AscentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AscentRequest"];
+                "multipart/form-data": components["schemas"]["AscentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ascent"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_ascents_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this ascent. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_ascents_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this ascent. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAscentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAscentRequest"];
+                "multipart/form-data": components["schemas"]["PatchedAscentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ascent"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_crags_list: {
+        parameters: {
+            query?: {
+                /** @description Only the crag at this place. */
+                location?: string;
+                /** @description Part of the name of a crag or one of its routes. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CragList"][];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_crags_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CragCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CragCreateRequest"];
+                "multipart/form-data": components["schemas"]["CragCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Crag"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_crags_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this crag. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Crag"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_crags_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this crag. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_crags_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this crag. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCragRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCragRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCragRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Crag"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_routes_list: {
+        parameters: {
+            query?: {
+                crag?: string;
+                /**
+                 * @description * `sport` - Sport
+                 *     * `trad` - Trad
+                 *     * `multi_pitch` - Multi-pitch
+                 *     * `boulder` - Boulder
+                 *     * `via_ferrata` - Via ferrata
+                 *     * `alpine` - Alpine
+                 *     * `ice` - Ice
+                 */
+                discipline?: "sport" | "trad" | "multi_pitch" | "boulder" | "via_ferrata" | "alpine" | "ice";
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description Only projects. */
+                projects?: boolean;
+                /** @description Part of the name, or a grade. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedClimbingRouteList"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_routes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClimbingRouteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClimbingRouteRequest"];
+                "multipart/form-data": components["schemas"]["ClimbingRouteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClimbingRoute"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_routes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this climbing route. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClimbingRoute"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_routes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this climbing route. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClimbingRouteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClimbingRouteRequest"];
+                "multipart/form-data": components["schemas"]["ClimbingRouteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClimbingRoute"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_routes_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this climbing route. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_routes_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this climbing route. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedClimbingRouteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedClimbingRouteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedClimbingRouteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClimbingRoute"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_routes_add_many: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutesAddRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoutesAddRequest"];
+                "multipart/form-data": components["schemas"]["RoutesAddRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClimbingRoute"][];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_sectors_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SectorRequest"];
+                "multipart/form-data": components["schemas"]["SectorRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sector"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_sectors_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this sector. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sector"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_sectors_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this sector. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SectorRequest"];
+                "multipart/form-data": components["schemas"]["SectorRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sector"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_sectors_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this sector. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_sectors_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this sector. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSectorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSectorRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSectorRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sector"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_stats_retrieve: {
+        parameters: {
+            query?: {
+                discipline?: ("sport" | "trad" | "multi_pitch" | "boulder" | "via_ferrata" | "alpine" | "ice")[];
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClimbingStats"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_topos_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopoRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TopoRequest"];
+                "multipart/form-data": components["schemas"]["TopoRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Topo"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_topos_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this topo. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Topo"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_topos_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this topo. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopoRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TopoRequest"];
+                "multipart/form-data": components["schemas"]["TopoRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Topo"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_topos_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this topo. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    climbing_topos_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this topo. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTopoRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTopoRequest"];
+                "multipart/form-data": components["schemas"]["PatchedTopoRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Topo"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    topos_lines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this topo. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopoLinesRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TopoLinesRequest"];
+                "multipart/form-data": components["schemas"]["TopoLinesRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Topo"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
