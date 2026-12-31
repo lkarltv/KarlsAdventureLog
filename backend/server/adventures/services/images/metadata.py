@@ -121,8 +121,13 @@ def extract_gps_from_bytes(content: bytes) -> Point | None:
 
 
 def fetch_immich_coordinates(integration, immich_id: str) -> Point | None:
+    return fetch_immich_details(integration, immich_id)[0]
+
+
+def fetch_immich_details(integration, immich_id: str) -> tuple[Point | None, bool]:
+    """Where an Immich asset was taken, and whether it is a video. ``(None, False)`` when Immich cannot say."""
     if not integration or not immich_id:
-        return None
+        return None, False
     try:
         with self_hosted_session() as session:
             response = session.get(
@@ -135,12 +140,11 @@ def fetch_immich_coordinates(integration, immich_id: str) -> Point | None:
         exif_info = payload.get('exifInfo') or {}
         lat = exif_info.get('latitude')
         lon = exif_info.get('longitude')
-        if lat is None or lon is None:
-            return None
-        return make_point(lon, lat)
+        point = make_point(lon, lat) if lat is not None and lon is not None else None
+        return point, payload.get('type') == 'VIDEO'
     except Exception:
         logger.debug('Failed to fetch Immich GPS for asset %s', immich_id, exc_info=True)
-        return None
+        return None, False
 
 
 def fetch_immich_preview(integration, immich_id: str) -> bytes | None:
@@ -214,6 +218,7 @@ def create_content_image(
     explicit_source: str | None = None,
     immich_integration=None,
     coordinates: Point | None = None,
+    is_video: bool = False,
 ) -> ContentImage:
     metadata = resolve_image_metadata(
         file_bytes=file_bytes,
@@ -234,6 +239,7 @@ def create_content_image(
         'source': metadata['source'],
         'source_url': metadata['source_url'],
         'coordinates': metadata['coordinates'],
+        'is_video': is_video,
     }
 
     if immich_id:

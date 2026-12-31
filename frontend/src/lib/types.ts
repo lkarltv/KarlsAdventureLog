@@ -220,6 +220,8 @@ export type ContentImage = {
 	longitude?: number | null;
 	content_type?: string;
 	object_id?: string;
+	/** Plays it, for an Immich video; `image` is its still picture. */
+	video?: string | null;
 	/** In a location's gallery: the visit the photo is from; null for the location's own photos. */
 	visit?: GalleryVisit | null;
 };

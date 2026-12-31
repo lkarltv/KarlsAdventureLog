@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { ContentImage, Visit } from '#lib/types.js';
 	import { t } from 'svelte-i18n';
+	import VideoMark from '../VideoMark.svelte';
 	import ImageDisplayModal from '../ImageDisplayModal.svelte';
 	import VisitPhotoDialog from './VisitPhotoDialog.svelte';
 	import ImagePlus from '~icons/mdi/image-plus';
@@ -26,11 +27,12 @@
 		{#each images as image, index (image.id)}
 			<button
 				type="button"
-				class="h-14 w-14 overflow-hidden rounded-lg border border-base-300 bg-base-200"
+				class="relative h-14 w-14 overflow-hidden rounded-lg border border-base-300 bg-base-200"
 				aria-label={$t('visits.visit_photo', { values: { number: index + 1 } })}
 				onclick={() => (openAt = index)}
 			>
 				<img src={image.image} alt="" loading="lazy" class="h-full w-full object-cover" />
+				{#if image.video}<VideoMark small />{/if}
 			</button>
 		{/each}
 		{#if canAdd}

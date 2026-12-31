@@ -53,6 +53,7 @@ from adventures.services.images.metadata import (
     ImageSource,
     create_content_image,
     fetch_immich_coordinates,
+    fetch_immich_details,
 )
 
 logger = logging.getLogger(__name__)
@@ -463,6 +464,7 @@ class ContentImageViewSet(ContentObjectMixin, viewsets.ModelViewSet):
         source_url = request.data.get('source_url')
 
         coordinates = None
+        is_video = False
         immich_integration = None
 
         if image_file:
@@ -475,7 +477,8 @@ class ContentImageViewSet(ContentObjectMixin, viewsets.ModelViewSet):
                 immich_id = None
         else:
             file_bytes = None
-            immich_integration = immich_integration_for(request.user)
+            # One lookup says both where it was taken and whether it is a video.
+            coordinates, is_video = fetch_immich_details(immich_integration_for(request.user), immich_id)
 
         with media_storage_room(owner, get_uploaded_file_size(image_file)) if image_file else nullcontext():
             image = create_content_image(
@@ -489,6 +492,7 @@ class ContentImageViewSet(ContentObjectMixin, viewsets.ModelViewSet):
                 explicit_source=explicit_source,
                 immich_integration=immich_integration,
                 coordinates=coordinates,
+                is_video=is_video,
             )
 
         serializer = self.get_serializer(image)

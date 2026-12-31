@@ -231,9 +231,10 @@ def _limit_body(max_bytes):
     return read
 
 
-def _session(adapter_class, max_bytes):
+def _session(adapter_class, max_bytes=None):
     session = requests.Session()
-    session.hooks['response'].append(_limit_body(max_bytes))
+    if max_bytes is not None:
+        session.hooks['response'].append(_limit_body(max_bytes))
     adapter = adapter_class()
     session.mount('http://', adapter)
     session.mount('https://', adapter)
@@ -264,3 +265,13 @@ def self_hosted_session():
     ``ResponseTooLarge``.
     """
     return _session(SelfHostedAdapter, SELF_HOSTED_MAX_BYTES)
+
+
+def streaming_self_hosted_session():
+    """
+    ``self_hosted_session`` for a body that is passed on as it arrives, such as a video.
+
+    Nothing is read ahead and there is no size limit: use it with ``stream=True``, and never
+    ``response.content``.
+    """
+    return _session(SelfHostedAdapter)

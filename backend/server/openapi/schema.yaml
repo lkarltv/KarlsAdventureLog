@@ -913,6 +913,49 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/activities/{id}/series/:
+    get:
+      operationId: activities_series
+      description: Position, elevation, heart rate, cadence and speed along the track,
+        thinned to at most 2,000 points.
+      summary: An activity's track, for charts
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Activity.
+        required: true
+      tags:
+      - Activities
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivitySeries'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          description: No such activity, or it has no track.
   /api/activities/analyze/:
     post:
       operationId: activities_analyze
@@ -8143,7 +8186,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedImmichAssetList'
-          description: A page of assets (`?page=`, `?page_size=`).
+          description: A page of assets. Follow `next` for more; `?page_size=` sets
+            how many.
         '401':
           content:
             application/json:
@@ -8231,6 +8275,63 @@ paths:
           description: Your Immich server is unreachable (`immich.server_down`).
         '504':
           description: Immich was too slow (`immich.timeout`).
+  /api/integrations/immich/assets/{integration_id}/{asset_id}/video/:
+    get:
+      operationId: immich_video
+      description: Streams a video from the owner's Immich server, to the same people
+        who can see its still picture.
+      summary: Play an Immich video
+      parameters:
+      - in: path
+        name: asset_id
+        schema:
+          type: string
+        description: The Immich asset id.
+        required: true
+      - in: path
+        name: integration_id
+        schema:
+          type: string
+          format: uuid
+        description: The Immich connection the video comes from.
+        required: true
+      tags:
+      - Integrations
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            video/*:
+              schema:
+                type: string
+                format: binary
+          description: The video.
+        '206':
+          content:
+            video/*:
+              schema:
+                type: string
+                format: binary
+          description: The part asked for with `Range`.
+        '403':
+          description: The video is on records you cannot see (`immich.permission_denied`).
+        '404':
+          description: Unknown connection or video.
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Too many requests (`throttled`). Wait and retry.
+        '502':
+          description: Immich did not return a video (`immich.invalid_content`).
+        '503':
+          description: Your Immich server is unreachable (`immich.server_down`).
   /api/integrations/immich/search/:
     get:
       operationId: immich_search
@@ -8270,7 +8371,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedImmichAssetList'
-          description: A page of assets (`?page=`, `?page_size=`).
+          description: A page of assets. Follow `next` for more; `?page_size=` sets
+            how many.
         '400':
           content:
             application/json:
@@ -8289,6 +8391,259 @@ paths:
           description: Nothing found, or not connected.
         '503':
           description: Your Immich server is unreachable (`immich.server_down`).
+  /api/integrations/immich/track-photos/:
+    get:
+      operationId: immich_track_photos_get
+      description: |-
+        GET finds the photos and videos in your Immich library from during an activity: ones taken close to
+        its track, and ones without a position, placed where the track was at that moment. POST adds the
+        ones you choose to the activity's visit; ones already there are left alone.
+      summary: Photos taken on an activity
+      parameters:
+      - in: query
+        name: activity
+        schema:
+          type: string
+          format: uuid
+        description: One of your activities, with a track that has times.
+        required: true
+      - in: query
+        name: clock_offset_minutes
+        schema:
+          type: integer
+          maximum: 1440
+          minimum: -1440
+          default: 0
+        description: How far the camera's clock was ahead of the real time; negative
+          when it was behind.
+      tags:
+      - Integrations
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrackPhoto'
+          description: ''
+        '400':
+          description: '`activity.no_track` or `activity.no_timestamps`.'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '404':
+          description: You have not connected Immich (`immich.integration_missing`).
+        '503':
+          description: Your Immich server is unreachable (`immich.server_down`).
+    post:
+      operationId: immich_track_photos_post
+      description: |-
+        GET finds the photos and videos in your Immich library from during an activity: ones taken close to
+        its track, and ones without a position, placed where the track was at that moment. POST adds the
+        ones you choose to the activity's visit; ones already there are left alone.
+      summary: Photos taken on an activity
+      tags:
+      - Integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackPhotoAddRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TrackPhotoAddRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TrackPhotoAddRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackPhotosAdded'
+          description: ''
+        '400':
+          description: '`activity.no_track`, `activity.no_timestamps` or `activity.no_visit`.'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          description: You have not connected Immich (`immich.integration_missing`).
+        '503':
+          description: Your Immich server is unreachable (`immich.server_down`).
+  /api/integrations/immich/untagged/:
+    get:
+      operationId: immich_untagged
+      description: |-
+        Camera photos and videos in your Immich library that have no location, newest first, without the ones
+        you put away. Each comes with the spot on your own recording from that moment, when there is one. A page
+        can be short, or empty, before the last one: go on while `cursor` is not null.
+      summary: Photos without a position
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+        description: From the previous answer.
+      tags:
+      - Integrations
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UntaggedPhotos'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '404':
+          description: You have not connected Immich (`immich.integration_missing`).
+        '503':
+          description: Your Immich server is unreachable (`immich.server_down`).
+  /api/integrations/immich/untagged/place/:
+    post:
+      operationId: immich_place_untagged
+      description: Adds the photos to one of your places at a position, and takes
+        them out of the list of photos without one.
+      summary: Say where photos were taken
+      tags:
+      - Integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlacePhotosRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlacePhotosRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlacePhotosRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotosPlaced'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          description: '`immich.write_forbidden`: the key may not change photos.'
+        '404':
+          description: Not connected, or not one of your places.
+        '503':
+          description: Your Immich server is unreachable (`immich.server_down`).
+  /api/integrations/immich/untagged/put-away/:
+    post:
+      operationId: immich_put_away_untagged
+      description: They leave the list for `days`, or for good. Nothing changes in
+        Immich.
+      summary: Snooze or dismiss photos without a position
+      tags:
+      - Integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PutAwayPhotosRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PutAwayPhotosRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PutAwayPhotosRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: Put away.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
   /api/integrations/strava/:
     delete:
       operationId: integrations_strava_destroy
@@ -15489,6 +15844,69 @@ components:
           maxLength: 100
       required:
       - name
+    ActivitySeries:
+      type: object
+      description: 'A track as columns: the same position in every list is the same
+        moment.'
+      properties:
+        latitude:
+          type: array
+          items:
+            type: number
+            format: double
+        longitude:
+          type: array
+          items:
+            type: number
+            format: double
+        distance:
+          type: array
+          items:
+            type: number
+            format: double
+          description: Meters from the start.
+        seconds:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          description: Since the start.
+        elevation:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          description: Meters.
+        heart_rate:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+        cadence:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+        speed:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          description: m/s, over a minute.
+      required:
+      - cadence
+      - distance
+      - elevation
+      - heart_rate
+      - latitude
+      - longitude
+      - seconds
+      - speed
     ActivitySessionRequestRequest:
       type: object
       description: An outing without a track, such as an evening at the climbing gym.
@@ -18129,6 +18547,13 @@ components:
           type: number
           format: double
           nullable: true
+        video:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+          description: The address that plays it, for a video; `image` is its still
+            picture. Null for a photo.
       required:
       - id
       - image
@@ -18136,6 +18561,7 @@ components:
       - source
       - source_url
       - user
+      - video
     ContentImageRequest:
       type: object
       description: |-
@@ -20157,6 +20583,13 @@ components:
           type: number
           format: double
           nullable: true
+        video:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+          description: The address that plays it, for a video; `image` is its still
+            picture. Null for a photo.
         visit:
           allOf:
           - $ref: '#/components/schemas/GalleryVisit'
@@ -20170,6 +20603,7 @@ components:
       - source
       - source_url
       - user
+      - video
       - visit
     LocationList:
       type: object
@@ -22874,6 +23308,41 @@ components:
           type: string
           writeOnly: true
           minLength: 1
+    PhotoSuggestion:
+      type: object
+      properties:
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        activity:
+          type: string
+          format: uuid
+        activity_name:
+          type: string
+        location:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - activity
+      - activity_name
+      - latitude
+      - location
+      - longitude
+    PhotosPlaced:
+      type: object
+      properties:
+        location:
+          type: string
+          format: uuid
+        location_name:
+          type: string
+      required:
+      - location
+      - location_name
     PlaceDetails:
       type: object
       properties:
@@ -22924,6 +23393,52 @@ components:
       - source
       - types
       - website
+    PlacePhotoRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 200
+        is_video:
+          type: boolean
+          default: false
+      required:
+      - id
+    PlacePhotosRequest:
+      type: object
+      properties:
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlacePhotoRequest'
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        location:
+          type: string
+          format: uuid
+          nullable: true
+          description: One of your places. By default the one there, or a new one.
+        location_name:
+          type: string
+          description: For a new place.
+          maxLength: 200
+        write_back:
+          type: boolean
+          default: false
+          description: Also save the position in Immich. The key needs `asset.update`.
+      required:
+      - latitude
+      - longitude
+      - photos
     PlaceSearchResponse:
       type: object
       properties:
@@ -23176,6 +23691,14 @@ components:
       - lodging
       - moved
       - transportations
+    PositionFromEnum:
+      enum:
+      - photo
+      - track
+      type: string
+      description: |-
+        * `photo` - photo
+        * `track` - track
     PreconditionFailed:
       type: object
       properties:
@@ -23954,6 +24477,25 @@ components:
       - latitude
       - longitude
       - name
+    PutAwayPhotosRequest:
+      type: object
+      properties:
+        asset_ids:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 200
+          maxItems: 500
+          minItems: 1
+        days:
+          type: integer
+          maximum: 365
+          minimum: 1
+          nullable: true
+          description: 'Show them again after this long. Leave out: never.'
+      required:
+      - asset_ids
     QuickAddImageImport:
       type: object
       properties:
@@ -25842,6 +26384,93 @@ components:
         * `Pacific/Truk` - Pacific/Truk
         * `Pacific/Wake` - Pacific/Wake
         * `Pacific/Wallis` - Pacific/Wallis
+    TrackPhoto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The Immich asset id.
+        file_name:
+          type: string
+        is_video:
+          type: boolean
+        taken:
+          type: string
+          format: date-time
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        distance:
+          type: number
+          format: double
+          description: Meters along the track.
+        off_track:
+          type: number
+          format: double
+          description: Meters between the photo's own position and the track.
+        position_from:
+          allOf:
+          - $ref: '#/components/schemas/PositionFromEnum'
+          description: |-
+            `photo`: its own GPS. `track`: worked out from when it was taken.
+
+            * `photo` - photo
+            * `track` - track
+        added:
+          type: boolean
+          description: Already on the visit.
+        image_url:
+          type: string
+          format: uri
+          description: A thumbnail through this server.
+      required:
+      - added
+      - distance
+      - file_name
+      - id
+      - image_url
+      - is_video
+      - latitude
+      - longitude
+      - off_track
+      - position_from
+      - taken
+    TrackPhotoAddRequest:
+      type: object
+      properties:
+        clock_offset_minutes:
+          type: integer
+          maximum: 1440
+          minimum: -1440
+          default: 0
+          description: How far the camera's clock was ahead of the real time; negative
+            when it was behind.
+        activity:
+          type: string
+          format: uuid
+          description: One of your activities, with a track that has times.
+        asset_ids:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: Immich asset ids to add.
+          maxItems: 500
+          minItems: 1
+      required:
+      - activity
+      - asset_ids
+    TrackPhotosAdded:
+      type: object
+      properties:
+        added:
+          type: integer
+      required:
+      - added
     Trail:
       type: object
       description: A model serializer that shows the owning ``user`` by uuid.
@@ -26554,6 +27183,50 @@ components:
           type: integer
       required:
       - unread_count
+    UntaggedPhoto:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The Immich asset id.
+        file_name:
+          type: string
+        taken:
+          type: string
+          format: date-time
+          nullable: true
+        is_video:
+          type: boolean
+        suggestion:
+          allOf:
+          - $ref: '#/components/schemas/PhotoSuggestion'
+          nullable: true
+          description: Where your recording was at that moment.
+        image_url:
+          type: string
+          format: uri
+          description: A thumbnail through this server.
+      required:
+      - file_name
+      - id
+      - image_url
+      - is_video
+      - suggestion
+      - taken
+    UntaggedPhotos:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UntaggedPhoto'
+        cursor:
+          type: string
+          nullable: true
+          description: Send it back for more; null when there are none.
+      required:
+      - cursor
+      - results
     UserStats:
       type: object
       properties:

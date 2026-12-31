@@ -15,6 +15,19 @@ class ImmichIntegration(models.Model):
     def __str__(self):
         return self.user.username + ' - ' + self.server_url
     
+
+class ImmichPhotoReview(models.Model):
+    """A photo without a position that the user has dealt with, so the tray stops showing it."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='+')
+    immich_id = models.CharField(max_length=200)
+    # Until then; None is for good.
+    snoozed_until = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['user', 'immich_id'], name='one_review_per_immich_photo')]
+
+
 class StravaToken(models.Model):
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='strava_tokens')

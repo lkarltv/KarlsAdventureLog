@@ -22,12 +22,19 @@ def _immich_integration_for(context, user_id):
 class ContentImageSerializer(CoordinateSerializerMixin, CustomModelSerializer):
     source = serializers.ChoiceField(choices=ContentImage.Source.choices, read_only=True)
     source_url = serializers.URLField(read_only=True)
+    video = serializers.SerializerMethodField(
+        help_text='The address that plays it, for a video; `image` is its still picture. Null for a photo.'
+    )
+
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_video(self, obj):
+        return None  # Filled in with the image's own address, below.
 
     class Meta:
         model = ContentImage
         fields = [
             'id', 'image', 'is_primary', 'user', 'immich_id',
-            'source', 'source_url', 'latitude', 'longitude',
+            'source', 'source_url', 'latitude', 'longitude', 'video',
         ]
         # Where an image comes from is fixed when it is created (see
         # ContentImageViewSet.create). Letting a later PATCH change it would let an
@@ -55,6 +62,8 @@ class ContentImageSerializer(CoordinateSerializerMixin, CustomModelSerializer):
         if instance.immich_id:
             # Use Immich integration URL
             representation['image'] = f"{public_url}/api/integrations/immich/assets/{integration.id}/{instance.immich_id}/"
+            if instance.is_video:
+                representation['video'] = f"{representation['image']}video/"
         elif instance.image:
             # Use local image URL
             representation['image'] = build_media_url(instance.image.name)

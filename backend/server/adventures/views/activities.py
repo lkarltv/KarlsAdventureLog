@@ -14,6 +14,7 @@ from adventures.serializers import (
     ActivityImportRequestSerializer,
     ActivityImportResultSerializer,
     ActivityLogSerializer,
+    ActivitySeriesSerializer,
     ActivitySessionRequestSerializer,
     ActivityTotalsSerializer,
     GradeSystemsSerializer,
@@ -27,6 +28,7 @@ from adventures.serializers.collection import TripVisitSerializer
 from adventures.serializers.day_plan import TRIP_VISIT_HELP, DayDateField, LogVisitSerializer
 from adventures.services import travelers
 from adventures.services.activities import analyze_track, prepare_activity_file, read_track, track_to_gpx
+from adventures.services.activities.line import activity_line, speeds
 from adventures.services.activity_import import import_activity, log_session
 from adventures.services.outing_log import (
     ORDERINGS,
@@ -273,6 +275,25 @@ class ActivityViewSet(viewsets.ModelViewSet):
         body['totals'] = ActivityTotalsSerializer(activity_totals(rows)).data
         body.update(activity_facets(mine))
         return Response(body)
+
+    @extend_schema(responses={
+        200: ActivitySeriesSerializer, 404: OpenApiResponse(description='No such activity, or it has no track.'),
+    })
+    @action(detail=True, methods=['get'], url_path='series')
+    def series(self, request, pk=None):
+        """
+        An activity's track, for charts
+
+        Position, elevation, heart rate, cadence and speed along the track, thinned to at most 2,000 points.
+        """
+        line = activity_line(self.get_object())
+        if line is None:
+            raise APIError('This activity has no track.', code='activity.no_track', status=404)
+        return Response({
+            'latitude': line.lat, 'longitude': line.lon, 'distance': [round(value, 1) for value in line.distance],
+            'seconds': [moment - line.time[0] if line.timed else None for moment in line.time],
+            'elevation': line.ele, 'heart_rate': line.heart_rate, 'cadence': line.cadence, 'speed': speeds(line),
+        })
 
     @extend_schema(responses={200: GradeSystemsSerializer})
     @action(detail=False, methods=['get'], url_path='grade-systems', pagination_class=None)

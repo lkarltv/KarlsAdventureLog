@@ -5,6 +5,7 @@
 	import type { ContentImage } from '#lib/types.js';
 	import { defaultImageSource } from '#lib/images.js';
 	import ImageSourceBadge from './ImageSourceBadge.svelte';
+	import VideoMark from './VideoMark.svelte';
 	import ChevronLeft from '~icons/mdi/chevron-left';
 	import ChevronRight from '~icons/mdi/chevron-right';
 	import Close from '~icons/mdi/close';
@@ -38,7 +39,8 @@
 	const step = (by: number) => (picked = (index + by + images.length) % images.length);
 
 	function handleKeydown(event: KeyboardEvent) {
-		if (!several) return;
+		// In a video, the arrows wind it.
+		if (!several || event.target instanceof HTMLVideoElement) return;
 		if (event.key === 'ArrowLeft') step(isRightToLeft() ? 1 : -1);
 		else if (event.key === 'ArrowRight') step(isRightToLeft() ? -1 : 1);
 	}
@@ -109,7 +111,22 @@
 			ontouchend={endSwipe}
 		>
 			{#if image}
-				<img src={image.image} alt={name} class="max-h-full max-w-full object-contain" />
+				{#if image.video}
+					<!-- svelte-ignore a11y_media_has_caption -->
+					{#key image.id}
+						<video
+							src={image.video}
+							poster={image.image}
+							controls
+							playsinline
+							preload="metadata"
+							aria-label={name || $t('images.video')}
+							class="max-h-full max-w-full"
+						></video>
+					{/key}
+				{:else}
+					<img src={image.image} alt={name} class="max-h-full max-w-full object-contain" />
+				{/if}
 				<ImageSourceBadge source={defaultImageSource(image.source)} />
 			{/if}
 			{#if several}
@@ -124,7 +141,7 @@
 					<button
 						type="button"
 						class={[
-							'h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition',
+							'relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition',
 							at === index ? 'border-primary' : 'border-transparent opacity-60 hover:opacity-100'
 						]}
 						aria-label={$t('images.position', { values: { n: at + 1, total: images.length } })}
@@ -132,6 +149,7 @@
 						onclick={() => (picked = at)}
 					>
 						<img src={thumb.image} alt="" class="h-full w-full object-cover" />
+						{#if thumb.video}<VideoMark small />{/if}
 					</button>
 				{/each}
 			</div>

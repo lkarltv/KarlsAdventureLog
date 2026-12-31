@@ -21,6 +21,7 @@ from .activity import (
     ActivityImportRequestSerializer,
     ActivityImportResultSerializer,
     ActivityLogSerializer,
+    ActivitySeriesSerializer,
     ActivitySessionRequestSerializer,
     ActivityTotalsSerializer,
     GradeSystemsSerializer,

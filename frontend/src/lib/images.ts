@@ -12,7 +12,8 @@ export function normalizeContentImage(
 		source: partial.source ?? 'upload',
 		source_url: partial.source_url ?? null,
 		latitude: partial.latitude ?? null,
-		longitude: partial.longitude ?? null
+		longitude: partial.longitude ?? null,
+		video: partial.video ?? null
 	};
 }
 

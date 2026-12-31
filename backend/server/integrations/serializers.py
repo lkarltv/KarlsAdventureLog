@@ -82,6 +82,99 @@ class ImmichAssetSerializer(serializers.Serializer):
     exifInfo = serializers.DictField(required=False)
 
 
+class ClockOffsetMixin(serializers.Serializer):
+    clock_offset_minutes = serializers.IntegerField(
+        default=0, min_value=-1440, max_value=1440,
+        help_text="How far the camera's clock was ahead of the real time; negative when it was behind.",
+    )
+
+
+class TrackPhotoQuerySerializer(ClockOffsetMixin):
+    activity = serializers.UUIDField(help_text='One of your activities, with a track that has times.')
+
+
+class TrackPhotoAddSerializer(TrackPhotoQuerySerializer):
+    asset_ids = serializers.ListField(
+        child=serializers.CharField(max_length=200), min_length=1, max_length=500, help_text='Immich asset ids to add.'
+    )
+
+
+class TrackPhotoSerializer(serializers.Serializer):
+    id = serializers.CharField(help_text='The Immich asset id.')
+    file_name = serializers.CharField()
+    is_video = serializers.BooleanField()
+    taken = serializers.DateTimeField()
+    latitude = serializers.FloatField(source='lat')
+    longitude = serializers.FloatField(source='lon')
+    distance = serializers.FloatField(help_text='Meters along the track.')
+    off_track = serializers.FloatField(help_text="Meters between the photo's own position and the track.")
+    position_from = serializers.ChoiceField(
+        choices=['photo', 'track'], help_text="`photo`: its own GPS. `track`: worked out from when it was taken."
+    )
+    added = serializers.BooleanField(help_text='Already on the visit.')
+    image_url = serializers.URLField(help_text='A thumbnail through this server.')
+
+
+class TrackPhotosAddedSerializer(serializers.Serializer):
+    added = serializers.IntegerField()
+
+
+class UntaggedPhotoQuerySerializer(serializers.Serializer):
+    cursor = serializers.CharField(required=False, help_text='From the previous answer.')
+
+
+class PhotoSuggestionSerializer(serializers.Serializer):
+    latitude = serializers.FloatField()
+    longitude = serializers.FloatField()
+    activity = serializers.UUIDField()
+    activity_name = serializers.CharField()
+    location = serializers.UUIDField(allow_null=True)
+
+
+class UntaggedPhotoSerializer(serializers.Serializer):
+    id = serializers.CharField(help_text='The Immich asset id.')
+    file_name = serializers.CharField()
+    taken = serializers.DateTimeField(allow_null=True)
+    is_video = serializers.BooleanField()
+    suggestion = PhotoSuggestionSerializer(allow_null=True, help_text='Where your recording was at that moment.')
+    image_url = serializers.URLField(help_text='A thumbnail through this server.')
+
+
+class UntaggedPhotosSerializer(serializers.Serializer):
+    results = UntaggedPhotoSerializer(many=True)
+    cursor = serializers.CharField(allow_null=True, help_text='Send it back for more; null when there are none.')
+
+
+class PlacePhotoSerializer(serializers.Serializer):
+    id = serializers.CharField(max_length=200)
+    is_video = serializers.BooleanField(default=False)
+
+
+class PlacePhotosSerializer(serializers.Serializer):
+    photos = PlacePhotoSerializer(many=True, allow_empty=False, max_length=200)
+    latitude = serializers.FloatField(min_value=-90, max_value=90)
+    longitude = serializers.FloatField(min_value=-180, max_value=180)
+    location = serializers.UUIDField(
+        required=False, allow_null=True, help_text='One of your places. By default the one there, or a new one.'
+    )
+    location_name = serializers.CharField(required=False, allow_blank=True, max_length=200, help_text='For a new place.')
+    write_back = serializers.BooleanField(
+        default=False, help_text='Also save the position in Immich. The key needs `asset.update`.'
+    )
+
+
+class PhotosPlacedSerializer(serializers.Serializer):
+    location = serializers.UUIDField()
+    location_name = serializers.CharField()
+
+
+class PutAwayPhotosSerializer(serializers.Serializer):
+    asset_ids = serializers.ListField(child=serializers.CharField(max_length=200), min_length=1, max_length=500)
+    days = serializers.IntegerField(
+        required=False, allow_null=True, min_value=1, max_value=365, help_text='Show them again after this long. Leave out: never.'
+    )
+
+
 class IntegrationStatusSerializer(serializers.Serializer):
     immich = serializers.DictField(
         help_text='`{exists, copy_locally, web_url}`: `web_url` is the Immich web app, or null.'

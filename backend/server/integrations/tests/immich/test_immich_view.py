@@ -22,7 +22,7 @@ class ImmichViewTests(TestCase):
         self.view = ImmichViewSet.as_view({'get': 'search'})
         self.album_view = ImmichViewSet.as_view({'get': 'album'})
 
-    @patch('integrations.views.immich.immich_post')
+    @patch('integrations.services.immich.immich_post')
     def test_search_by_date_uses_iso8601_datetime_range(self, mock_post):
         mock_response = MagicMock()
         mock_response.ok = True
@@ -56,7 +56,7 @@ class ImmichViewTests(TestCase):
         force_authenticate(request, user=self.user)
         return self.view(request)
 
-    @patch('integrations.views.immich.immich_post')
+    @patch('integrations.services.immich.immich_post')
     def test_immich_date_search_uses_local_day_bounds(self, mock_post):
         # 10 January 2027 in New York (UTC-5) runs from 05:00Z to 05:00Z the next day.
         response = self._search_by_date(mock_post, {'date': '2027-01-10', 'tz': 'America/New_York'})
@@ -66,7 +66,7 @@ class ImmichViewTests(TestCase):
         self.assertEqual(kwargs['json']['takenAfter'], '2027-01-10T05:00:00.000Z')
         self.assertEqual(kwargs['json']['takenBefore'], '2027-01-11T05:00:00.000Z')
 
-    @patch('integrations.views.immich.immich_post')
+    @patch('integrations.services.immich.immich_post')
     def test_immich_date_search_day_bounds_follow_daylight_saving(self, mock_post):
         # 14 March 2027 in New York is 23 hours long: it starts at 05:00Z (EST) and ends at 04:00Z (EDT).
         response = self._search_by_date(mock_post, {'date': '2027-03-14', 'tz': 'America/New_York'})
@@ -76,7 +76,7 @@ class ImmichViewTests(TestCase):
         self.assertEqual(kwargs['json']['takenAfter'], '2027-03-14T05:00:00.000Z')
         self.assertEqual(kwargs['json']['takenBefore'], '2027-03-15T04:00:00.000Z')
 
-    @patch('integrations.views.immich.immich_post')
+    @patch('integrations.services.immich.immich_post')
     def test_immich_date_search_east_of_utc_starts_the_day_before_in_utc(self, mock_post):
         response = self._search_by_date(mock_post, {'date': '2027-01-10', 'tz': 'Asia/Tokyo'})
 
@@ -85,7 +85,7 @@ class ImmichViewTests(TestCase):
         self.assertEqual(kwargs['json']['takenAfter'], '2027-01-09T15:00:00.000Z')
         self.assertEqual(kwargs['json']['takenBefore'], '2027-01-10T15:00:00.000Z')
 
-    @patch('integrations.views.immich.immich_post')
+    @patch('integrations.services.immich.immich_post')
     def test_immich_date_search_with_an_unknown_zone_is_400(self, mock_post):
         response = self._search_by_date(mock_post, {'date': '2027-01-10', 'tz': 'Mars/Olympus_Mons'})
 
@@ -93,7 +93,7 @@ class ImmichViewTests(TestCase):
         mock_post.assert_not_called()
 
     @patch('integrations.views.immich.immich_get')
-    @patch('integrations.views.immich.immich_post')
+    @patch('integrations.services.immich.immich_post')
     def test_album_falls_back_to_metadata_search_without_inline_assets(self, mock_post, mock_get):
         mock_get_response = MagicMock()
         mock_get_response.json.return_value = {
@@ -136,7 +136,7 @@ class ImmichViewTests(TestCase):
         request = self.factory.get('/api/integrations/immich/albums/album-1/')
         force_authenticate(request, user=self.user)
 
-        with patch('integrations.views.immich.immich_post') as mock_post:
+        with patch('integrations.services.immich.immich_post') as mock_post:
             response = self.album_view(request, album_id='album-1')
 
         self.assertEqual(response.status_code, 200)
@@ -180,7 +180,7 @@ class ImmichTimeoutTests(TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertIsNotNone(mock_get.call_args.kwargs.get('timeout'))
 
-    @patch('integrations.views.immich.immich_post')
+    @patch('integrations.services.immich.immich_post')
     def test_search_sets_a_timeout_and_does_not_500_on_timeout(self, mock_post):
         import requests
 

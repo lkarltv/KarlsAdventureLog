@@ -51,6 +51,8 @@ class ContentImage(models.Model):
         db_index=True,  # every protected image request looks the row up by path
     )
     immich_id = models.CharField(max_length=200, null=True, blank=True)
+    # An Immich video: ``immich_id`` shows its still picture, and the photo proxy can play it.
+    is_video = models.BooleanField(default=False)
     is_primary = models.BooleanField(default=False)
     source = models.CharField(
         max_length=20,
