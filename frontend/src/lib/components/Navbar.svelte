@@ -53,6 +53,7 @@
 		{ path: '/dashboard', icon: sectionIcons.home, label: 'navbar.home' },
 		{ path: '/locations', icon: sectionIcons.locations, label: 'locations.locations' },
 		{ path: '/collections', icon: sectionIcons.collections, label: 'navbar.collections' },
+		{ path: '/activities', icon: sectionIcons.activities, label: 'navbar.activities' },
 		{ path: '/worldtravel', icon: sectionIcons.worldtravel, label: 'navbar.worldtravel' },
 		{ path: '/map', icon: sectionIcons.map, label: 'navbar.map' },
 		{ path: '/calendar', icon: sectionIcons.calendar, label: 'navbar.calendar' }

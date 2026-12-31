@@ -6,6 +6,7 @@
 	import DurationInput from '#lib/components/shared/DurationInput.svelte';
 	import TimezoneSelector from '#lib/components/TimezoneSelector.svelte';
 	import type { ActivityDraft, FieldSources } from './activityForm.js';
+	import GradeField from './GradeField.svelte';
 
 	interface Props {
 		draft: ActivityDraft;
@@ -62,6 +63,11 @@
 				{/each}
 			</select>
 		</div>
+		<GradeField
+			sportType={draft.sportType}
+			bind:grade={draft.grade}
+			bind:system={draft.gradeSystem}
+		/>
 		<div>
 			{@render label('activity-start', $t('adventures.start_date'), 'start_date')}
 			<DateInput id="activity-start" bind:value={draft.startDate} showTime size="sm" />

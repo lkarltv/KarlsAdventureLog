@@ -7,10 +7,16 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 from adventures.access.audience import can_edit, member_collections_q
-from adventures.models import Activity, CollectionItineraryItem, Visit
+from adventures.models import Activity, CollectionItineraryItem, Location, Visit
 from adventures.permissions import IsOwnerOrSharedWithFullAccess
 from adventures.serializers import (
     ActivityAnalysisSerializer,
+    ActivityImportRequestSerializer,
+    ActivityImportResultSerializer,
+    ActivityLogSerializer,
+    ActivityTotalsSerializer,
+    GradeSystemsSerializer,
+    LoggedActivitySerializer,
     ActivityAnalyzeRequestSerializer,
     ActivitySerializer,
     CollectionItineraryItemSerializer,
@@ -20,6 +26,14 @@ from adventures.serializers.collection import TripVisitSerializer
 from adventures.serializers.day_plan import TRIP_VISIT_HELP, DayDateField, LogVisitSerializer
 from adventures.services import travelers
 from adventures.services.activities import analyze_track, prepare_activity_file, read_track, track_to_gpx
+from adventures.services.activity_import import import_activity
+from adventures.services.outing_log import (
+    ORDERINGS,
+    activity_facets,
+    activity_totals,
+    filter_activities,
+    logged_activities,
+)
 from adventures.services.day_plan import DayPlanError
 from adventures.services.day_plan.files import activity_collection, promote_day_activity
 from adventures.utils.geojson import gpx_bytes_to_geojson
@@ -28,8 +42,12 @@ from adventures.services.stored_files import delete_replaced_file
 from adventures.services.visit_access import ensure_can_change_visit, readable_visits_q
 from adventures.services.visited import where_ive_been_q
 from core.exceptions import APIError
+from adventures.utils.grades import GRADE_SYSTEM_CHOICES, GRADES, SPORT_GRADE_SYSTEMS
+from adventures.utils.sports_types import SPORT_TYPE_CHOICES
+from core.pagination import StandardResultsSetPagination
 from core.queries import in_any
 from core.serializers import validated
+from core.timezones import viewer_timezone
 
 
 class ActivityListQuerySerializer(serializers.Serializer):
@@ -37,6 +55,17 @@ class ActivityListQuerySerializer(serializers.Serializer):
         required=False, min_value=1, max_value=500, help_text='At most this many. All of them by default.'
     )
     offset = serializers.IntegerField(default=0, min_value=0, help_text='Skip this many.')
+
+
+class ActivityLogQuerySerializer(serializers.Serializer):
+    q = serializers.CharField(required=False, allow_blank=True, help_text='In the name or the place, or a grade.')
+    sport_type = serializers.ListField(
+        child=serializers.ChoiceField(choices=SPORT_TYPE_CHOICES), required=False, help_text='Repeat it for more than one.'
+    )
+    year = serializers.IntegerField(required=False, min_value=1900, max_value=2200)
+    ordering = serializers.ChoiceField(choices=list(ORDERINGS), default='-start_date')
+    page = serializers.IntegerField(required=False, min_value=1)
+    page_size = serializers.IntegerField(required=False, min_value=1, max_value=1000)
 
 
 class ActivityLogVisitSerializer(LogVisitSerializer):
@@ -217,6 +246,88 @@ class ActivityViewSet(viewsets.ModelViewSet):
             serializer.save()
             # The old track is no longer referenced once the new one is saved.
             delete_replaced_file(Activity, 'gpx_file', old_name)
+
+    @extend_schema(parameters=[ActivityLogQuerySerializer], responses={200: ActivityLogSerializer})
+    @action(detail=False, methods=['get'], url_path='log', pagination_class=None)
+    def log(self, request):
+        """
+        Your activity log
+
+        The activities you recorded, without their tracks, with totals over everything that matches.
+        An activity on a trip day that was logged as a visit is listed once.
+        """
+        if not request.user.is_authenticated:
+            raise NotAuthenticated()
+        params = validated(ActivityLogQuerySerializer, request.query_params)
+        mine = logged_activities(request.user)
+        rows = filter_activities(
+            mine, q=params.get('q', '').strip(), sport_types=params.get('sport_type') or (),
+            year=params.get('year'), ordering=params['ordering'],
+        )
+        pages = StandardResultsSetPagination()
+        page = pages.paginate_queryset(
+            rows.select_related('visit__location', 'day__collection', 'collection'), request, view=self
+        )
+        body = pages.get_paginated_response(LoggedActivitySerializer(page, many=True).data).data
+        body['totals'] = ActivityTotalsSerializer(activity_totals(rows)).data
+        body.update(activity_facets(mine))
+        return Response(body)
+
+    @extend_schema(responses={200: GradeSystemsSerializer})
+    @action(detail=False, methods=['get'], url_path='grade-systems', pagination_class=None)
+    def grade_systems(self, request):
+        """
+        The grading systems
+
+        Every system a grade can be in with its grades, and the ones that suit each sport.
+        """
+        return Response({
+            'systems': [{'key': key, 'label': label, 'grades': GRADES[key]} for key, label in GRADE_SYSTEM_CHOICES],
+            'by_sport': SPORT_GRADE_SYSTEMS,
+        })
+
+    @extend_schema(
+        request={'multipart/form-data': ActivityImportRequestSerializer},
+        responses={
+            201: ActivityImportResultSerializer,
+            400: OpenApiResponse(
+                description='`activity.unreadable_track`, `activity.date_required` (a file without times), '
+                '`activity.invalid_grade` or `visit_in_future`.'
+            ),
+            404: OpenApiResponse(description='The `location` is not one of your places.'),
+            409: OpenApiResponse(
+                description='`activity.already_imported`: you have a recording that starts within a minute of this '
+                'one; `activity` is its id.'
+            ),
+            413: _QUOTA,
+        },
+    )
+    @action(detail=False, methods=['post'], url_path='import', parser_classes=[MultiPartParser])
+    def import_file(self, request):
+        """
+        Log an activity from its file
+
+        Saves a GPX, FIT, TCX, KML or KMZ recording in one call. It is logged on your visit that day to the
+        place of yours where the track starts; a place or visit that does not exist yet is created. Send one
+        file per request. Sending the same recording again changes nothing (409).
+        """
+        if not request.user.is_authenticated:
+            raise NotAuthenticated()
+        params = dict(validated(ActivityImportRequestSerializer, request.data))
+        upload, location_id = params.pop('file'), params.pop('location', None)
+        location = None
+        if location_id is not None:
+            location = Location.objects.filter(user=request.user, pk=location_id).first()
+            if location is None:
+                raise APIError('Location not found.', code='not_found', status=404)
+        zone = params.pop('timezone', None) or viewer_timezone()
+        done = import_activity(request.user, upload, location=location, timezone_name=zone, given=params)
+        body = {
+            'activity': LoggedActivitySerializer(done.activity).data,
+            'created_location': done.created_location,
+            'created_visit': done.created_visit,
+        }
+        return Response(body, status=status.HTTP_201_CREATED)
 
     @extend_schema(
         request={'multipart/form-data': ActivityAnalyzeRequestSerializer},

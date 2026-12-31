@@ -112,6 +112,8 @@ class DayPlanRestore:
                 trail=trail_ids.get(activity_data.get('trail_export_id')),
                 name=activity_data.get('name') or 'Activity',
                 sport_type=activity_data.get('sport_type') or 'General',
+                grade=activity_data.get('grade') or '',
+                grade_system=activity_data.get('grade_system') or '',
                 distance=activity_data.get('distance'),
                 moving_time=_seconds(activity_data.get('moving_time')),
                 elapsed_time=_seconds(activity_data.get('elapsed_time')),

@@ -41,6 +41,10 @@ SPORT_TYPE_CHOICES = [
     ('Handcycle', 'Handcycle'),
     ('InlineSkate', 'Inline Skate'),
     ('RockClimbing', 'Rock Climb'),
+    ('Bouldering', 'Bouldering'),
+    ('ViaFerrata', 'Via Ferrata'),
+    ('Mountaineering', 'Mountaineering'),
+    ('IceClimbing', 'Ice Climb'),
     ('RollerSki', 'Roller Ski'),
     ('Golf', 'Golf'),
     ('Skateboard', 'Skateboard'),
@@ -71,7 +75,7 @@ SPORT_CATEGORIES = {
     'winter_sports': ['IceSkate', 'AlpineSki', 'BackcountrySki', 'NordicSki', 'Snowboard', 'Snowshoe'],
     'fitness_gym': ['Crossfit', 'Elliptical', 'StairStepper', 'WeightTraining', 'Yoga', 'Workout', 'HIIT', 'Pilates'],
     'racket_sports': ['Badminton', 'Tennis', 'Pickleball', 'TableTennis', 'Squash', 'Racquetball'],
-    'climbing_adventure': ['RockClimbing'],
+    'climbing_adventure': ['RockClimbing', 'Bouldering', 'ViaFerrata', 'Mountaineering', 'IceClimbing'],
     'team_sports': ['Soccer'],
     'other_sports': ['Handcycle', 'InlineSkate', 'RollerSki', 'Golf', 'Skateboard', 'Wheelchair', 'General']
     }

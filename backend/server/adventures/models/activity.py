@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 
+from adventures.utils.grades import GRADE_SYSTEM_CHOICES, OTHER_MAX_LENGTH
 from adventures.utils.sports_types import SPORT_TYPE_CHOICES
 from core.timezones import TIMEZONES
 
@@ -145,6 +146,10 @@ class Activity(models.Model):
     # Descriptive
     name = models.CharField(max_length=200)
     sport_type = models.CharField(max_length=100, choices=SPORT_TYPE_CHOICES, default='General')  # Optional detailed type
+
+    # How hard it was, as given, and the scale that is in (``utils.grades``). Both or neither.
+    grade = models.CharField(max_length=OTHER_MAX_LENGTH, blank=True, default='')
+    grade_system = models.CharField(max_length=30, choices=GRADE_SYSTEM_CHOICES, blank=True, default='')
 
     # Time & Distance
     distance = models.FloatField(blank=True, null=True)  # in meters

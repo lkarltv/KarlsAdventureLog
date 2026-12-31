@@ -48,6 +48,12 @@ function mockApi(analyzeStatus = 200) {
 		vi.fn((url: string, init?: RequestInit) => {
 			sent.push({ url, method: init?.method ?? 'GET', body: (init?.body as FormData) ?? null });
 			if (url === '/api/integrations') return json({});
+			if (url === '/api/activities/grade-systems/') {
+				return json({
+					systems: [{ key: 'sac_hiking', label: 'SAC hiking', grades: ['T1', 'T2', 'T3'] }],
+					by_sport: { Hike: ['sac_hiking'] }
+				});
+			}
 			if (url === '/api/activities/analyze/') {
 				return analyzeStatus === 200
 					? json(analysis)

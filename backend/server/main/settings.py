@@ -600,6 +600,7 @@ SPECTACULAR_SETTINGS = {
         'CollectionVisibilityEnum': 'adventures.models.collection.Collection.Visibility',
         'CollectionTypeEnum': 'adventures.models.collection.Collection.Type',
         'TripStatusEnum': ['upcoming', 'in_progress', 'completed'],
+        'GradeSystemEnum': 'adventures.utils.grades.GRADE_SYSTEM_CHOICES',
         'ImageSourceEnum': 'adventures.models.media.ContentImage.Source',
         'ItineraryContentTypeEnum': ['location', 'lodging', 'transportation', 'note', 'checklist'],
         'PlaceableContentTypeEnum': ['location', 'lodging', 'transportation', 'note', 'checklist', 'visit'],

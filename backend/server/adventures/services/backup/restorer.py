@@ -456,6 +456,8 @@ class BackupRestorer(FileRestore, DayPlanRestore):
             trail=trail,
             name=activity_data['name'],
             sport_type=activity_data.get('sport_type'),
+            grade=activity_data.get('grade') or '',
+            grade_system=activity_data.get('grade_system') or '',
             distance=activity_data.get('distance'),
             moving_time=timedelta(seconds=activity_data['moving_time']) if activity_data.get('moving_time') is not None else None,
             elapsed_time=timedelta(seconds=activity_data['elapsed_time']) if activity_data.get('elapsed_time') is not None else None,
