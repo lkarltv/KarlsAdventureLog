@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 import fitdecode
 
-from ..errors import UnreadableTrackError
+from ..errors import NoPositionsError, UnreadableTrackError
 from ..track import DeviceSummary, Track, TrackPoint
 
 SEMICIRCLES_TO_DEGREES = 180 / 2**31
@@ -105,15 +105,18 @@ def read(file) -> Track:
         raise UnreadableTrackError('This FIT file is not valid.') from error
 
     segments = [segment for segment in segments if segment]
-    if not segments:
+    if not segments and not sessions:
         raise UnreadableTrackError('This FIT file has no GPS points.')
 
     summary = _summarize(sessions)
     summary.utc_offset = utc_offset
-    return Track(
+    track = Track(
         segments=segments,
         sport=_value(sessions[0], 'sport') if sessions else None,
         sub_sport=_value(sessions[0], 'sub_sport') if sessions else None,
         format='fit',
         summary=summary,
     )
+    if not segments:
+        raise NoPositionsError('This FIT file has no GPS points.', track)
+    return track

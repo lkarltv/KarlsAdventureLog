@@ -14,6 +14,7 @@ from adventures.serializers import (
     ActivityImportRequestSerializer,
     ActivityImportResultSerializer,
     ActivityLogSerializer,
+    ActivitySessionRequestSerializer,
     ActivityTotalsSerializer,
     GradeSystemsSerializer,
     LoggedActivitySerializer,
@@ -26,7 +27,7 @@ from adventures.serializers.collection import TripVisitSerializer
 from adventures.serializers.day_plan import TRIP_VISIT_HELP, DayDateField, LogVisitSerializer
 from adventures.services import travelers
 from adventures.services.activities import analyze_track, prepare_activity_file, read_track, track_to_gpx
-from adventures.services.activity_import import import_activity
+from adventures.services.activity_import import import_activity, log_session
 from adventures.services.outing_log import (
     ORDERINGS,
     activity_facets,
@@ -292,6 +293,7 @@ class ActivityViewSet(viewsets.ModelViewSet):
             201: ActivityImportResultSerializer,
             400: OpenApiResponse(
                 description='`activity.unreadable_track`, `activity.date_required` (a file without times), '
+                '`activity.place_required` (a file without GPS), '
                 '`activity.invalid_grade` or `visit_in_future`.'
             ),
             404: OpenApiResponse(description='The `location` is not one of your places.'),
@@ -314,20 +316,55 @@ class ActivityViewSet(viewsets.ModelViewSet):
         if not request.user.is_authenticated:
             raise NotAuthenticated()
         params = dict(validated(ActivityImportRequestSerializer, request.data))
-        upload, location_id = params.pop('file'), params.pop('location', None)
-        location = None
-        if location_id is not None:
-            location = Location.objects.filter(user=request.user, pk=location_id).first()
-            if location is None:
-                raise APIError('Location not found.', code='not_found', status=404)
-        zone = params.pop('timezone', None) or viewer_timezone()
-        done = import_activity(request.user, upload, location=location, timezone_name=zone, given=params)
-        body = {
+        upload = params.pop('file')
+        done = import_activity(
+            request.user, upload, location=self._own_place(params), location_name=params.pop('location_name', ''),
+            timezone_name=params.pop('timezone', None), fallback_timezone=viewer_timezone(), given=params,
+        )
+        return self._logged(done)
+
+    @extend_schema(
+        request=ActivitySessionRequestSerializer,
+        responses={
+            201: ActivityImportResultSerializer,
+            400: OpenApiResponse(description='`activity.place_required`, `activity.invalid_grade` or `visit_in_future`.'),
+            404: OpenApiResponse(description='The `location` is not one of your places.'),
+            409: OpenApiResponse(description='`activity.already_imported`: you have an activity that starts then.'),
+        },
+    )
+    @action(detail=False, methods=['post'], url_path='session')
+    def session(self, request):
+        """
+        Log an activity without a file
+
+        For indoor climbing and anything else nobody recorded. The place and visit are found or created.
+        """
+        if not request.user.is_authenticated:
+            raise NotAuthenticated()
+        params = dict(validated(ActivitySessionRequestSerializer, request.data))
+        place, place_name = self._own_place(params), params.pop('location_name', '')
+        zone = params.pop('timezone', None)
+        if zone is None and (place is None or place.coordinates is None):
+            zone = viewer_timezone()
+        return self._logged(log_session(
+            request.user, params, location=place, location_name=place_name, timezone_name=zone,
+        ))
+
+    def _own_place(self, params):
+        place_id = params.pop('location', None)
+        if place_id is None:
+            return None
+        place = Location.objects.filter(user=self.request.user, pk=place_id).first()
+        if place is None:
+            raise APIError('Location not found.', code='not_found', status=404)
+        return place
+
+    def _logged(self, done):
+        return Response({
             'activity': LoggedActivitySerializer(done.activity).data,
             'created_location': done.created_location,
             'created_visit': done.created_visit,
-        }
-        return Response(body, status=status.HTTP_201_CREATED)
+        }, status=status.HTTP_201_CREATED)
 
     @extend_schema(
         request={'multipart/form-data': ActivityAnalyzeRequestSerializer},

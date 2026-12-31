@@ -17,6 +17,7 @@
 	import type { Activity, LoggedActivity } from '#lib/types.js';
 	import ActivityComposer from '#lib/components/activities/ActivityComposer.svelte';
 	import ActivityImportDialog from '#lib/components/activities/ActivityImportDialog.svelte';
+	import ActivitySessionDialog from '#lib/components/activities/ActivitySessionDialog.svelte';
 	import GradeBadge from '#lib/components/activities/GradeBadge.svelte';
 	import { formatDuration, parseDuration } from '#lib/components/activities/activityForm.js';
 	import AppDialog from '#lib/components/shared/AppDialog.svelte';
@@ -29,6 +30,7 @@
 	import Pencil from '~icons/mdi/pencil';
 	import FileUpload from '~icons/mdi/file-upload-outline';
 	import SearchIcon from '~icons/mdi/magnify';
+	import Plus from '~icons/mdi/plus';
 	import MapMarker from '~icons/mdi/map-marker';
 	import Sort from '~icons/mdi/sort';
 
@@ -107,6 +109,7 @@
 		results?.scrollIntoView({ block: 'start' });
 	}
 
+	let adding = $state(false);
 	let importing = $state(false);
 	function closeImport(imported: boolean) {
 		importing = false;
@@ -150,6 +153,10 @@
 	onClearFilters={clearFilters}
 >
 	{#snippet actions()}
+		<button type="button" class="btn btn-sm" onclick={() => (adding = true)}>
+			<Plus class="h-5 w-5" />
+			{$t('activities.session_add')}
+		</button>
 		<button type="button" class="btn btn-primary btn-sm" onclick={() => (importing = true)}>
 			<FileUpload class="h-5 w-5" />
 			{$t('activities.import_files')}
@@ -233,6 +240,16 @@
 
 {#if importing}
 	<ActivityImportDialog onClose={closeImport} />
+{/if}
+
+{#if adding}
+	<ActivitySessionDialog
+		onSaved={() => {
+			adding = false;
+			void invalidateAll();
+		}}
+		onClose={() => (adding = false)}
+	/>
 {/if}
 
 {#if editing}

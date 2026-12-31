@@ -3,8 +3,8 @@
 	import { t } from 'svelte-i18n';
 	import { SPORT_TYPE_CHOICES } from '#lib';
 	import { apiErrorCode, apiErrorMessage } from '#lib/api/index.js';
-	import { localTimeZone } from '#lib/dateUtils.js';
 	import AppDialog from '#lib/components/shared/AppDialog.svelte';
+	import OwnPlaceField from '#lib/components/shared/OwnPlaceField.svelte';
 	import type { LoggedActivity } from '#lib/types.js';
 	import AlertIcon from '~icons/mdi/alert-circle-outline';
 	import CheckIcon from '~icons/mdi/check-circle-outline';
@@ -24,7 +24,9 @@
 
 	type Row = {
 		file: File;
-		state: 'waiting' | 'running' | 'done' | 'duplicate' | 'failed';
+		/** `place`: recorded without GPS, so it needs to be told where it was. */
+		state: 'waiting' | 'running' | 'done' | 'duplicate' | 'place' | 'failed';
+		placeName?: string;
 		message?: string;
 		activity?: LoggedActivity;
 	};
@@ -65,7 +67,7 @@
 		row.state = 'running';
 		const body = new FormData();
 		body.append('file', row.file);
-		body.append('timezone', localTimeZone());
+		if (row.placeName?.trim()) body.append('location_name', row.placeName.trim());
 		if (sportType) body.append('sport_type', sportType);
 		try {
 			const response = await fetch('/api/activities/import/', { method: 'POST', body });
@@ -80,6 +82,9 @@
 			} else if (apiErrorCode(data) === 'activity.already_imported') {
 				row.state = 'duplicate';
 				row.message = $t('activities.import_duplicate');
+			} else if (apiErrorCode(data) === 'activity.place_required') {
+				row.state = 'place';
+				row.message = $t('activities.import_no_gps');
 			} else {
 				row.state = 'failed';
 				row.message = apiErrorMessage(data, $t('activities.import_failed'));
@@ -162,7 +167,9 @@
 				{#each rows as row, index (index)}
 					<li class="flex items-center gap-3 px-3 py-2">
 						{#if row.state === 'done'}<CheckIcon class="h-5 w-5 shrink-0 text-success" />
-						{:else if row.state === 'failed'}<AlertIcon class="h-5 w-5 shrink-0 text-error" />
+						{:else if row.state === 'failed' || row.state === 'place'}<AlertIcon
+								class="h-5 w-5 shrink-0 text-error"
+							/>
 						{:else if row.state === 'duplicate'}<DuplicateIcon
 								class="h-5 w-5 shrink-0 text-base-content/60"
 							/>
@@ -173,6 +180,29 @@
 						<div class="min-w-0 flex-1">
 							<p class="truncate text-sm font-medium">{row.activity?.name ?? row.file.name}</p>
 							<p class="text-xs text-base-content/70">{status(row)}</p>
+							{#if row.state === 'place'}
+								<form
+									class="mt-2 flex items-end gap-2"
+									onsubmit={(event) => {
+										event.preventDefault();
+										row.message = undefined;
+										row.state = 'waiting';
+										void run();
+									}}
+								>
+									<div class="min-w-0 flex-1">
+										<OwnPlaceField
+											id="import-place-{index}"
+											label={$t('activities.place')}
+											required
+											bind:name={() => row.placeName ?? '', (value) => (row.placeName = value)}
+										/>
+									</div>
+									<button type="submit" class="btn btn-primary btn-sm">
+										{$t('activities.import_here')}
+									</button>
+								</form>
+							{/if}
 						</div>
 					</li>
 				{/each}

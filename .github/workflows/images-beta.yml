@@ -13,6 +13,8 @@ permissions:
 
 jobs:
   build:
+    # Needs upstream's Docker Hub secrets; a fork builds with fork-images.yml.
+    if: ${{ github.repository_owner == 'seanmorley15' }}
     uses: ./.github/workflows/_build-images.yml
     with:
       tag: beta

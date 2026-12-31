@@ -20,6 +20,8 @@ from django.db import transaction
 from adventures.models import Activity, Location, Visit
 from adventures.services import travelers
 from adventures.services.activities import prepare_activity_file
+from adventures.services.activities.analysis import summary_values
+from adventures.services.activities.errors import NoPositionsError
 from adventures.services.day_plan.dates import visit_local_dates
 from adventures.services.geocoding.reverse import reverse_geocode
 from adventures.services.locations.matching import NEAR_METERS
@@ -29,6 +31,7 @@ from adventures.utils.grades import default_system, normalize_grade
 from adventures.utils.sports_types import SPORT_TYPE_CHOICES
 from core.errors import ServiceError
 from core.geo import distance_km, make_point
+from core.zone_lookup import timezone_at
 
 logger = logging.getLogger(__name__)
 
@@ -50,49 +53,92 @@ class ImportedActivity:
     created_visit: bool
 
 
-def import_activity(user, upload, *, location=None, timezone_name=None, given=None) -> ImportedActivity:
+def import_activity(user, upload, *, location=None, location_name='', timezone_name=None, fallback_timezone=None,
+                    given=None) -> ImportedActivity:
     """
     Log ``upload`` as an activity of ``user``.
 
     ``location`` is one of the user's places, when they chose it. ``given`` holds activity fields
-    that win over the file's. A recording they already have is refused with ``activity.already_imported``.
+    that win over the file's. The time zone is the one asked for, else the one where the track starts,
+    else ``fallback_timezone``. A recording they already have is refused with ``activity.already_imported``.
+    A FIT file without GPS needs a ``location`` or a ``location_name``.
     """
     fields = dict(given or {})
     grade, grade_system = fields.pop('grade', ''), fields.pop('grade_system', '')
-    fields['gpx_file'] = upload
-    analysis = prepare_activity_file(fields, upload)
+    try:
+        fields['gpx_file'] = upload
+        analysis = prepare_activity_file(fields, upload)
+    except NoPositionsError as error:
+        del fields['gpx_file']
+        values = summary_values(error.track)
+        fields = {**values, **{name: value for name, value in fields.items() if value not in (None, '')}}
+        return log_session(
+            user, {**fields, 'grade': grade, 'grade_system': grade_system}, location=location,
+            location_name=location_name, timezone_name=timezone_name or fallback_timezone,
+        )
     # The sport may come from the file, and it decides how a bare grade is read.
     _apply_grade(fields, grade, grade_system)
 
+    lat, lon = fields.pop('start_lat'), fields.pop('start_lng')
+    zone = timezone_name or timezone_at(lat, lon) or fallback_timezone
+    start = _checked_start(user, fields, zone)
+    fields['start_point'] = make_point(lon, lat)
+    fields['end_point'] = make_point(fields.pop('end_lng'), fields.pop('end_lat'))
+    place = location or nearest_place(user, lat, lon)
+    # The outside lookup happens before anything is locked or saved.
+    place_name = place.name if place else (location_name or _area_name(user, lat, lon) or _file_title(upload.name))
+    new_name = location_name or analysis.values.get('name') or place_name
+    return _save(user, fields, place, place_name, new_name, make_point(lon, lat), start, zone)
+
+
+def log_session(user, fields, *, location=None, location_name='', timezone_name=None) -> ImportedActivity:
+    """
+    Log an outing without a track: an indoor session, or a day nobody recorded.
+
+    ``location`` is one of the user's places. Without it, ``location_name`` finds their place of that
+    name or makes one that is not on the map yet.
+    """
+    fields = dict(fields)
+    _apply_grade(fields, fields.pop('grade', ''), fields.pop('grade_system', ''))
+    location_name = (location_name or '').strip()
+    if location is None and not location_name:
+        raise ActivityImportError(
+            'This recording has no GPS. Say which place it belongs to.', code='activity.place_required',
+        )
+    place = location or Location.objects.filter(user=user, name__iexact=location_name).order_by('created_at').first()
+    if place is not None and place.coordinates is not None and not timezone_name:
+        timezone_name = timezone_at(place.coordinates.y, place.coordinates.x)
+    start = _checked_start(user, fields, timezone_name)
+    place_name = place.name if place else location_name
+    return _save(user, fields, place, place_name, place_name, None, start, timezone_name)
+
+
+def _checked_start(user, fields, zone):
     start = fields.get('start_date')
     if start is None:
         raise ActivityImportError(
             'This file does not say when it was recorded. Send a start date, or add it from the place it belongs to.',
             code='activity.date_required',
         )
-    ensure_not_in_future(start, timezone_name, end=None)
+    ensure_not_in_future(start, zone, end=None)
     _refuse_duplicate(user, start)
+    return start
 
-    lat, lon = fields.pop('start_lat'), fields.pop('start_lng')
-    fields['start_point'] = make_point(lon, lat)
-    fields['end_point'] = make_point(fields.pop('end_lng'), fields.pop('end_lat'))
-    place = location or nearest_place(user, lat, lon)
-    # The outside lookup happens before anything is locked or saved.
-    place_name = place.name if place else (_area_name(user, lat, lon) or _file_title(upload.name))
+
+def _save(user, fields, place, place_name, new_name, point, start, zone):
     fields['name'] = (fields.get('name') or f"{_SPORT_LABELS[fields['sport_type']]}, {place_name}")[:_NAME_LENGTH]
-    if timezone_name:
-        fields['timezone'] = timezone_name
-
-    with transaction.atomic(), media_storage_room(user, get_uploaded_file_size(fields['gpx_file'])):
+    if zone:
+        fields['timezone'] = zone
+    size = get_uploaded_file_size(fields['gpx_file']) if fields.get('gpx_file') else 0
+    with transaction.atomic(), media_storage_room(user, size):
         # The storage lock is held now, so two uploads of one recording cannot both get past this.
         _refuse_duplicate(user, start)
         created_location = place is None
         if created_location:
-            new_name = (analysis.values.get('name') or place_name)[:_NAME_LENGTH]
-            place = Location(user=user, created_by=user, name=new_name, coordinates=make_point(lon, lat))
+            place = Location(user=user, created_by=user, name=new_name[:_NAME_LENGTH], coordinates=point)
             place.save()
         end = start + fields['elapsed_time'] if fields.get('elapsed_time') else None
-        visit, created_visit = _visit_for(user, place, start, end, timezone_name)
+        visit, created_visit = _visit_for(user, place, start, end, zone)
         activity = Activity.objects.create(user=user, visit=visit, **fields)
     return ImportedActivity(activity, place, created_location, created_visit)
 

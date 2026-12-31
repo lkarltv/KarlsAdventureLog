@@ -1,0 +1,46 @@
+# TrueNAS SCALE: Apps > Discover Apps > (menu) > Install via YAML. HexOS runs on TrueNAS, so open
+# the TrueNAS interface for this step.
+#
+# Change before saving:
+#   CHANGE_ME_PASSWORD   the same long random text in both places
+#   192.168.1.50         your server's address, in SITE_URL
+#   /mnt/tank/apps/...   two folders (datasets) you have made for this app
+services:
+  app:
+    image: ghcr.io/lkarltv/karlsadventurelog:latest
+    restart: unless-stopped
+    stop_grace_period: 70s
+    environment:
+      SITE_URL: http://192.168.1.50:8015
+      POSTGRES_PASSWORD: CHANGE_ME_PASSWORD
+      PGHOST: db
+      POSTGRES_DB: database
+      POSTGRES_USER: adventure
+      PORT: "3000"
+      DISABLE_REGISTRATION: "True"
+      DJANGO_ADMIN_USERNAME: admin
+      DJANGO_ADMIN_EMAIL: admin@example.com
+    ports:
+      - "8015:80"
+    volumes:
+      - /mnt/tank/apps/adventurelog/media:/code/media/
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgis/postgis:16-3.5
+    shm_size: 256mb
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: database
+      POSTGRES_USER: adventure
+      POSTGRES_PASSWORD: CHANGE_ME_PASSWORD
+    volumes:
+      - /mnt/tank/apps/adventurelog/database:/var/lib/postgresql/data/
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U adventure -d database"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s

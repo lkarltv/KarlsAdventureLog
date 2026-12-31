@@ -8,3 +8,15 @@ class UnreadableTrackError(ServiceError):
 
     def __init__(self, message='This file could not be read as an activity track.'):
         super().__init__(message, code='activity.unreadable_track', status=400)
+
+
+class NoPositionsError(UnreadableTrackError):
+    """
+    A valid recording without GPS, such as an indoor climbing session.
+
+    ``track`` still holds the device's own totals, for a caller that can do without a map.
+    """
+
+    def __init__(self, message, track):
+        super().__init__(message)
+        self.track = track
