@@ -18,26 +18,19 @@ from mountains.serializers import (
 )
 from mountains.services import climbing
 
+from .common import OwnViewSet
 
-class OwnViewSet(viewsets.GenericViewSet):
-    """Records of the signed-in user, found through ``owner``."""
 
+class ClimbingViewSet(OwnViewSet):
     openapi_tags = ['Climbing']
-    permission_classes = [IsAuthenticated]
     owner = 'crag__user'
-
-    def get_queryset(self):
-        rows = super().get_queryset()
-        if getattr(self, 'swagger_fake_view', False):
-            return rows.none()
-        return rows.filter(**{self.owner: self.request.user})
 
 
 @extend_schema_view(
     list=extend_schema(parameters=[CragListQuerySerializer], responses=CragListSerializer(many=True)),
     create=extend_schema(request=CragCreateSerializer, responses={201: CragSerializer}),
 )
-class CragViewSet(mixins.RetrieveModelMixin, mixins.UpdateModelMixin, mixins.DestroyModelMixin, OwnViewSet):
+class CragViewSet(mixins.RetrieveModelMixin, mixins.UpdateModelMixin, mixins.DestroyModelMixin, ClimbingViewSet):
     """
     Crags: your places with climbing on them.
 
@@ -82,7 +75,7 @@ class CragViewSet(mixins.RetrieveModelMixin, mixins.UpdateModelMixin, mixins.Des
 
 
 class SectorViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, mixins.UpdateModelMixin,
-                    mixins.DestroyModelMixin, OwnViewSet):
+                    mixins.DestroyModelMixin, ClimbingViewSet):
     """The parts of a crag. Deleting one keeps its routes, without a sector."""
 
     queryset = Sector.objects.all()
@@ -94,7 +87,7 @@ class SectorViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, mixins.U
 
 
 @extend_schema_view(list=extend_schema(parameters=[RouteQuerySerializer]))
-class ClimbingRouteViewSet(viewsets.ModelViewSet, OwnViewSet):
+class ClimbingRouteViewSet(viewsets.ModelViewSet, ClimbingViewSet):
     """Routes, boulders and via ferratas at a crag, each with your ascents of it."""
 
     queryset = ClimbingRoute.objects.all()
@@ -136,7 +129,7 @@ class ClimbingRouteViewSet(viewsets.ModelViewSet, OwnViewSet):
 
 
 class TopoViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, mixins.UpdateModelMixin,
-                  mixins.DestroyModelMixin, OwnViewSet):
+                  mixins.DestroyModelMixin, ClimbingViewSet):
     """Photos of a crag with its routes drawn on them. Deleting a topo keeps the photo and the routes."""
 
     queryset = Topo.objects.select_related('image').prefetch_related('lines')
@@ -164,7 +157,7 @@ class TopoViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, mixins.Upd
     list=extend_schema(parameters=[AscentQuerySerializer]),
     create=extend_schema(description='A project climbed onsight, flash or redpoint stops being one.'),
 )
-class AscentViewSet(viewsets.ModelViewSet, OwnViewSet):
+class AscentViewSet(viewsets.ModelViewSet, ClimbingViewSet):
     """Your logbook: every ascent and attempt, newest first."""
 
     queryset = Ascent.objects.select_related('route__crag__location')

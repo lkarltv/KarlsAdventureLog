@@ -27,13 +27,16 @@
 		cursor?: number | null;
 		/** Where along the track there are photos, in meters. */
 		photoMarks?: number[];
+		/** Where another recording begins, by position in the series. */
+		breaks?: number[];
 	}
 
 	let {
 		series,
 		measurementSystem = 'metric',
 		cursor = $bindable(null),
-		photoMarks = []
+		photoMarks = [],
+		breaks = []
 	}: Props = $props();
 
 	const PAD = { top: 8, right: 12, bottom: 8, left: 44 };
@@ -236,6 +239,16 @@
 								text-anchor="end"
 								class="fill-base-content/70 text-[10px]">{tick.toFixed(panel.digits)}</text
 							>
+						{/each}
+						{#each breaks as at (at)}
+							<line
+								x1={x(xs[at])}
+								x2={x(xs[at])}
+								y1={PAD.top}
+								y2={panel.height - PAD.bottom}
+								stroke-dasharray="3 3"
+								class="stroke-base-content/40"
+							/>
 						{/each}
 						{#if drawn.area}<path d={drawn.area} fill="currentColor" fill-opacity="0.15" />{/if}
 						<path

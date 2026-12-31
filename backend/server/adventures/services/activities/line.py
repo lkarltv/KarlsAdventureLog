@@ -143,3 +143,12 @@ def speeds(line: TrackLine) -> list:
         span = line.time[last] - line.time[first]
         result.append(round((line.distance[last] - line.distance[first]) / span, 2) if span > 0 else 0.0)
     return result
+
+
+def series(line: TrackLine) -> dict:
+    """The line as columns for charts: the same position in every list is the same moment."""
+    return {
+        'latitude': line.lat, 'longitude': line.lon, 'distance': [round(value, 1) for value in line.distance],
+        'seconds': [moment - line.time[0] if line.timed else None for moment in line.time],
+        'elevation': line.ele, 'heart_rate': line.heart_rate, 'cadence': line.cadence, 'speed': speeds(line),
+    }
