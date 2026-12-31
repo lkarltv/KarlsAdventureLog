@@ -2436,7 +2436,19 @@
 		"system_via_ferrata": "Via ferrata A–F",
 		"system_sac_hiking": "SAC hiking",
 		"system_ice": "Water ice",
-		"system_other": "Other"
+		"system_other": "Other",
+		"place": "Place",
+		"new_place_hint": "This will be a new place.",
+		"import_no_gps": "Recorded without GPS. Where was it?",
+		"import_here": "Import",
+		"session_add": "Log without a file",
+		"session_title": "Log an activity",
+		"session_subtitle": "For indoor climbing and anything you did not record.",
+		"session_start": "Start",
+		"session_name": "Name (optional)",
+		"session_save": "Save activity",
+		"session_failed": "Could not save this activity.",
+		"session_date_missing": "Choose when it started."
 	},
 	"merge_copies": {
 		"banner": "{count, plural, one {You already have # copy of a location in this trip.} other {You already have # copies of locations in this trip.}}",

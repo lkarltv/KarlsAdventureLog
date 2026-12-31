@@ -566,8 +566,30 @@ class ActivityImportRequestSerializer(serializers.Serializer):
     grade_system = serializers.ChoiceField(choices=GRADE_SYSTEM_CHOICES, required=False, allow_blank=True)
     start_date = serializers.DateTimeField(required=False, help_text='For a file without times.')
     timezone = serializers.ChoiceField(
-        choices=TIMEZONES, required=False, help_text="Where it was recorded. Your device's by default."
+        choices=TIMEZONES, required=False, help_text='The zone where the track starts by default, else your device\'s.'
     )
+    location_name = serializers.CharField(
+        required=False, allow_blank=True, max_length=200,
+        help_text='The place of a recording without GPS: your place of that name, or a new one.',
+    )
+
+
+class ActivitySessionRequestSerializer(serializers.Serializer):
+    """An outing without a track, such as an evening at the climbing gym."""
+
+    name = serializers.CharField(required=False, allow_blank=True, max_length=200)
+    sport_type = serializers.ChoiceField(choices=SPORT_TYPE_CHOICES)
+    start_date = serializers.DateTimeField()
+    timezone = serializers.ChoiceField(choices=TIMEZONES, required=False, help_text="The place's by default.")
+    location = serializers.UUIDField(required=False, allow_null=True, help_text='One of your places. Or send a name.')
+    location_name = serializers.CharField(
+        required=False, allow_blank=True, max_length=200, help_text='Your place of this name, or a new one.'
+    )
+    elapsed_time = serializers.DurationField(required=False, allow_null=True, help_text='`PT2H30M` or `02:30:00`.')
+    distance = serializers.FloatField(required=False, allow_null=True, min_value=0, help_text='Meters.')
+    elevation_gain = serializers.FloatField(required=False, allow_null=True, min_value=0, help_text='Meters.')
+    grade = serializers.CharField(required=False, allow_blank=True, max_length=OTHER_MAX_LENGTH)
+    grade_system = serializers.ChoiceField(choices=GRADE_SYSTEM_CHOICES, required=False, allow_blank=True)
 
 
 class ActivityImportResultSerializer(serializers.Serializer):

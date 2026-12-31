@@ -6,7 +6,7 @@ from rest_framework.test import APITestCase
 
 from adventures.models import Activity, Location, Visit
 from adventures.services.geocoding.reverse import ReverseGeocodeResult
-from adventures.tests.activities.factories import START, make_gpx, make_kml, make_tcx, walk
+from adventures.tests.activities.factories import START, make_fit, make_gpx, make_kml, make_tcx, walk
 from core.geo import make_point
 from core.testing import make_user
 
@@ -100,6 +100,50 @@ class ActivityImportTests(APITestCase):
     def test_a_file_without_times_takes_the_date_sent(self):
         response = self.send(make_kml(walk(60)), 'a.kml', start_date='2026-05-01T08:00:00Z')
         self.assertEqual(response.status_code, 201, response.data)
+
+    def test_the_time_zone_is_the_mountains_not_the_browsers(self):
+        # The Dolomites; the walk the builder makes is off the Spanish coast.
+        track = make_gpx(walk(600)).replace(b'lat="41.', b'lat="46.').replace(b'lon="2.0"', b'lon="12.0"')
+        self.assertEqual(self.send(track).status_code, 201)
+        activity = Activity.objects.get()
+        self.assertEqual((activity.timezone, activity.visit.timezone), ('Europe/Rome', 'Europe/Rome'))
+
+    def test_a_recording_without_gps_needs_a_place(self):
+        fit = self.indoor_fit()
+        refused = self.send(fit, 'gym.fit')
+        self.assertEqual((refused.status_code, refused.data['code']), (400, 'activity.place_required'))
+        response = self.send(fit, 'gym.fit', location_name='Climbing hall')
+        self.assertEqual(response.status_code, 201, response.data)
+        activity = Activity.objects.get()
+        self.assertEqual((activity.sport_type, activity.elapsed_time.total_seconds()), ('RockClimbing', 599))
+        self.assertFalse(activity.gpx_file)
+        self.assertIsNone(activity.visit.location.coordinates)
+
+    def indoor_fit(self):
+        samples = walk(600)
+        with patch('adventures.tests.activities.factories._semicircles', return_value=0x7FFFFFFF):
+            return make_fit(samples, sport=31, sub_sport=68, total_distance=0)
+
+    def test_a_session_without_a_file(self):
+        body = {
+            'sport_type': 'Bouldering', 'start_date': '2026-03-04T17:00:00Z', 'location_name': 'Climbing hall',
+            'elapsed_time': '02:00:00', 'grade': '6b+', 'timezone': 'Europe/Tallinn',
+        }
+        response = self.client.post('/api/activities/session/', body, format='json')
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data['activity']['name'], 'Bouldering, Climbing hall')
+        self.assertEqual(response.data['activity']['grade_system'], 'font')
+        again = self.client.post(
+            '/api/activities/session/', {**body, 'start_date': '2026-03-11T17:00:00Z', 'location_name': 'climbing HALL'},
+            format='json',
+        )
+        self.assertFalse(again.data['created_location'])
+        self.assertEqual(Location.objects.count(), 1)
+        for change, code in (({'location_name': ''}, 'activity.place_required'), ({'grade': 'E9'}, 'activity.invalid_grade')):
+            refused = self.client.post(
+                '/api/activities/session/', {**body, 'start_date': '2026-04-01T17:00:00Z', **change}, format='json'
+            )
+            self.assertEqual((refused.status_code, refused.data['code']), (400, code))
 
     def test_signed_out(self):
         self.client.force_authenticate(None)

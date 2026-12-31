@@ -1,0 +1,52 @@
+# KarlsAdventureLog on any machine with Docker (see README.md here).
+name: karlsadventurelog
+
+services:
+  app:
+    image: ghcr.io/lkarltv/karlsadventurelog:latest
+    # `docker compose up -d --build` builds from this checkout instead of downloading.
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: aio
+    restart: unless-stopped
+    stop_grace_period: 70s
+    environment:
+      SITE_URL: ${SITE_URL:-http://localhost:8015}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
+      PGHOST: db
+      POSTGRES_DB: database
+      POSTGRES_USER: adventure
+      PORT: "3000"
+      DJANGO_ADMIN_USERNAME: ${DJANGO_ADMIN_USERNAME:-admin}
+      DJANGO_ADMIN_PASSWORD: ${DJANGO_ADMIN_PASSWORD:-}
+      DJANGO_ADMIN_EMAIL: ${DJANGO_ADMIN_EMAIL:-admin@example.com}
+      DISABLE_REGISTRATION: ${DISABLE_REGISTRATION:-True}
+    ports:
+      - "${HOST_PORT:-8015}:80"
+    volumes:
+      - media:/code/media/
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgis/postgis:16-3.5
+    shm_size: 256mb
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: database
+      POSTGRES_USER: adventure
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data/
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U adventure -d database"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  media:
+  database:

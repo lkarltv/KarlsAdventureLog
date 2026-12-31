@@ -47,6 +47,25 @@ def _mean(values) -> float | None:
     return fmean(values) if values else None
 
 
+def summary_values(track: Track) -> dict:
+    """The activity fields a recording without positions still gives: the device's own totals."""
+    summary = track.summary
+    values = {
+        'name': track.name,
+        'sport_type': normalize_sport_type(track.sub_sport, track.sport),
+        'start_date': summary.start_time,
+        'distance': summary.distance or None,
+        'moving_time': summary.moving_time,
+        'elapsed_time': summary.elapsed_time or summary.moving_time,
+        'elevation_gain': summary.elevation_gain or None,
+        'elevation_loss': summary.elevation_loss or None,
+        'average_heart_rate': summary.average_heart_rate,
+        'max_heart_rate': summary.max_heart_rate,
+        'calories': summary.calories,
+    }
+    return {name: value for name, value in values.items() if value is not None}
+
+
 def analyze_track(track: Track) -> ActivityAnalysis:
     """Merge the device's own totals over what the points say; the device wins where it has a value."""
     segments, summary = track.segments, track.summary
