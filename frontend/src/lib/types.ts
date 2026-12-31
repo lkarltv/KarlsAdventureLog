@@ -769,6 +769,9 @@ export type Activity = {
 	geojson: any | undefined; // GeoJSON representation of the activity
 	name: string;
 	sport_type: string;
+	grade?: string; // as given, in `grade_system`; '' when it has none
+	grade_system?: string;
+	grade_french?: string | null; // about what it is in French or Fontainebleau grades
 	distance: number | null;
 	moving_time: string | null; // ISO 8601 duration string
 	elapsed_time: string | null; // ISO 8601 duration string
@@ -792,6 +795,43 @@ export type Activity = {
 	end_lng: number | null;
 	external_service_id: string | null;
 	source_attribution?: string | null; // Credit a provider requires, e.g. "Garmin Forerunner 965"
+};
+
+/** An activity in the log: its figures and where it was, without the track. */
+export type LoggedActivity = {
+	id: string;
+	name: string;
+	sport_type: string;
+	grade: string;
+	grade_system: string;
+	grade_french: string | null;
+	start_date: string | null;
+	timezone: string | null;
+	distance: number | null;
+	moving_time: string | null;
+	elapsed_time: string | null;
+	elevation_gain: number | null;
+	elevation_loss: number | null;
+	elev_high: number | null;
+	average_heart_rate: number | null;
+	calories: number | null;
+	location: { id: string; name: string } | null;
+	trip: { id: string; name: string } | null;
+	has_track: boolean;
+};
+
+export type ActivityLog = {
+	count: number;
+	results: LoggedActivity[];
+	totals: {
+		count: number;
+		distance: number;
+		elevation_gain: number;
+		moving_time: string | null;
+		highest: number | null;
+	};
+	sport_types: { sport_type: string; count: number }[];
+	years: number[];
 };
 
 /** Where an analyzed value came from: a total the device reported, or worked out from the points. */

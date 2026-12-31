@@ -178,6 +178,8 @@
       "end_lng": 6.13,
       "external_service_id": "strava-7",
       "gpx_filename": "<file-15>",
+      "grade": "E1",
+      "grade_system": "other",
       "images": [],
       "max_heart_rate": null,
       "max_speed": null,
@@ -500,6 +502,8 @@
               "end_lng": 6.86,
               "external_service_id": "ext-9",
               "gpx_filename": "<file-2>",
+              "grade": "T3",
+              "grade_system": "sac_hiking",
               "images": [
                 {
                   "filename": "<file-3>",

@@ -19,6 +19,8 @@ from adventures.models import Activity, Collection, CollectionItineraryDay, Cont
 COPY_FIELDS = (
     'name',
     'sport_type',
+    'grade',
+    'grade_system',
     'distance',
     'moving_time',
     'elapsed_time',

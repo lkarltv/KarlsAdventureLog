@@ -287,6 +287,8 @@ class BackupExporter:
         return {
             'name': activity.name,
             'sport_type': activity.sport_type,
+            'grade': activity.grade,
+            'grade_system': activity.grade_system,
             'distance': ser.float_or_none(activity.distance),
             'moving_time': ser.seconds_or_none(activity.moving_time),
             'elapsed_time': ser.seconds_or_none(activity.elapsed_time),

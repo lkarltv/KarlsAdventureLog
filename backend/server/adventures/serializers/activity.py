@@ -11,7 +11,9 @@ from drf_spectacular.utils import extend_schema_field
 from core.serializers import CustomModelSerializer, reject_end_before_start
 from core.public_url import build_media_url
 from adventures.utils.geojson import cached_gpx_geojson
+from adventures.utils.grades import GRADE_SYSTEM_CHOICES, OTHER_MAX_LENGTH, default_system, french_equivalent, normalize_grade
 from adventures.utils.sports_types import SPORT_TYPE_CHOICES
+from core.timezones import TIMEZONES
 from core.dates import ensure_aware_utc, normalize_all_day_visit_dates
 from adventures.serializers.geo_fields import ActivityCoordinateMixin
 from adventures.serializers.media import MediaFieldsMixin
@@ -390,11 +392,15 @@ class ActivitySerializer(ActivityCoordinateMixin, CustomModelSerializer):
     promoted_location = serializers.SerializerMethodField()
     visit_location = serializers.UUIDField(source='visit.location_id', read_only=True, allow_null=True)
     day_collection = serializers.UUIDField(source='day.collection_id', read_only=True, allow_null=True)
+    grade_french = serializers.SerializerMethodField(
+        help_text='About what a UIAA, Yosemite or V-scale grade is in French or Fontainebleau grades.'
+    )
 
     class Meta:
         model = Activity
         fields = [
             'id', 'user', 'visit', 'day', 'collection', 'trail', 'gpx_file', 'name', 'sport_type',
+            'grade', 'grade_system', 'grade_french',
             'distance', 'moving_time', 'elapsed_time', 'rest_time', 'elevation_gain',
             'elevation_loss', 'elev_high', 'elev_low', 'start_date', 'start_date_local',
             'timezone', 'average_speed', 'max_speed', 'average_cadence', 'average_heart_rate',
@@ -414,7 +420,28 @@ class ActivitySerializer(ActivityCoordinateMixin, CustomModelSerializer):
             raise serializers.ValidationError(
                 'An activity belongs to a visit, a trip day, or Ideas.'
             )
+        return self._with_grade(attrs)
+
+    def _with_grade(self, attrs):
+        """The grade written as its system writes it. Without a system, it is read in the sport's own."""
+        if 'grade' not in attrs and 'grade_system' not in attrs:
+            return attrs
+        instance = self.instance
+        grade = attrs.get('grade', instance.grade if instance else '')
+        if not grade:
+            attrs['grade'] = attrs['grade_system'] = ''
+            return attrs
+        sport = attrs.get('sport_type') or (instance.sport_type if instance else None)
+        system = attrs.get('grade_system') or (instance.grade_system if instance else '') or default_system(sport)
+        attrs['grade'] = normalize_grade(system, grade)
+        if attrs['grade'] is None:
+            raise serializers.ValidationError({'grade': f'{grade} is not a grade of this system ({system}).'})
+        attrs['grade_system'] = system
         return attrs
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_grade_french(self, obj):
+        return french_equivalent(obj.grade_system, obj.grade)
 
     @extend_schema_field(serializers.IntegerField(allow_null=True))
     def get_day_index(self, obj):
@@ -446,6 +473,107 @@ class ActivitySerializer(ActivityCoordinateMixin, CustomModelSerializer):
         if self.context.get('story') and not self.context.get('story_gpx'):
             return None
         return cached_gpx_geojson(obj.gpx_file)
+
+
+class ActivityPlaceSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField()
+
+
+class LoggedActivitySerializer(serializers.ModelSerializer):
+    """An activity in the log: where it was and its figures, without the track."""
+
+    location = serializers.SerializerMethodField(help_text='The place it was logged at. Null for one on a trip day.')
+    trip = serializers.SerializerMethodField(help_text='The collection of an activity on a trip day or in Ideas.')
+    grade_french = serializers.SerializerMethodField(
+        help_text='About what a UIAA, Yosemite or V-scale grade is in French or Fontainebleau grades.'
+    )
+    has_track = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Activity
+        fields = [
+            'id', 'name', 'sport_type', 'grade', 'grade_system', 'grade_french', 'start_date', 'timezone',
+            'distance', 'moving_time', 'elapsed_time', 'elevation_gain', 'elevation_loss', 'elev_high',
+            'average_heart_rate', 'calories', 'location', 'trip', 'has_track',
+        ]
+        read_only_fields = fields
+
+    @extend_schema_field(ActivityPlaceSerializer(allow_null=True))
+    def get_location(self, obj):
+        place = obj.visit.location if obj.visit_id else None
+        return {'id': str(place.pk), 'name': place.name} if place else None
+
+    @extend_schema_field(ActivityPlaceSerializer(allow_null=True))
+    def get_trip(self, obj):
+        trip = obj.day.collection if obj.day_id else obj.collection
+        return {'id': str(trip.pk), 'name': trip.name} if trip else None
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_grade_french(self, obj):
+        return french_equivalent(obj.grade_system, obj.grade)
+
+    @extend_schema_field(serializers.BooleanField())
+    def get_has_track(self, obj):
+        return bool(obj.gpx_file)
+
+
+class ActivityTotalsSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    distance = serializers.FloatField(help_text='Meters.')
+    elevation_gain = serializers.FloatField(help_text='Meters.')
+    moving_time = serializers.DurationField(allow_null=True)
+    highest = serializers.FloatField(allow_null=True, help_text='The highest point reached, in meters.')
+
+
+class ActivitySportCountSerializer(serializers.Serializer):
+    sport_type = serializers.ChoiceField(choices=SPORT_TYPE_CHOICES)
+    count = serializers.IntegerField()
+
+
+class ActivityLogSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    next = serializers.URLField(allow_null=True)
+    previous = serializers.URLField(allow_null=True)
+    results = LoggedActivitySerializer(many=True)
+    totals = ActivityTotalsSerializer(help_text='Over everything that matches, not just this page.')
+    sport_types = ActivitySportCountSerializer(many=True, help_text='The sports in your whole log, most used first.')
+    years = serializers.ListField(child=serializers.IntegerField(), help_text='The years in your whole log.')
+
+
+class GradeSystemSerializer(serializers.Serializer):
+    key = serializers.ChoiceField(choices=GRADE_SYSTEM_CHOICES)
+    label = serializers.CharField()
+    grades = serializers.ListField(child=serializers.CharField(), help_text='Easiest first. Empty: any short text.')
+
+
+class GradeSystemsSerializer(serializers.Serializer):
+    systems = GradeSystemSerializer(many=True)
+    by_sport = serializers.DictField(
+        child=serializers.ListField(child=serializers.CharField()),
+        help_text='The systems that suit a sport, its default first.',
+    )
+
+
+class ActivityImportRequestSerializer(serializers.Serializer):
+    file = serializers.FileField(help_text='A GPX, FIT, TCX, KML or KMZ file.')
+    location = serializers.UUIDField(
+        required=False, allow_null=True, help_text='One of your places. Found from where the track starts by default.'
+    )
+    name = serializers.CharField(required=False, allow_blank=True, max_length=200)
+    sport_type = serializers.ChoiceField(choices=SPORT_TYPE_CHOICES, required=False)
+    grade = serializers.CharField(required=False, allow_blank=True, max_length=OTHER_MAX_LENGTH)
+    grade_system = serializers.ChoiceField(choices=GRADE_SYSTEM_CHOICES, required=False, allow_blank=True)
+    start_date = serializers.DateTimeField(required=False, help_text='For a file without times.')
+    timezone = serializers.ChoiceField(
+        choices=TIMEZONES, required=False, help_text="Where it was recorded. Your device's by default."
+    )
+
+
+class ActivityImportResultSerializer(serializers.Serializer):
+    activity = LoggedActivitySerializer()
+    created_location = serializers.BooleanField(help_text='No place of yours was where the track starts.')
+    created_visit = serializers.BooleanField(help_text='You had no visit there that day.')
 
 
 class ActivityAnalyzeRequestSerializer(serializers.Serializer):

@@ -20,6 +20,8 @@ export type FieldSources = Record<string, ActivityValueSource>;
 export type ActivityDraft = {
 	name: string;
 	sportType: string;
+	grade: string;
+	gradeSystem: string;
 	/** Local wall time in `timezone`, as `YYYY-MM-DDTHH:mm`. */
 	startDate: string;
 	timezone: string;
@@ -131,6 +133,8 @@ export function emptyDraft(timezone: string, sportType = 'Hike'): ActivityDraft 
 	return {
 		name: '',
 		sportType,
+		grade: '',
+		gradeSystem: '',
 		startDate: '',
 		timezone,
 		trailId: '',
@@ -253,6 +257,8 @@ export function draftFromActivity(activity: Activity, { units, timezone }: Conte
 	return {
 		name: activity.name,
 		sportType: activity.sport_type || 'General',
+		grade: activity.grade ?? '',
+		gradeSystem: activity.grade_system ?? '',
 		startDate: activity.start_date ? toLocalDatetime(activity.start_date, zone) : '',
 		timezone: zone,
 		trailId: activity.trail ?? '',
@@ -330,6 +336,8 @@ export function draftToFormData(draft: ActivityDraft, options: RequestOptions): 
 	if (options.collectionId) form.append('collection', options.collectionId);
 	form.append('name', draft.name.trim());
 	form.append('sport_type', draft.sportType);
+	put('grade', draft.grade.trim());
+	if (draft.grade.trim()) put('grade_system', draft.gradeSystem);
 	put('trail', draft.trailId);
 	if (draft.timezone) form.append('timezone', draft.timezone);
 	if (draft.startDate) {

@@ -185,7 +185,7 @@ def _checklist(data, groups):
 
 def _activity(data, groups):
     picked = _pick(data, (
-        'id', 'day', 'collection', 'trail', 'name', 'sport_type', 'distance', 'moving_time',
+        'id', 'day', 'collection', 'trail', 'name', 'sport_type', 'grade', 'grade_system', 'distance', 'moving_time',
         'elapsed_time', 'elevation_gain', 'elevation_loss', 'day_index',
     ))
     if groups.get('gpx'):

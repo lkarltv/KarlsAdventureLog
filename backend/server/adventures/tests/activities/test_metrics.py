@@ -83,6 +83,7 @@ class TimeTests(SimpleTestCase):
 
     def test_cycling_needs_more_speed_to_count_as_moving(self):
         self.assertGreater(stopped_speed_for('Ride'), stopped_speed_for('Hike'))
+        self.assertGreater(stopped_speed_for('Hike'), stopped_speed_for('Mountaineering'))
 
 
 class MaxSpeedTests(SimpleTestCase):

@@ -4,6 +4,7 @@ import Calendar from '~icons/mdi/calendar';
 import Earth from '~icons/mdi/earth';
 import FolderMultiple from '~icons/mdi/folder-multiple';
 import Home from '~icons/mdi/home';
+import Hiking from '~icons/mdi/hiking';
 import Map from '~icons/mdi/map';
 import MapMarker from '~icons/mdi/map-marker';
 
@@ -12,6 +13,7 @@ export const sectionIcons = {
 	home: Home,
 	collections: FolderMultiple,
 	locations: MapMarker,
+	activities: Hiking,
 	map: Map,
 	worldtravel: Earth,
 	calendar: Calendar,

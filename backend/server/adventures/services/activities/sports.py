@@ -44,6 +44,10 @@ _ALIASES = {
     'handcycle': 'Handcycle', 'handcycling': 'Handcycle',
     'inlineskate': 'InlineSkate', 'inlineskating': 'InlineSkate',
     'rockclimbing': 'RockClimbing', 'rockclimb': 'RockClimbing', 'climbing': 'RockClimbing',
+    'indoorclimbing': 'RockClimbing', 'bouldering': 'Bouldering',
+    'viaferrata': 'ViaFerrata', 'klettersteig': 'ViaFerrata',
+    'mountaineering': 'Mountaineering', 'alpinism': 'Mountaineering', 'alpineclimbing': 'Mountaineering',
+    'iceclimbing': 'IceClimbing', 'iceclimb': 'IceClimbing',
     'rollerski': 'RollerSki',
     'golf': 'Golf',
     'skateboard': 'Skateboard', 'skateboarding': 'Skateboard',
@@ -69,7 +73,8 @@ _ALIASES = {
 }
 
 # Below this speed (m/s) an interval is a stop, by sport category.
-_STOPPED_SPEED = {'running': 0.5, 'walking_hiking': 0.4, 'cycling': 1.0}
+# Climbers and mountaineers cover little ground: at a walker's limit most of the day would be rest.
+_STOPPED_SPEED = {'running': 0.5, 'walking_hiking': 0.4, 'cycling': 1.0, 'climbing_adventure': 0.1}
 _DEFAULT_STOPPED_SPEED = 0.5
 
 

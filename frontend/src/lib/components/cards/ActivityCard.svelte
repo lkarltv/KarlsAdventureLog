@@ -11,6 +11,7 @@
 	import { dateFormatFromUser } from '#lib/dateFormat.js';
 	import { formatDateInTimezone } from '#lib/dateUtils.js';
 	import type { Activity, Trail } from '#lib/types.js';
+	import GradeBadge from '#lib/components/activities/GradeBadge.svelte';
 	import ElevationProfile from '#lib/components/activities/ElevationProfile.svelte';
 	import {
 		elevationProfile,
@@ -71,6 +72,11 @@
 					class="badge badge-sm shrink-0 border-0 text-white"
 					style="background-color: {getActivityColor(activity.sport_type)}">{sportLabel}</span
 				>
+				<GradeBadge
+					grade={activity.grade}
+					system={activity.grade_system}
+					french={activity.grade_french}
+				/>
 			</div>
 			{#if activity.source_attribution}
 				<p class="-mt-1 mb-2 text-xs text-base-content/70">{activity.source_attribution}</p>

@@ -98,7 +98,7 @@ def build_rich_account(owner, friend):
         wanderer_id='w-1', wanderer_author_username='ana', wanderer_author_domain='wanderer.example',
     )
     activity = Activity(
-        user=owner, visit=visit, trail=trail, name='Ascent', sport_type='Hike', distance=7200.5,
+        user=owner, visit=visit, trail=trail, name='Ascent', sport_type='Hike', grade='T3', grade_system='sac_hiking', distance=7200.5,
         moving_time=timedelta(hours=5), elapsed_time=timedelta(hours=6), rest_time=timedelta(minutes=30),
         elevation_gain=1600.0, elevation_loss=10.0, elev_high=3800.0, elev_low=2200.0,
         start_date=datetime(2026, 6, 2, 7, 0, tzinfo=timezone.utc),
@@ -166,7 +166,7 @@ def build_rich_account(owner, friend):
     day_trail = Trail.objects.create(user=owner, day=days[3], name='Lake loop', link='https://example.com/loop', span_end_index=4)
     _image(owner, day_trail, 'loop.png')
     day_activity = Activity(
-        user=owner, day=days[3], trail=day_trail, name='Morning run', sport_type='Run', distance=5000.0,
+        user=owner, day=days[3], trail=day_trail, name='Morning run', sport_type='Run', grade='E1', grade_system='other', distance=5000.0,
         elevation_loss=0.0, calories=0.0, moving_time=timedelta(0), external_service_id='strava-7',
         start_point=make_point(6.12, 45.9), end_point=make_point(6.13, 45.91),
     )
