@@ -3,7 +3,7 @@
 #
 # Change before saving:
 #   CHANGE_ME_PASSWORD   the same long random text in both places
-#   192.168.1.50         your server's address, in SITE_URL
+#   192.168.1.50         your server's address, in SITE_URL and ADVENTURELOG_PUBLIC_URL
 #   /mnt/tank/apps/...   two folders (datasets) you have made for this app
 services:
   app:
@@ -27,6 +27,18 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # For an AI assistant. Remove this service if you do not use one.
+  mcp:
+    image: ghcr.io/lkarltv/karlsadventurelog-mcp:latest
+    restart: unless-stopped
+    environment:
+      ADVENTURELOG_URL: http://app:80
+      ADVENTURELOG_PUBLIC_URL: http://192.168.1.50:8015
+    ports:
+      - "8017:8017"
+    depends_on:
+      - app
 
   db:
     image: postgis/postgis:16-3.5

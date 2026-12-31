@@ -80,6 +80,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/account/api-keys/current/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the key this request is made with
+         * @description For a program to find out what it may do.
+         */
+        get: operations["account_api_keys_current_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/account/deletion-preview/": {
         parameters: {
             query?: never;
@@ -4960,15 +4980,25 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             name: string;
+            readonly scope: components["schemas"]["ApiKeyScopeEnum"];
             readonly key_prefix: string;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
             readonly last_used_at: string | null;
         };
-        /** @description Write serializer – only accepts a ``name`` for the new key. */
+        /** @description What someone chooses about a new key. */
         APIKeyCreateRequest: {
             name: string;
+            /**
+             * @description `read` only looks. `edit` also adds and changes records, but cannot delete, invite people, or change the account and its connections. `full` can do everything you can.
+             *
+             *     * `read` - Read only
+             *     * `edit` - Read, add and change
+             *     * `full` - Everything, deleting included
+             * @default full
+             */
+            scope: components["schemas"]["ApiKeyScopeEnum"];
         };
         /**
          * @description Read serializer for APIKey – never exposes the key_hash or the raw token.
@@ -4979,6 +5009,7 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             name: string;
+            readonly scope: components["schemas"]["ApiKeyScopeEnum"];
             readonly key_prefix: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -6355,6 +6386,13 @@ export interface components {
             visits: number;
             locations: number;
         };
+        /**
+         * @description * `read` - Read only
+         *     * `edit` - Read, add and change
+         *     * `full` - Everything, deleting included
+         * @enum {string}
+         */
+        ApiKeyScopeEnum: "read" | "edit" | "full";
         Ascent: {
             /** Format: uuid */
             readonly id: string;
@@ -12417,6 +12455,41 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"];
                 };
+            };
+        };
+    };
+    account_api_keys_current_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["APIKey"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not made with an API key. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

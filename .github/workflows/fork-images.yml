@@ -54,3 +54,18 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=fork-app
           cache-to: type=gha,scope=fork-app,mode=max
+
+      - name: Build and push the MCP server
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: mcp
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.name.outputs.image }}-mcp:latest
+            ${{ steps.name.outputs.image }}-mcp:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=fork-mcp
+          cache-to: type=gha,scope=fork-mcp,mode=max

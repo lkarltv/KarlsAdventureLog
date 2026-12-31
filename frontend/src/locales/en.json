@@ -2209,7 +2209,14 @@
 		"revoke_error": "Failed to revoke API key.",
 		"copy_error": "Error copying key.",
 		"revoke_title": "Revoke “{name}”?",
-		"revoke_confirm": "Apps using this key stop working."
+		"revoke_confirm": "Apps using this key stop working.",
+		"scope": "What may it do?",
+		"scope_read": "Read only",
+		"scope_read_hint": "Looks at your data, changes nothing",
+		"scope_edit": "Read, add and change",
+		"scope_edit_hint": "No deleting, inviting people or account settings",
+		"scope_full": "Everything",
+		"scope_full_hint": "All you can do, deleting included"
 	},
 	"billing": {
 		"page_title": "Billing & subscription",

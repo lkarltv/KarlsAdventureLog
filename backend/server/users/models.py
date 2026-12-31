@@ -11,6 +11,8 @@ from django.utils import timezone
 from core.photos import PhotoField
 from core.visibility import ProfileVisibility
 
+from .key_scopes import KeyScope
+
 
 # The currencies people choose from: those in circulation (ISO 4217), the most used first.
 # frontend/src/lib/money.ts offers the same codes; money.test.ts checks that they match.
@@ -281,6 +283,8 @@ class APIKey(models.Model):
         CustomUser, on_delete=models.CASCADE, related_name='api_keys'
     )
     name = models.CharField(max_length=100)
+    # What it may do (``key_scopes``). Keys from before there were scopes can do everything.
+    scope = models.CharField(max_length=10, choices=KeyScope.choices, default=KeyScope.FULL)
     key_prefix = models.CharField(max_length=12, editable=False)
     # Legacy salted PBKDF2 hash. Empty once the key has been moved to key_hash_v2.
     key_hash = models.CharField(max_length=64, unique=True, null=True, blank=True, editable=False)
@@ -310,7 +314,7 @@ class APIKey(models.Model):
         ).hex()
 
     @classmethod
-    def generate(cls, user, name: str) -> tuple['APIKey', str]:
+    def generate(cls, user, name: str, scope: str = KeyScope.FULL) -> tuple['APIKey', str]:
         """
         Create a new APIKey for *user* with the given *name*.
 
@@ -321,6 +325,7 @@ class APIKey(models.Model):
         instance = cls.objects.create(
             user=user,
             name=name,
+            scope=scope,
             key_prefix=raw_key[:12],
             key_hash_v2=cls._fast_hash(raw_key),
         )

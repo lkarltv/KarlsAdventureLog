@@ -21,11 +21,15 @@ To reach it from other devices, set `SITE_URL` in `.env` to the address they use
 
 ## On TrueNAS SCALE or HexOS
 
-1. The image has to be downloadable. After the first **Build fork image** run on GitHub, open your GitHub profile > **Packages** > **karlsadventurelog** > **Package settings** and set its visibility to public.
+1. The image has to be downloadable. After the first **Build fork image** run on GitHub, open your GitHub profile > **Packages** and set **karlsadventurelog** and **karlsadventurelog-mcp** to public under **Package settings**.
 2. Make two datasets, one for photos and one for the database.
 3. In TrueNAS: **Apps > Discover Apps > Install via YAML**. Paste [`truenas.yaml`](truenas.yaml) and change the values its first lines name.
 
 The admin password is in the app container's log, as above.
+
+## An AI assistant
+
+The `mcp` service lets an assistant such as Hermes read and fill AdventureLog. Make a key for it under **Settings > Security > API keys** (read only, add and change, or everything), then see [`../mcp/README.md`](../mcp/README.md).
 
 ## Updating
 

@@ -5,8 +5,14 @@ API keys let you authenticate with AdventureLog's REST API without using a sessi
 ## Creating an API Key
 
 1. Go to **Settings → Account and security** (or navigate to `/settings?tab=security`)
-2. Enter a descriptive name for the key (e.g. `home-automation`, `backup-script`)
-3. Click **Create Key**
+2. Choose what the key may do:
+   - **Read only** looks at your data and changes nothing.
+   - **Read, add and change** also adds and changes records. It cannot delete, invite people, connect other services, or change your account. It can make a place or collection public, as it can change any other field.
+   - **Everything** can do all you can, deleting included. Keys made before there was a choice can do everything.
+3. Enter a descriptive name for the key (e.g. `home-automation`, `backup-script`)
+4. Click **Create Key**
+
+A request that a key may not make is answered with `403` and the code `api_key_scope`.
 
 The full key is displayed **once** immediately after creation. Copy it now — it cannot be retrieved again. Only a prefix (e.g. `al_xxxxxxxx…`) is stored and shown afterward for identification purposes.
 

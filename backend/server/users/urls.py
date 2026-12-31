@@ -7,6 +7,7 @@ from .views import (
     MobileTokenView,
     APIKeyDetailView,
     APIKeyListCreateView,
+    CurrentAPIKeyView,
     AuthConfigView,
     CsrfTokenView,
     PublicUserDetailView,
@@ -27,6 +28,7 @@ urlpatterns = [
 
     # The signed-in user's keys
     path('account/api-keys/', APIKeyListCreateView.as_view(), name='api-key-list'),
+    path('account/api-keys/current/', CurrentAPIKeyView.as_view(), name='api-key-current'),
     path('account/api-keys/<uuid:pk>/', APIKeyDetailView.as_view(), name='api-key-detail'),
 
     # Public profiles
