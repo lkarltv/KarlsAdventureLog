@@ -332,6 +332,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/account/api-keys/current/:
+    get:
+      operationId: account_api_keys_current_retrieve
+      description: For a program to find out what it may do.
+      summary: Get the key this request is made with
+      tags:
+      - Account
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIKey'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '404':
+          description: Not made with an API key.
   /api/account/deletion-preview/:
     get:
       operationId: account_deletion_preview
@@ -17348,6 +17376,10 @@ components:
         name:
           type: string
           maxLength: 100
+        scope:
+          allOf:
+          - $ref: '#/components/schemas/ApiKeyScopeEnum'
+          readOnly: true
         key_prefix:
           type: string
           readOnly: true
@@ -17366,14 +17398,25 @@ components:
       - key_prefix
       - last_used_at
       - name
+      - scope
     APIKeyCreateRequest:
       type: object
-      description: Write serializer – only accepts a ``name`` for the new key.
+      description: What someone chooses about a new key.
       properties:
         name:
           type: string
           minLength: 1
           maxLength: 100
+        scope:
+          allOf:
+          - $ref: '#/components/schemas/ApiKeyScopeEnum'
+          default: full
+          description: |-
+            `read` only looks. `edit` also adds and changes records, but cannot delete, invite people, or change the account and its connections. `full` can do everything you can.
+
+            * `read` - Read only
+            * `edit` - Read, add and change
+            * `full` - Everything, deleting included
       required:
       - name
     APIKeyCreated:
@@ -17390,6 +17433,10 @@ components:
         name:
           type: string
           maxLength: 100
+        scope:
+          allOf:
+          - $ref: '#/components/schemas/ApiKeyScopeEnum'
+          readOnly: true
         key_prefix:
           type: string
           readOnly: true
@@ -17414,6 +17461,7 @@ components:
       - key_prefix
       - last_used_at
       - name
+      - scope
     Activity:
       type: object
       description: Maps start/end lat-lng API fields to PointFields on Activity.
@@ -19223,6 +19271,16 @@ components:
       required:
       - locations
       - visits
+    ApiKeyScopeEnum:
+      enum:
+      - read
+      - edit
+      - full
+      type: string
+      description: |-
+        * `read` - Read only
+        * `edit` - Read, add and change
+        * `full` - Everything, deleting included
     Ascent:
       type: object
       properties:

@@ -1,7 +1,7 @@
 """The users app's API views, grouped by what they are for."""
 
 from .account import AccountViewSet
-from .api_keys import APIKeyDetailView, APIKeyListCreateView
+from .api_keys import APIKeyDetailView, APIKeyListCreateView, CurrentAPIKeyView
 from .auth_config import AuthConfigView, CsrfTokenView
 from .mobile_auth import MobileTokenView
 from .public import (
@@ -13,7 +13,7 @@ from .public import (
 )
 
 __all__ = [
-    'APIKeyDetailView', 'APIKeyListCreateView', 'AccountViewSet', 'AuthConfigView', 'CsrfTokenView',
+    'APIKeyDetailView', 'APIKeyListCreateView', 'AccountViewSet', 'AuthConfigView', 'CsrfTokenView', 'CurrentAPIKeyView',
     'MobileTokenView', 'PublicUserDetailView', 'PublicUserListView', 'PublicUserLocationsView',
     'PublicUserPinsView', 'PublicUserStatsView',
 ]

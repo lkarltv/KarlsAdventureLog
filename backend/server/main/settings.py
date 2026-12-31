@@ -601,6 +601,7 @@ SPECTACULAR_SETTINGS = {
         'CollectionVisibilityEnum': 'adventures.models.collection.Collection.Visibility',
         'CollectionTypeEnum': 'adventures.models.collection.Collection.Type',
         'TripStatusEnum': ['upcoming', 'in_progress', 'completed'],
+        'ApiKeyScopeEnum': 'users.key_scopes.KeyScope',
         'AscentStyleEnum': 'mountains.models.Ascent.Style',
         'ClimbingDisciplineEnum': 'mountains.models.ClimbingRoute.Discipline',
         'TopoMarkerEnum': 'mountains.models.TopoLine.Marker',

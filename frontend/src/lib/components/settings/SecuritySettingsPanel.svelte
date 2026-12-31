@@ -30,6 +30,7 @@
 		confirmPassword: string;
 		apiKeys: APIKey[];
 		newApiKeyName: string;
+		newApiKeyScope: APIKey['scope'];
 		newlyCreatedKey: string | null;
 		keyCopied: boolean;
 		sessions: AuthUserSession[];
@@ -63,6 +64,7 @@
 		confirmPassword = $bindable(),
 		apiKeys,
 		newApiKeyName = $bindable(),
+		newApiKeyScope = $bindable(),
 		newlyCreatedKey,
 		keyCopied,
 		sessions,
@@ -379,7 +381,9 @@
 				<div class="flex items-center justify-between p-4 bg-base-200 rounded-xl gap-4">
 					<div class="min-w-0">
 						<p class="font-semibold truncate">{key.name}</p>
-						<p class="text-sm font-mono text-base-content/70">{key.key_prefix}…</p>
+						<p class="text-sm text-base-content/70">
+							<span class="font-mono">{key.key_prefix}…</span> · {$t(`api_keys.scope_${key.scope}`)}
+						</p>
 					</div>
 					<button class="btn btn-outline btn-sm shrink-0" onclick={() => onDeleteApiKey(key)}>
 						{$t('api_keys.revoke')}
@@ -390,6 +394,25 @@
 	{:else}
 		<p class="text-base-content/70 mb-6">{$t('api_keys.no_keys')}</p>
 	{/if}
+	<fieldset class="mb-4">
+		<legend class="field-label">{$t('api_keys.scope')}</legend>
+		<div class="mt-1 grid gap-2 sm:grid-cols-3">
+			{#each ['read', 'edit', 'full'] as const as scope (scope)}
+				<label
+					class={[
+						'cursor-pointer rounded-lg border px-3 py-2',
+						newApiKeyScope === scope ? 'border-primary bg-primary/10' : 'border-base-300'
+					]}
+				>
+					<input type="radio" class="sr-only" value={scope} bind:group={newApiKeyScope} />
+					<span class="block font-medium">{$t(`api_keys.scope_${scope}`)}</span>
+					<span class="block text-xs text-base-content/70"
+						>{$t(`api_keys.scope_${scope}_hint`)}</span
+					>
+				</label>
+			{/each}
+		</div>
+	</fieldset>
 	<div class="flex gap-3 flex-col sm:flex-row">
 		<input
 			type="text"

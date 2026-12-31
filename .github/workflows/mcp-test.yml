@@ -1,0 +1,38 @@
+name: Test MCP server
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths:
+      - "mcp/**"
+      - "backend/server/openapi/schema.yaml"
+      - ".github/workflows/mcp-test.yml"
+  push:
+    branches:
+      - development
+    paths:
+      - "mcp/**"
+      - "backend/server/openapi/schema.yaml"
+
+jobs:
+  test:
+    name: Test the MCP server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Test every tool against the API schema
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r mcp/requirements.txt pytest pyyaml
+          cd mcp && ../.venv/bin/python -m pytest
+
+      - name: Build the container and start it
+        run: |
+          docker build -t adventurelog-mcp mcp
+          docker run -d --name mcp -p 8017:8017 adventurelog-mcp
+          for _ in $(seq 20); do curl -fsS http://localhost:8017/health && exit 0; sleep 1; done
+          docker logs mcp; exit 1

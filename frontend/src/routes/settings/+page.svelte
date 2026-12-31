@@ -79,6 +79,8 @@
 	let isVerifyingMfaDisablePassword = $state(false);
 	let isRevokingSession = $state(false);
 	let newApiKeyName = $state('');
+	// The least first: someone who needs more says so.
+	let newApiKeyScope = $state<APIKey['scope']>('read');
 	let newlyCreatedKey: string | null = $state(null);
 	let keyCopied = $state(false);
 	let aboutOpen = $state(false);
@@ -411,7 +413,7 @@
 		const res = await fetch('/api/account/api-keys/', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ name: newApiKeyName.trim() })
+			body: JSON.stringify({ name: newApiKeyName.trim(), scope: newApiKeyScope })
 		});
 		if (res.ok) {
 			const created = await res.json();
@@ -422,6 +424,7 @@
 				{
 					id: created.id,
 					name: created.name,
+					scope: created.scope,
 					key_prefix: created.key_prefix,
 					created_at: created.created_at,
 					last_used_at: created.last_used_at
@@ -609,6 +612,7 @@
 							bind:confirmPassword
 							{apiKeys}
 							bind:newApiKeyName
+							bind:newApiKeyScope
 							{newlyCreatedKey}
 							{keyCopied}
 							{sessions}

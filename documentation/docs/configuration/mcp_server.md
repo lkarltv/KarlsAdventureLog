@@ -4,8 +4,12 @@ The AdventureLog MCP server lets AI assistants that support the [Model Context P
 
 It is a separate, optional container. It talks to your AdventureLog through the normal [REST API](api_keys.md) as you, so it sees and changes only what your API key could.
 
+::: tip This fork has its own MCP server
+It is in the [`mcp`](https://github.com/lkarltv/KarlsAdventureLog/tree/development/mcp) folder and covers climbing, peaks, activities and Immich photos too. Follow its README instead of the steps below, which are for AdventureLog's own server.
+:::
+
 ::: warning Your data goes to the AI
-Whatever the assistant reads through the tools is sent to the AI provider you use. API keys have full access to your account (there are no read-only keys yet), so only connect assistants you trust, and revoke the key under **Settings → Account and security** when you stop using it.
+Whatever the assistant reads through the tools is sent to the AI provider you use. Give the key only [what the assistant needs](api_keys.md), only connect assistants you trust, and revoke the key under **Settings → Account and security** when you stop using it.
 :::
 
 ## Set it up

@@ -22,6 +22,8 @@ from django.conf import settings
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
 
+from .key_scopes import ensure_key_allows
+
 SESSION_TOUCH_KEY = '_session_touch'  # shared with users.middleware.EfficientSessionMiddleware
 
 
@@ -40,6 +42,7 @@ class APIKeyAuthentication(BaseAuthentication):
         api_key = APIKey.authenticate(raw_key)
         if api_key is None:
             raise AuthenticationFailed("Invalid or expired API key.")
+        ensure_key_allows(api_key.scope, request.method, request.path)
 
         return (api_key.user, api_key)
 

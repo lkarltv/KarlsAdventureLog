@@ -589,6 +589,8 @@ export type EndurainIntegration = {
 export type APIKey = {
 	id: string;
 	name: string;
+	/** What it may do; see `users/key_scopes.py`. */
+	scope: 'read' | 'edit' | 'full';
 	key_prefix: string;
 	created_at: string;
 	last_used_at: string | null;

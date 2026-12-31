@@ -6,6 +6,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.exceptions import APIError
 from users.models import APIKey
 from users.serializers import APIKeyCreateSerializer, APIKeyCreatedSerializer, APIKeySerializer
 
@@ -34,10 +35,25 @@ class APIKeyListCreateView(APIView):
         """
         serializer = APIKeyCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        api_key, raw_key = APIKey.generate(user=request.user, name=serializer.validated_data['name'])
+        api_key, raw_key = APIKey.generate(user=request.user, **serializer.validated_data)
         data = APIKeySerializer(api_key).data
         data['key'] = raw_key
         return Response(data, status=status.HTTP_201_CREATED)
+
+
+class CurrentAPIKeyView(APIView):
+    openapi_tags = ['Account']
+
+    @extend_schema(responses={200: APIKeySerializer, 404: OpenApiResponse(description='Not made with an API key.')})
+    def get(self, request):
+        """
+        Get the key this request is made with
+
+        For a program to find out what it may do.
+        """
+        if not isinstance(request.auth, APIKey):
+            raise APIError('This request was not made with an API key.', code='not_found', status=404)
+        return Response(APIKeySerializer(request.auth).data)
 
 
 class APIKeyDetailView(APIView):

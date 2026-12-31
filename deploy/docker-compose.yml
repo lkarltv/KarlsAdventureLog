@@ -30,6 +30,20 @@ services:
       db:
         condition: service_healthy
 
+  # Lets an AI assistant work with AdventureLog. It does nothing without an API key, which the
+  # assistant sends with every request. Remove this service if you do not use one.
+  mcp:
+    image: ghcr.io/lkarltv/karlsadventurelog-mcp:latest
+    build: ../mcp
+    restart: unless-stopped
+    environment:
+      ADVENTURELOG_URL: http://app:80
+      ADVENTURELOG_PUBLIC_URL: ${SITE_URL:-http://localhost:8015}
+    ports:
+      - "${MCP_PORT:-8017}:8017"
+    depends_on:
+      - app
+
   db:
     image: postgis/postgis:16-3.5
     shm_size: 256mb

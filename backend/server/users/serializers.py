@@ -8,6 +8,7 @@ from adventures.services import notifications, travelers
 from core.public_url import build_media_url
 from core.visibility import ProfileVisibility
 from .basemaps import BASEMAP_IDS
+from .key_scopes import KeyScope
 from .models import CustomUser, APIKey
 
 User = get_user_model()
@@ -215,14 +216,19 @@ class APIKeySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = APIKey
-        fields = ['id', 'name', 'key_prefix', 'created_at', 'last_used_at']
-        read_only_fields = ['id', 'key_prefix', 'created_at', 'last_used_at']
+        fields = ['id', 'name', 'scope', 'key_prefix', 'created_at', 'last_used_at']
+        read_only_fields = ['id', 'scope', 'key_prefix', 'created_at', 'last_used_at']
 
 
 class APIKeyCreateSerializer(serializers.Serializer):
-    """Write serializer – only accepts a ``name`` for the new key."""
+    """What someone chooses about a new key."""
 
     name = serializers.CharField(max_length=100, required=True)
+    scope = serializers.ChoiceField(
+        choices=KeyScope.choices, default=KeyScope.FULL,
+        help_text='`read` only looks. `edit` also adds and changes records, but cannot delete, invite people, or '
+        'change the account and its connections. `full` can do everything you can.',
+    )
 
 
 class DeleteAccountSerializer(serializers.Serializer):
