@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import { t } from 'svelte-i18n';
+	import { wheelSteps } from '#lib/wheelSteps.js';
 	import Close from '~icons/mdi/close';
 	import ResizeIcon from '~icons/mdi/resize-bottom-right';
 
@@ -16,9 +17,11 @@
 		actions?: Snippet;
 		children: Snippet;
 		onClose: () => void;
+		/** One further or back: the arrow keys and the wheel, while the pointer is over the window. */
+		onStep?: (by: 1 | -1) => void;
 	}
 
-	let { title, remember, actions, children, onClose }: Props = $props();
+	let { title, remember, actions, children, onClose, onStep }: Props = $props();
 
 	const LEAST = { width: 220, height: 180 };
 	const GAP = 12;
@@ -73,6 +76,32 @@
 		height: Math.max(LEAST.height, Math.min(from.height + y, room.height - from.top - GAP))
 	});
 
+	let over = $state(false);
+	const STEPS: Record<string, 1 | -1> = {
+		ArrowRight: 1,
+		ArrowDown: 1,
+		ArrowLeft: -1,
+		ArrowUp: -1
+	};
+	function stepByKey(event: KeyboardEvent) {
+		const by = STEPS[event.key];
+		if (!over || !onStep || !by) return;
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		// Whatever has the focus, such as the map or a video, would move as well.
+		event.preventDefault();
+		event.stopPropagation();
+		onStep(by);
+	}
+
+	const turned = wheelSteps();
+	function stepByWheel(event: WheelEvent) {
+		// With Ctrl it is the browser's zoom.
+		if (!onStep || event.ctrlKey) return;
+		event.preventDefault();
+		const by = turned(event);
+		if (by) onStep(by);
+	}
+
 	function resizeByKey(event: KeyboardEvent) {
 		const way = { ArrowRight: [20, 0], ArrowLeft: [-20, 0], ArrowDown: [0, 20], ArrowUp: [0, -20] }[
 			event.key
@@ -84,6 +113,8 @@
 		save();
 	}
 </script>
+
+<svelte:window onkeydowncapture={stepByKey} />
 
 <div
 	class="pointer-events-none absolute inset-0"
@@ -98,6 +129,9 @@
 			style:width="{width}px"
 			style:height="{height}px"
 			aria-label={title}
+			onpointerenter={() => (over = true)}
+			onpointerleave={() => (over = false)}
+			onwheel={stepByWheel}
 		>
 			<div class="flex shrink-0 items-center gap-1 ps-3 pe-1">
 				<div
