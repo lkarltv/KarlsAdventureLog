@@ -96,10 +96,12 @@ class TrackPhotoTests(ImmichCase):
         self.assertEqual([photo['added'] for photo in self.find().values()], [True, False, True])
 
     def test_copies_are_kept_when_the_user_copies_and_not_offered_again(self):
-        ImmichIntegration.objects.update(copy_locally=True)
+        # A home server often has a bare name, which Django does not take for an address.
+        ImmichIntegration.objects.update(copy_locally=True, server_url='http://truenas:30041/api')
         self.immich.assets = [asset('one', at(10)), asset('clip', at(30), kind='VIDEO')]
         body = {'activity': str(self.activity.pk), 'asset_ids': ['one', 'clip']}
-        self.client.post(f'{BASE}track-photos/', body, format='json')
+        self.assertEqual(self.client.post(f'{BASE}track-photos/', body, format='json').data, {'added': 2})
+        self.assertEqual(self.client.get(f'{BASE}untagged/').data['results'], [])
         copied = ContentImage.objects.get(is_video=False)
         self.assertTrue(copied.image)
         self.assertEqual(ContentImage.objects.get(is_video=True).immich_id, 'clip')

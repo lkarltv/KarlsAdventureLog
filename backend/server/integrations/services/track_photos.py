@@ -78,7 +78,7 @@ def find_track_photos(integration, activity, clock_offset=timedelta(0)) -> list[
     here = set(_photos_of(activity).filter(immich_id__isnull=False).values_list('immich_id', flat=True))
     copied = set(_photos_of(activity).filter(source=ImageSource.IMMICH).values_list('source_url', flat=True))
     for photo in found:
-        photo.added = photo.id in here or _copy_mark(integration, photo.id) in copied
+        photo.added = photo.id in here or copy_mark(photo.id) in copied
     return sorted(found, key=lambda photo: photo.taken)
 
 
@@ -112,9 +112,14 @@ def _photos_of(activity):
     )
 
 
-def _copy_mark(integration, asset_id):
-    """Says which Immich photo a copied file came from, so it is not offered twice."""
-    return f'{integration.server_url.rstrip("/").removesuffix("/api")}/photos/{asset_id}'
+def copy_mark(asset_id):
+    """
+    Says which Immich photo a copied file came from, so it is not offered twice.
+
+    My Immich is Immich's own redirect to whatever server the reader uses. The server's real address will
+    not do: a home server is often called just "truenas", which is no valid address to Django.
+    """
+    return f'https://my.immich.app/photos/{asset_id}'
 
 
 def add_track_photos(integration, activity, asset_ids, clock_offset=timedelta(0)) -> list[ContentImage]:
@@ -149,6 +154,6 @@ def attach_asset(integration, record, asset_id, *, is_video, lat, lon) -> Conten
             with media_storage_room(integration.user, len(content)):
                 return create_content_image(
                     image_file=ContentFile(content, name=f'immich_{asset_id}.jpg'), explicit_source=ImageSource.IMMICH,
-                    source_url=_copy_mark(integration, asset_id), **common,
+                    source_url=copy_mark(asset_id), **common,
                 )
     return create_content_image(immich_id=asset_id, is_video=is_video, **common)
