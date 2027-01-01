@@ -78,13 +78,13 @@
 
 	/** The photo under the pointer, else the one the cursor is at, within two hundredths of the way. */
 	let pointed = $state<string | null>(null);
-	const active = $derived(
-		pointed ??
-			(cursor == null
-				? null
-				: (closestSpot(spots, series.distance, cursor, (series.distance.at(-1) ?? 0) / 50)?.id ??
-					null))
-	);
+	const active = $derived.by(() => {
+		if (pointed || cursor == null) return pointed;
+		const near = closestSpot(spots, series.distance, cursor, (series.distance.at(-1) ?? 0) / 50);
+		// Of several at one spot it is the one shown, or stepping back would always end at the first.
+		const open = spots.find(({ id }) => id === photo.shown);
+		return (open && open.at === near?.at ? open : near)?.id ?? null;
+	});
 	const size = $derived((64 * (page.data.user?.track_photo_size ?? 150)) / 100);
 
 	/** Near the line the cursor follows the pointer, as it does over the charts. */
@@ -273,6 +273,7 @@
 				title={$t('images.position', { values: { n: shown + 1, total: spots.length } })}
 				remember="track-photo-window"
 				onClose={() => (photo = CLOSED)}
+				onStep={spots.length > 1 ? step : undefined}
 			>
 				{#snippet actions()}
 					{#if spots.length > 1}
