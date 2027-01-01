@@ -9,12 +9,13 @@ from datetime import timedelta
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
+from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from adventures.models import (
-    Activity, Collection, CollectionComment, ContentImage, Location, Transportation, Trail,
+    Activity, Collection, CollectionComment, ContentImage, Location, Transportation, Trail, Visit,
 )
-from adventures.tests.factories import build_rich_account
+from adventures.tests.factories import PNG, build_rich_account
 from users.models import CustomUser
 
 
@@ -56,6 +57,22 @@ class BackupFidelityTests(APITestCase):
         drive_a = Transportation.objects.get(name='Drive A')
         drive_b = Transportation.objects.get(name='Drive B')
         self.assertNotEqual(drive_a.collection_id, drive_b.collection_id)
+
+    def test_a_visits_photo_stays_the_cover_of_its_place(self):
+        place = Location.objects.create(user=self.owner, name='Hut')
+        visit = Visit.objects.create(location=place, start_date=timezone.now(), end_date=timezone.now())
+        photos = [
+            ContentImage.objects.create(
+                user=self.owner, content_object=visit, source_url=f'https://example.com/{name}.png',
+                image=SimpleUploadedFile(f'{name}.png', PNG, content_type='image/png'),
+            )
+            for name in 'abc'
+        ]
+        Location.objects.filter(pk=place.pk).update(cover_image=photos[1])
+
+        _, content = self.export_data()
+        self.restore(content)
+        self.assertEqual(Location.objects.get(name='Hut').cover_image.source_url, 'https://example.com/b.png')
 
     def test_a_place_with_a_creator_still_round_trips_and_the_import_names_no_creator(self):
         helper = CustomUser.objects.create_user(

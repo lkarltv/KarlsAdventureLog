@@ -30,6 +30,7 @@ CALLS = {
     'update_place': {'place': ID, 'name': 'x', 'latitude': 47, 'longitude': 10, 'category': 'name', 'tags': []},
     'list_categories': {}, 'add_visit': {'place': ID, 'start': '2026-08-09', 'notes': 'x', 'timezone': 'UTC', 'trip': ID, 'rating': 4},
     'add_photo': {'target': ID, 'kind': 'visit', 'content': 'YQ=='}, 'find_on_map': {'words': 'Zugspitze'},
+    'set_cover': {'photo': ID, 'place': ID},
     'suggest_nearby': {'category': 'food', 'latitude': 47, 'longitude': 10}, 'world_travel': {'country': 'de'},
     'mark_region_visited': {'region': 'DE-BY'},
     'list_collections': {'kind': 'trip', 'archived': False}, 'get_collection': {'collection': ID}, 'get_plan': {'trip': ID},

@@ -131,6 +131,15 @@ async def add_photo(
     return await call(ctx, 'POST', '/api/images/', form=target_fields, files={'image': (file_name, file_bytes(content))})
 
 
+@writes
+async def set_cover(
+    ctx: Context, photo: UUID,
+    place: Annotated[UUID | None, Field(description="Make it this place's cover, even if it is one of a visit's photos.")] = None,
+) -> Any:
+    """Make a photo the cover of its record: an activity shows its visit's cover. With place, the cover of that place."""
+    return await call(ctx, 'POST', f'/api/images/{photo}/toggle-primary/', body=given(location=place))
+
+
 @reads
 async def find_on_map(
     ctx: Context, words: str | None = None, latitude: Latitude | None = None, longitude: Longitude | None = None,

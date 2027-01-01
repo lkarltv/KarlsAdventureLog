@@ -1713,7 +1713,10 @@
 			"immich": "Photo from Immich",
 			"url": "Photo from external URL"
 		},
-		"video": "Video"
+		"video": "Video",
+		"cover": "Cover",
+		"use_as_cover": "Use as cover",
+		"cover_failed": "The cover could not be changed"
 	},
 	"immich": {
 		"immich": "Immich",

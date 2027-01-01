@@ -379,7 +379,15 @@ class BackupRestorer(FileRestore, DayPlanRestore):
                 self._images(adv_data.get('images', []), ContentType.objects.get_for_model(Location), location.id)
             )
             self._attachments(adv_data.get('attachments', []), ContentType.objects.get_for_model(Location), location.id)
+            self._location_cover(location, export_id, adv_data.get('cover_image') or {})
             self.summary['locations'] += 1
+
+    def _location_cover(self, location, export_id, ref):
+        """The photo of one of its visits that is its cover; one of its own is marked as primary instead."""
+        photos = self.images['visit'].get((export_id, ref.get('visit_export_id')), [])
+        index = ref.get('image_index')
+        if isinstance(index, int) and 0 <= index < len(photos):
+            Location.objects.filter(pk=location.pk).update(cover_image=photos[index])
 
     def _trail(self, location, trail_data):
         parsed = ser.parse_trail(trail_data)

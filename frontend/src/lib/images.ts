@@ -29,3 +29,13 @@ export function defaultImageSource(source?: ImageSource | null): ImageSource {
 export function visitPhotoDay(image: ContentImage): string | null {
 	return image.visit ? visitLocalDates(image.visit).start : null;
 }
+
+/** The cover first, the others in the order they had. */
+export function coverFirst<T extends Pick<ContentImage, 'is_primary'>>(images: T[]): T[] {
+	return [...images].sort((a, b) => Number(!!b.is_primary) - Number(!!a.is_primary));
+}
+
+/** The same photos once `cover` is the cover. */
+export function withCover(images: ContentImage[], cover: ContentImage): ContentImage[] {
+	return coverFirst(images.map((image) => ({ ...image, is_primary: image.id === cover.id })));
+}

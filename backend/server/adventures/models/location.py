@@ -135,6 +135,11 @@ class Location(models.Model):
     copied_from = models.ForeignKey(
         'self', on_delete=models.SET_NULL, null=True, blank=True, related_name='traveler_copies', editable=False
     )
+    # A photo of one of its visits, chosen as the cover (``services.gallery``). A cover among the
+    # location's own photos is the primary one, and then this is empty.
+    cover_image = models.ForeignKey(
+        'ContentImage', on_delete=models.SET_NULL, null=True, blank=True, related_name='+', editable=False
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

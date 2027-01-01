@@ -63,10 +63,10 @@ class MediaCache:
         """
         The images of a record that can be printed, uploaded files before Immich-linked ones (those
         cost a request), the primary first within each. A story's place also holds its visits'
-        photos (``gallery``), which are never its primary.
+        photos (``gallery``), and its cover can be one of them.
         """
         images = [i for i in obj.images.all() if printable(i)]
-        images.sort(key=lambda i: (not i.image, not (i.is_primary and getattr(i, 'gallery_visit', None) is None)))
+        images.sort(key=lambda i: (not i.image, not getattr(i, 'gallery_cover', i.is_primary)))
         return images
 
     def _open(self, content_image):

@@ -27,6 +27,7 @@
 	import DetailMap from '#lib/components/detail/DetailMap.svelte';
 	import DetailMapPin from '#lib/components/detail/DetailMapPin.svelte';
 	import ImageDisplayModal from '#lib/components/ImageDisplayModal.svelte';
+	import { makeCover } from '#lib/cover.js';
 	import EmptyState from '#lib/components/shared/EmptyState.svelte';
 	import Menu from '#lib/components/shared/Menu.svelte';
 	import { normalizeBasemapType } from '#lib';
@@ -404,6 +405,7 @@
 		images={data.images}
 		initialIndex={openAt}
 		name={crag.location.name}
+		onMakeCover={data.ownsPlace ? (image) => makeCover(image, crag.location.id) : undefined}
 		on:close={() => (openAt = null)}
 	/>
 {/if}

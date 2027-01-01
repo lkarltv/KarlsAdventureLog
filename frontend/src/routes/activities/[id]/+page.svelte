@@ -33,6 +33,7 @@
 	import DetailPhotos from '#lib/components/detail/DetailPhotos.svelte';
 	import DetailStat from '#lib/components/detail/DetailStat.svelte';
 	import ImageDisplayModal from '#lib/components/ImageDisplayModal.svelte';
+	import { makeCover } from '#lib/cover.js';
 	import AppDialog from '#lib/components/shared/AppDialog.svelte';
 	import type { PageData } from './$types';
 	import ChartIcon from '~icons/mdi/chart-areaspline';
@@ -347,6 +348,7 @@
 		images={data.images}
 		initialIndex={openAt}
 		name={activity.name}
+		onMakeCover={mine ? (image) => makeCover(image) : undefined}
 		on:close={() => (openAt = null)}
 	/>
 {/if}

@@ -101,10 +101,16 @@ class LocationImageSerializer(ContentImageSerializer):
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)
-        # The location's cover is one of its own photos: a visit photo is never primary here.
-        if representation is not None and getattr(instance, 'gallery_visit', None) is not None:
-            representation['is_primary'] = False
+        # Primary here means the location's cover, which a visit's primary photo is only for its visit.
+        if representation is not None:
+            representation['is_primary'] = getattr(instance, 'gallery_cover', instance.is_primary)
         return representation
+
+
+class ImageCoverSerializer(serializers.Serializer):
+    location = serializers.UUIDField(
+        required=False, help_text='One of your locations: make the photo its cover. It may be a photo of one of its visits.',
+    )
 
 
 class ImageMapPinSerializer(serializers.ModelSerializer):

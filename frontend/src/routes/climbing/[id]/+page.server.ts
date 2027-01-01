@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import type { Crag } from '#lib/climbing.js';
+import { coverFirst } from '#lib/images.js';
 import { requireUser } from '#lib/index.server.js';
 import { djangoSessionJson } from '#lib/server/django-auth.js';
 import type { Activity, Location } from '#lib/types.js';
@@ -19,7 +20,8 @@ export const load = (async (event) => {
 	]);
 	return {
 		crag,
-		images: place?.images ?? [],
+		images: coverFirst(place?.images ?? []),
+		ownsPlace: place?.user?.uuid === event.locals.user?.uuid,
 		session: activity && {
 			id: activity.id,
 			name: activity.name,

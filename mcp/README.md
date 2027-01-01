@@ -59,7 +59,7 @@ docker run -i --rm -e ADVENTURELOG_URL=http://192.168.1.50:8015 -e ADVENTURELOG_
 
 ## What it can do
 
-There are 59 tools, in four groups: `places` (places, visits, photos, world map), `trips` (collections and the day plan), `activities` (recordings, Immich photos, peaks, traverses) and `climbing` (crags, routes, topos, logbook). Whatever has no tool of its own can still be reached: `find_endpoints`, `describe_endpoint` and `call_api` read the API's description from your AdventureLog and call it.
+There are 60 tools, in four groups: `places` (places, visits, photos, world map), `trips` (collections and the day plan), `activities` (recordings, Immich photos, peaks, traverses) and `climbing` (crags, routes, topos, logbook). Whatever has no tool of its own can still be reached: `find_endpoints`, `describe_endpoint` and `call_api` read the API's description from your AdventureLog and call it.
 
 Try: _"Log yesterday's climbing: I onsighted Ciao Bella and fell off Pillar twice, with Mari."_ · _"Which peaks did I go over in July?"_ · _"Find the photos from my last hike and add the good ones."_
 

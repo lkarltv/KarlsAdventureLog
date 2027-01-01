@@ -30,6 +30,8 @@
 	import DetailNotFound from '#lib/components/detail/DetailNotFound.svelte';
 	import DetailLoading from '#lib/components/detail/DetailLoading.svelte';
 	import ImageDisplayModal from '#lib/components/ImageDisplayModal.svelte';
+	import { makeCover } from '#lib/cover.js';
+	import { withCover } from '#lib/images.js';
 	import AttachmentCard from '#lib/components/cards/AttachmentCard.svelte';
 	import { normalizeBasemapType, TRANSPORTATION_TYPES_ICONS, isAllDayEntry } from '#lib';
 	import MapMarker from '~icons/mdi/map-marker';
@@ -319,6 +321,14 @@
 		images={transportation.images}
 		initialIndex={modalInitialIndex}
 		location={getRouteLabel()}
+		onMakeCover={isOwner
+			? async (image) => {
+					const done = await makeCover(image);
+					if (done && transportation)
+						transportation.images = withCover(transportation.images, image);
+					return done;
+				}
+			: undefined}
 		on:close={closeImageModal}
 	/>
 {/if}

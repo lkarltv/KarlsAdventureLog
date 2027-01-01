@@ -246,3 +246,67 @@ class VisitImagesTests(TempMedia, TravelerTestBase):
         self.assertEqual(visit.images.count(), 1)
         self.assertEqual([image['visit']['id'] for image in self.gallery(place)['images']], [str(visit.id)])
 
+
+
+class CoverTests(TempMedia, TravelerTestBase):
+    """A location's cover: one of its own photos or one of its visits'."""
+
+    def setUp(self):
+        super().setUp()
+        self.first = self.visit([self.owner], june(1))
+        self.second = self.visit([self.owner], june(2))
+        self.as_user(self.owner)
+
+    def photo(self, target, **fields):
+        upload = SimpleUploadedFile('view.png', PNG, content_type='image/png')
+        return ContentImage.objects.create(user=self.owner, content_object=target, image=upload, **fields)
+
+    def choose(self, photo, location=None):
+        body = {'location': str(location.id)} if location else {}
+        return self.client.post(f'/api/images/{photo.id}/toggle-primary/', body, format='json')
+
+    def covers(self):
+        images = self.client.get(f'/api/locations/{self.hut.id}/').data['images']
+        return [str(image['id']) for image in images if image['is_primary']]
+
+    def test_any_photo_of_a_location_can_be_its_cover(self):
+        self.hut.images.all().delete()
+        own, early, late = self.photo(self.hut), self.photo(self.first), self.photo(self.second)
+        self.assertEqual(self.covers(), [])
+
+        self.assertEqual(self.choose(early, self.hut).status_code, 200)
+        self.assertEqual(self.covers(), [str(early.id)])
+        early.refresh_from_db()
+        self.assertFalse(early.is_primary, 'The cover of the visit itself is another choice.')
+
+        # Its own photo, chosen where the location is edited, takes over, also when it was primary already.
+        for _ in range(2):
+            self.assertEqual(self.choose(own).status_code, 200)
+            self.assertEqual(self.covers(), [str(own.id)])
+            self.assertEqual(self.choose(late, self.hut).status_code, 200)
+            self.assertEqual(self.covers(), [str(late.id)])
+        self.assertEqual(self.choose(own, self.hut).status_code, 200)
+        self.assertEqual(self.covers(), [str(own.id)])
+        self.assertEqual(self.choose(own).data['code'], 'already_primary')
+
+    def test_without_a_choice_the_latest_visits_cover_is_used(self):
+        self.hut.images.all().delete()
+        early, late = self.photo(self.first), self.photo(self.second)
+        self.assertEqual(self.choose(early).status_code, 200)
+        self.assertEqual(self.covers(), [str(early.id)])
+        self.assertEqual(self.choose(late).status_code, 200)
+        self.assertEqual(self.covers(), [str(late.id)])
+
+        self.choose(early, self.hut)
+        early.delete()
+        self.assertEqual(self.covers(), [str(late.id)], 'A deleted cover leaves the location in place.')
+
+    def test_only_its_owner_chooses_and_only_among_its_photos(self):
+        elsewhere = Location.objects.create(user=self.owner, name='Elsewhere')
+        photo = self.photo(self.first)
+        self.assertEqual(self.choose(photo, elsewhere).status_code, 404)
+        for who in (self.viewer, self.stranger):
+            self.as_user(who)
+            self.assertIn(self.choose(photo, self.hut).status_code, (403, 404))
+        self.hut.refresh_from_db()
+        self.assertIsNone(self.hut.cover_image_id)

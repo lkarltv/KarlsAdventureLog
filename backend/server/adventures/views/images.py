@@ -24,7 +24,9 @@ from adventures.models import (
     Trail,
 )
 from adventures.serializers import ContentImageSerializer, ImageMapPinSerializer
+from adventures.services.gallery import choose_cover
 from adventures.serializers.media import (
+    ImageCoverSerializer,
     ImageFetchSerializer,
     ImageImportFromUrlsSerializer,
     ImageImportResultSerializer,
@@ -188,7 +190,7 @@ class ContentImageViewSet(ContentObjectMixin, viewsets.ModelViewSet):
             )
         ).distinct()
 
-    @extend_schema(request=None, responses=ContentImageSerializer)
+    @extend_schema(request=ImageCoverSerializer, responses=ContentImageSerializer)
     @action(detail=True, methods=['post'], url_path='toggle-primary')
     def toggle_primary(self, request, *args, **kwargs):
         """
@@ -196,10 +198,23 @@ class ContentImageViewSet(ContentObjectMixin, viewsets.ModelViewSet):
 
         The primary image is the cover of its record. The record's other images stop being
         primary. Answers 400 `already_primary` when it already is.
+
+        With `location`, the image becomes the cover of that location instead, also when it belongs to one
+        of its visits.
         """
         instance = self.get_object()
+        location_id = validated(ImageCoverSerializer, request.data).get('location')
+        if location_id:
+            location = Location.objects.filter(pk=location_id, user=request.user).first()
+            belongs_to = instance.content_object
+            if location is None or location not in (belongs_to, getattr(belongs_to, 'location', None)):
+                raise APIError('This image is not of that location.', code='not_found', status=404)
+            choose_cover(location, instance)
+            instance.refresh_from_db()
+            return Response(self.get_serializer(instance).data)
 
-        if instance.is_primary:
+        location = instance.content_object if isinstance(instance.content_object, Location) else None
+        if instance.is_primary and not (location and location.cover_image_id):
             raise APIError('This image is already the primary image.', code='already_primary')
 
         # Set other images of the same content object to not primary
@@ -212,6 +227,9 @@ class ContentImageViewSet(ContentObjectMixin, viewsets.ModelViewSet):
         # Set the new image to primary
         instance.is_primary = True
         instance.save()
+        if location and location.cover_image_id:
+            # Chosen here, it takes over from a visit's photo.
+            Location.objects.filter(pk=location.pk).update(cover_image=None)
         return Response(self.get_serializer(instance).data)
 
     @extend_schema(responses=ImageMapPinSerializer(many=True))
