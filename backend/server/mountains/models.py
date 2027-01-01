@@ -1,5 +1,5 @@
 """
-Climbing (crags, the routes on them, topos and ascents), and peaks with their summits, and traverses.
+Climbing (crags, the routes on them, topos and ascents), and peaks with their summits, and epics.
 
 A crag is one of the user's places (a ``Location``) with climbing on it, so its position, photos,
 visits and tags are the place's own. Everything here is seen by its owner only.
