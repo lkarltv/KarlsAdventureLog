@@ -9114,6 +9114,9 @@ paths:
       description: |-
         The primary image is the cover of its record. The record's other images stop being
         primary. Answers 400 `already_primary` when it already is.
+
+        With `location`, the image becomes the cover of that location instead, also when it belongs to one
+        of its visits.
       summary: Make an image the primary one
       parameters:
       - in: path
@@ -9125,6 +9128,17 @@ paths:
         required: true
       tags:
       - Media
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImageCoverRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ImageCoverRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageCoverRequest'
       security:
       - ApiKeyAuth: []
       - ApiKeyAuthorization: []
@@ -22950,6 +22964,14 @@ components:
         * `collectionitineraryday` - collectionitineraryday
         * `activity` - activity
         * `trail` - trail
+    ImageCoverRequest:
+      type: object
+      properties:
+        location:
+          type: string
+          format: uuid
+          description: 'One of your locations: make the photo its cover. It may be
+            a photo of one of its visits.'
     ImageFetchRequest:
       type: object
       properties:

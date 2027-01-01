@@ -2511,6 +2511,9 @@ export interface paths {
          * Make an image the primary one
          * @description The primary image is the cover of its record. The record's other images stop being
          *     primary. Answers 400 `already_primary` when it already is.
+         *
+         *     With `location`, the image becomes the cover of that location instead, also when it belongs to one
+         *     of its visits.
          */
         post: operations["images_toggle_primary"];
         delete?: never;
@@ -7989,6 +7992,13 @@ export interface components {
          * @enum {string}
          */
         ImageContentTypeEnum: "location" | "transportation" | "note" | "lodging" | "visit" | "collectionitineraryday" | "activity" | "trail";
+        ImageCoverRequest: {
+            /**
+             * Format: uuid
+             * @description One of your locations: make the photo its cover. It may be a photo of one of its visits.
+             */
+            location?: string;
+        };
         ImageFetchRequest: {
             /**
              * Format: uri
@@ -20950,7 +20960,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["ImageCoverRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ImageCoverRequest"];
+                "application/json": components["schemas"]["ImageCoverRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {

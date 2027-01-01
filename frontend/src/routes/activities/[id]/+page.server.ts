@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import type { TrackSeries } from '#lib/components/activities/TrackCharts.svelte';
 import { parseImmichIntegration, type IntegrationsResponse } from '#lib/integrations.js';
+import { coverFirst } from '#lib/images.js';
 import { requireUser } from '#lib/index.server.js';
 import { djangoSessionJson } from '#lib/server/django-auth.js';
 import type { Activity, ContentImage } from '#lib/types.js';
@@ -23,7 +24,7 @@ export const load = (async (event) => {
 	return {
 		activity: { ...activity, geojson: undefined },
 		series,
-		images: visit?.images ?? [],
+		images: coverFirst(visit?.images ?? []),
 		hasImmich: parseImmichIntegration(integrations?.immich).enabled
 	};
 }) satisfies PageServerLoad;

@@ -500,6 +500,9 @@ class BackupExporter:
             primary = collection.primary_image
             if primary and primary.id in self.image_refs:
                 data['collections'][index]['primary_image'] = self.image_refs[primary.id]
+        for index, location in enumerate(self.locations):
+            if location.cover_image_id in self.image_refs and location.user_id == self.user.pk:
+                data['locations'][index]['cover_image'] = self.image_refs[location.cover_image_id]
 
     def _itinerary_items(self):
         items = []

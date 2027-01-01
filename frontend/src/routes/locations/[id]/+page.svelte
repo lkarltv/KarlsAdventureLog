@@ -27,6 +27,7 @@
 
 	import WeatherSunset from '~icons/mdi/weather-sunset';
 	import ImageDisplayModal from '#lib/components/ImageDisplayModal.svelte';
+	import { makeCover } from '#lib/cover.js';
 	import { googleContentImage } from '#lib/images.js';
 	import AttachmentCard from '#lib/components/cards/AttachmentCard.svelte';
 	import { addToast } from '#lib/toasts.js';
@@ -554,6 +555,7 @@
 		images={adventure.images}
 		name={adventure.name}
 		initialIndex={modalInitialIndex}
+		onMakeCover={isOwnPlace ? (image) => makeCover(image, adventure?.id) : undefined}
 		on:close={closeImageModal}
 	/>
 {/if}

@@ -9,23 +9,32 @@
 	import ChevronLeft from '~icons/mdi/chevron-left';
 	import ChevronRight from '~icons/mdi/chevron-right';
 	import Close from '~icons/mdi/close';
+	import Star from '~icons/mdi/star';
+	import StarOutline from '~icons/mdi/star-outline';
 
 	interface Props {
 		images?: ContentImage[];
 		initialIndex?: number;
 		name?: string;
 		location?: string;
+		/** Given to whoever may choose the cover: makes the shown photo the cover, and says whether it worked. */
+		onMakeCover?: (image: ContentImage) => Promise<boolean>;
 	}
 
-	let { images = [], initialIndex = 0, name = '', location = '' }: Props = $props();
+	let { images = [], initialIndex = 0, name = '', location = '', onMakeCover }: Props = $props();
 
 	const dispatch = createEventDispatcher();
 
 	let dialog: HTMLDialogElement | null = $state(null);
 	let thumbs: HTMLDivElement | null = $state(null);
 	let picked = $state(untrack(() => initialIndex));
-	// A photo deleted while this is open must not leave it pointing past the end.
-	const index = $derived(Math.min(picked, Math.max(0, images.length - 1)));
+	let pickedId = $state(untrack(() => images[initialIndex]?.id));
+	// The photo stays the shown one when a new cover moves to the front. One deleted while this is
+	// open must not leave it pointing past the end.
+	const index = $derived.by(() => {
+		const at = images.findIndex((image) => image.id === pickedId);
+		return at >= 0 ? at : Math.min(picked, Math.max(0, images.length - 1));
+	});
 	const image = $derived(images[index]);
 	const several = $derived(images.length > 1);
 
@@ -36,7 +45,22 @@
 	});
 
 	const close = () => dialog?.close();
-	const step = (by: number) => (picked = (index + by + images.length) % images.length);
+	function show(at: number) {
+		picked = at;
+		pickedId = images[at]?.id;
+	}
+	const step = (by: number) => show((index + by + images.length) % images.length);
+
+	let saving = $state(false);
+	/** The cover chosen here, until and after the page has loaded again. */
+	let coverId = $state<string | null>(null);
+	const isCover = $derived(coverId ? image?.id === coverId : Boolean(image?.is_primary));
+	async function makeCover() {
+		if (!image || saving) return;
+		saving = true;
+		if (await onMakeCover?.(image)) coverId = image.id;
+		saving = false;
+	}
 
 	function handleKeydown(event: KeyboardEvent) {
 		// In a video, the arrows wind it.
@@ -89,6 +113,21 @@
 					</p>
 				{/if}
 			</div>
+			{#if onMakeCover && image}
+				<button
+					type="button"
+					class="btn btn-sm btn-ghost"
+					aria-pressed={isCover}
+					disabled={saving || isCover}
+					onclick={makeCover}
+				>
+					{#if isCover}
+						<Star class="h-4 w-4 text-warning" />{$t('images.cover')}
+					{:else}
+						<StarOutline class="h-4 w-4" />{$t('images.use_as_cover')}
+					{/if}
+				</button>
+			{/if}
 			<button
 				type="button"
 				class="btn btn-square btn-ghost"
@@ -146,7 +185,7 @@
 						]}
 						aria-label={$t('images.position', { values: { n: at + 1, total: images.length } })}
 						aria-current={at === index ? 'true' : undefined}
-						onclick={() => (picked = at)}
+						onclick={() => show(at)}
 					>
 						<img src={thumb.image} alt="" class="h-full w-full object-cover" />
 						{#if thumb.video}<VideoMark small />{/if}
