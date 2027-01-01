@@ -1,5 +1,5 @@
 """
-The user's crags, peaks and traverses in a whole-account backup.
+The user's crags, peaks and epics in a whole-account backup.
 
 A crag names its place by the place's number in the file, a topo its photo by its position among the
 place's photos, and an ascent its recording by the visit and the position there.
@@ -8,7 +8,8 @@ place's photos, and an ascent its recording by the visit and the position there.
 from adventures.models import ContentImage
 from adventures.services.backup.extensions import BackupSection
 from core.geo import make_point
-from mountains.models import Ascent, ClimbingRoute, Crag, Peak, Sector, Summit, Topo, TopoLine, Traverse
+from mountains.models import Ascent, ClimbingRoute, Crag, Epic, EpicPart, Peak, Sector, Summit, Topo, TopoLine
+from mountains.services.epics import set_activities
 
 CRAG_FIELDS = ('approach', 'approach_minutes', 'descent', 'aspect', 'rock')
 SECTOR_FIELDS = ('name', 'notes', 'position')
@@ -120,7 +121,7 @@ CLIMBING = BackupSection(export=export_climbing, restore=restore_climbing)
 
 PEAK_FIELDS = ('name', 'elevation', 'osm_id', 'notes')
 SUMMIT_FIELDS = ('source', 'notes')
-TRAVERSE_FIELDS = ('name', 'notes')
+EPIC_FIELDS = ('name', 'notes')
 
 
 def export_peaks(exporter):
@@ -152,30 +153,39 @@ def restore_peaks(restorer, rows):
     restorer.summary['peaks'] = len(rows)
 
 
-def export_traverses(exporter):
+def export_epics(exporter):
     return [
         {
-            **_pick(traverse, TRAVERSE_FIELDS),
+            **_pick(epic, EPIC_FIELDS),
             'activities': sorted(
-                exporter.activity_refs[pk] for pk in traverse.activities.values_list('pk', flat=True)
+                exporter.activity_refs[pk] for pk in epic.parts.values_list('activity', flat=True)
                 if pk in exporter.activity_refs
             ),
+            'cover': exporter.image_refs.get(epic.cover_image_id),
         }
-        for traverse in Traverse.objects.filter(user=exporter.user).order_by('created_at', 'pk')
+        for epic in Epic.objects.filter(user=exporter.user).order_by('created_at', 'pk')
     ]
 
 
-def restore_traverses(restorer, rows):
+def restore_epics(restorer, rows):
     for data in rows:
-        traverse = Traverse.objects.create(user=restorer.user, **_known(data, TRAVERSE_FIELDS))
+        ref = data.get('cover') or {}
+        photos = restorer.images['visit'].get((ref.get('location_export_id'), ref.get('visit_export_id')), [])
+        epic = Epic.objects.create(
+            user=restorer.user, cover_image=_at(photos, ref.get('image_index')), **_known(data, EPIC_FIELDS),
+        )
         found = [_recording(restorer, ref) for ref in data.get('activities') or []]
-        traverse.activities.set([activity for activity in found if activity])
-    restorer.summary['traverses'] = len(rows)
+        # A file from before epics can hold one recording in several traverses.
+        free = [activity for activity in found if activity and not EpicPart.objects.filter(activity=activity).exists()]
+        set_activities(epic, free)
+    restorer.summary['epics'] = len(rows)
 
 
 PEAKS = BackupSection(
     export=export_peaks, restore=restore_peaks, clear=lambda user: Peak.objects.filter(user=user).delete(),
 )
-TRAVERSES = BackupSection(
-    export=export_traverses, restore=restore_traverses, clear=lambda user: Traverse.objects.filter(user=user).delete(),
+EPICS = BackupSection(
+    export=export_epics, restore=restore_epics, clear=lambda user: Epic.objects.filter(user=user).delete(),
 )
+# What epics were called in older files.
+TRAVERSES = BackupSection(export=lambda exporter: [], restore=restore_epics)

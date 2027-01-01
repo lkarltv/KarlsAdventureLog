@@ -33,6 +33,8 @@
 		onOpenPhoto?: (index: number) => void;
 		/** Where another recording begins, by position in the series. */
 		breaks?: number[];
+		/** The parts of the line a photo can be from, when it crosses itself on another day. */
+		spansOf?: (image: ContentImage) => [number, number][];
 		/** The line itself. */
 		children?: Snippet;
 	}
@@ -45,12 +47,17 @@
 		images = [],
 		onOpenPhoto,
 		breaks = [],
+		spansOf,
 		children
 	}: Props = $props();
 
 	let cursor = $state<number | null>(null);
 	let fullscreen = $state(false);
 
+	function placed(image: ContentImage) {
+		const spans = spansOf?.(image);
+		return spans?.length ? spans : undefined;
+	}
 	/** The photos that have a place, in the order of the way. */
 	const spots = $derived(
 		images
@@ -58,7 +65,12 @@
 			.filter(({ image }) => image.latitude != null && image.longitude != null)
 			.map((spot) => ({
 				...spot,
-				at: closestPoint(line, Number(spot.image.longitude), Number(spot.image.latitude))
+				at: closestPoint(
+					line,
+					Number(spot.image.longitude),
+					Number(spot.image.latitude),
+					placed(spot.image)
+				)
 			}))
 			.sort((a, b) => a.at - b.at)
 	);

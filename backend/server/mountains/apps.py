@@ -13,4 +13,5 @@ class MountainsConfig(AppConfig):
 
         register_backup_section('climbing', backup.CLIMBING)
         register_backup_section('peaks', backup.PEAKS)
+        register_backup_section('epics', backup.EPICS)
         register_backup_section('traverses', backup.TRAVERSES)

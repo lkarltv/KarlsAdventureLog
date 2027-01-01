@@ -824,6 +824,8 @@ export type LoggedActivity = {
 	average_heart_rate: number | null;
 	calories: number | null;
 	location: { id: string; name: string } | null;
+	/** The epic it is part of. */
+	epic: { id: string; name: string } | null;
 	trip: { id: string; name: string } | null;
 	has_track: boolean;
 };

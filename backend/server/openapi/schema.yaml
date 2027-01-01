@@ -1115,6 +1115,13 @@ paths:
       summary: Your activity log
       parameters:
       - in: query
+        name: group_epics
+        schema:
+          type: boolean
+          default: false
+        description: List only the latest activity of each epic, standing for all
+          of it. `count` is then the number of rows; `totals` still cover every activity.
+      - in: query
         name: ordering
         schema:
           enum:
@@ -1150,6 +1157,12 @@ paths:
         schema:
           type: string
         description: In the name or the place, or a grade.
+      - in: query
+        name: since
+        schema:
+          type: string
+          format: date
+        description: Started on this day or later, in UTC.
       - in: query
         name: sport_type
         schema:
@@ -1269,6 +1282,12 @@ paths:
               * `Racquetball` - Racquetball
               * `VirtualRow` - Virtual Rowing
         description: Repeat it for more than one.
+      - in: query
+        name: until
+        schema:
+          type: string
+          format: date
+        description: Started on this day or earlier, in UTC.
       - in: query
         name: year
         schema:
@@ -8778,6 +8797,412 @@ paths:
                 $ref: '#/components/schemas/Error'
           description: No valid credentials were sent (`not_authenticated`), or an
             API key was rejected (`authentication_failed`).
+  /api/epics/:
+    get:
+      operationId: epics_list
+      description: |-
+        Several activities shown as one adventure, of any sport and over any number of days. An activity is
+        part of one epic at most. Deleting an epic keeps its activities.
+      summary: List epics
+      parameters:
+      - in: query
+        name: activity
+        schema:
+          type: string
+          format: uuid
+        description: Only the epic this activity is part of.
+      tags:
+      - Epics
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Epic'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+    post:
+      operationId: epics_create
+      description: |-
+        Several activities shown as one adventure, of any sport and over any number of days. An activity is
+        part of one epic at most. Deleting an epic keeps its activities.
+      summary: Create an epic
+      tags:
+      - Epics
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EpicRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EpicRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EpicRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Epic'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+  /api/epics/{id}/:
+    get:
+      operationId: epics_retrieve
+      description: |-
+        Several activities shown as one adventure, of any sport and over any number of days. An activity is
+        part of one epic at most. Deleting an epic keeps its activities.
+      summary: Get an epic
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this epic.
+        required: true
+      tags:
+      - Epics
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Epic'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    put:
+      operationId: epics_update
+      description: |-
+        Several activities shown as one adventure, of any sport and over any number of days. An activity is
+        part of one epic at most. Deleting an epic keeps its activities.
+      summary: Replace an epic
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this epic.
+        required: true
+      tags:
+      - Epics
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EpicRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EpicRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EpicRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Epic'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    patch:
+      operationId: epics_partial_update
+      description: |-
+        Several activities shown as one adventure, of any sport and over any number of days. An activity is
+        part of one epic at most. Deleting an epic keeps its activities.
+      summary: Update an epic
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this epic.
+        required: true
+      tags:
+      - Epics
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEpicRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEpicRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEpicRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Epic'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+    delete:
+      operationId: epics_destroy
+      description: |-
+        Several activities shown as one adventure, of any sport and over any number of days. An activity is
+        part of one epic at most. Deleting an epic keeps its activities.
+      summary: Delete an epic
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this epic.
+        required: true
+      tags:
+      - Epics
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/epics/{id}/photos/:
+    get:
+      operationId: epics_photos
+      summary: The photos of its activities, in the order of the days
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this epic.
+        required: true
+      tags:
+      - Epics
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EpicPhoto'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: The resource does not exist, or you cannot see it (`not_found`).
+  /api/epics/{id}/series/:
+    get:
+      operationId: epics_series
+      summary: The tracks of an epic one after another, for charts
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this epic.
+        required: true
+      tags:
+      - Epics
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EpicSeries'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          description: No track to show.
   /api/globe-spin/:
     get:
       operationId: globe_spin_retrieve
@@ -15555,345 +15980,6 @@ paths:
                 $ref: '#/components/schemas/PreconditionFailed'
           description: The record changed since the `If-Match` version (`precondition_failed`).
             `current` is the record now.
-  /api/traverses/:
-    get:
-      operationId: traverses_list
-      description: Several recordings that were one outing, such as a tour from hut
-        to hut. Deleting one keeps the recordings.
-      summary: List traverses
-      tags:
-      - Peaks
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Traverse'
-          description: ''
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-    post:
-      operationId: traverses_create
-      description: Several recordings that were one outing, such as a tour from hut
-        to hut. Deleting one keeps the recordings.
-      summary: Create a traverse
-      tags:
-      - Peaks
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TraverseRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/TraverseRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/TraverseRequest'
-        required: true
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Traverse'
-          description: ''
-        '400':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-          description: The request was not valid. `fields` lists the problems for
-            each input.
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: You can see this resource but may not do this to it (`permission_denied`).
-  /api/traverses/{id}/:
-    get:
-      operationId: traverses_retrieve
-      description: Several recordings that were one outing, such as a tour from hut
-        to hut. Deleting one keeps the recordings.
-      summary: Get a traverse
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        description: A UUID string identifying this traverse.
-        required: true
-      tags:
-      - Peaks
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Traverse'
-          description: ''
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: You can see this resource but may not do this to it (`permission_denied`).
-        '404':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: The resource does not exist, or you cannot see it (`not_found`).
-    put:
-      operationId: traverses_update
-      description: Several recordings that were one outing, such as a tour from hut
-        to hut. Deleting one keeps the recordings.
-      summary: Replace a traverse
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        description: A UUID string identifying this traverse.
-        required: true
-      tags:
-      - Peaks
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TraverseRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/TraverseRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/TraverseRequest'
-        required: true
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Traverse'
-          description: ''
-        '400':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-          description: The request was not valid. `fields` lists the problems for
-            each input.
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: You can see this resource but may not do this to it (`permission_denied`).
-        '404':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: The resource does not exist, or you cannot see it (`not_found`).
-    patch:
-      operationId: traverses_partial_update
-      description: Several recordings that were one outing, such as a tour from hut
-        to hut. Deleting one keeps the recordings.
-      summary: Update a traverse
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        description: A UUID string identifying this traverse.
-        required: true
-      tags:
-      - Peaks
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedTraverseRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedTraverseRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedTraverseRequest'
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Traverse'
-          description: ''
-        '400':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-          description: The request was not valid. `fields` lists the problems for
-            each input.
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: You can see this resource but may not do this to it (`permission_denied`).
-        '404':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: The resource does not exist, or you cannot see it (`not_found`).
-    delete:
-      operationId: traverses_destroy
-      description: Several recordings that were one outing, such as a tour from hut
-        to hut. Deleting one keeps the recordings.
-      summary: Delete a traverse
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        description: A UUID string identifying this traverse.
-        required: true
-      tags:
-      - Peaks
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '204':
-          description: No response body
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: You can see this resource but may not do this to it (`permission_denied`).
-        '404':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: The resource does not exist, or you cannot see it (`not_found`).
-  /api/traverses/{id}/series/:
-    get:
-      operationId: traverses_series
-      summary: The tracks of a traverse one after another, for charts
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: string
-          format: uuid
-        description: A UUID string identifying this traverse.
-        required: true
-      tags:
-      - Peaks
-      security:
-      - ApiKeyAuth: []
-      - ApiKeyAuthorization: []
-      - SessionTokenAuth: []
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TraverseSeries'
-          description: ''
-        '401':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: No valid credentials were sent (`not_authenticated`), or an
-            API key was rejected (`authentication_failed`).
-        '403':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-          description: You can see this resource but may not do this to it (`permission_denied`).
-        '404':
-          description: No track to show.
   /api/users/:
     get:
       operationId: users_list
@@ -22933,6 +23019,299 @@ components:
       required:
       - api_key
       - server_url
+    Epic:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        notes:
+          type: string
+        cover:
+          allOf:
+          - $ref: '#/components/schemas/ContentImage'
+          nullable: true
+          readOnly: true
+          description: The photo it is shown with.
+        activities:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoggedActivity'
+          readOnly: true
+          description: In the order they were made.
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/EpicDay'
+          readOnly: true
+        totals:
+          allOf:
+          - $ref: '#/components/schemas/EpicTotals'
+          readOnly: true
+      required:
+      - activities
+      - cover
+      - days
+      - id
+      - name
+      - totals
+    EpicDay:
+      type: object
+      properties:
+        number:
+          type: integer
+          nullable: true
+          description: By the calendar, so rest days leave a gap; counted one by one
+            when they are months apart. Null for activities without a date.
+        date:
+          type: string
+          format: date
+          nullable: true
+        activities:
+          type: array
+          items:
+            type: string
+            format: uuid
+        totals:
+          $ref: '#/components/schemas/EpicTotals'
+      required:
+      - activities
+      - date
+      - number
+      - totals
+    EpicPhoto:
+      type: object
+      description: |-
+        Mixin for serializers with a single `coordinates` PointField on the model.
+
+        Declares writable `latitude` and `longitude` on the serializer; maps them to
+        `coordinates` in validated_data before create/update.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+        is_primary:
+          type: boolean
+        user:
+          type: string
+          format: uuid
+          readOnly: true
+          description: The owner.
+        immich_id:
+          type: string
+          readOnly: true
+          nullable: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/ImageSourceEnum'
+          readOnly: true
+        source_url:
+          type: string
+          format: uri
+          readOnly: true
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+        video:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+          description: The address that plays it, for a video; `image` is its still
+            picture. Null for a photo.
+        activities:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+          description: 'The activities of the epic it belongs to: those of its visit.'
+      required:
+      - activities
+      - id
+      - image
+      - immich_id
+      - source
+      - source_url
+      - user
+      - video
+    EpicRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        notes:
+          type: string
+        activity_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+          description: The activities it is made of, all of them. Their dates decide
+            the order. One that is part of another epic is refused (`epic.activity_taken`).
+        cover_image:
+          type: string
+          format: uuid
+          writeOnly: true
+          nullable: true
+          description: One of its photos (`photos/`), or null to let it choose.
+      required:
+      - name
+    EpicSeries:
+      type: object
+      description: The tracks of an epic one after another. Distance and time run
+        on; the nights between do not count.
+      properties:
+        latitude:
+          type: array
+          items:
+            type: number
+            format: double
+        longitude:
+          type: array
+          items:
+            type: number
+            format: double
+        distance:
+          type: array
+          items:
+            type: number
+            format: double
+          description: Meters from the start.
+        seconds:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          description: Since the start.
+        elevation:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          description: Meters.
+        heart_rate:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+        cadence:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+        speed:
+          type: array
+          items:
+            type: number
+            format: double
+            nullable: true
+          description: m/s, over a minute.
+        max_heart_rate:
+          type: integer
+          nullable: true
+          description: 'What the heart rate zones are measured against: the one set
+            in the preferences, else the highest of all own recordings.'
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/EpicTrack'
+      required:
+      - cadence
+      - distance
+      - elevation
+      - heart_rate
+      - latitude
+      - longitude
+      - max_heart_rate
+      - parts
+      - seconds
+      - speed
+    EpicTotals:
+      type: object
+      properties:
+        count:
+          type: integer
+        distance:
+          type: number
+          format: double
+          description: Meters.
+        elevation_gain:
+          type: number
+          format: double
+          description: Meters.
+        elevation_loss:
+          type: number
+          format: double
+          description: Meters.
+        moving_seconds:
+          type: number
+          format: double
+        calories:
+          type: number
+          format: double
+        highest:
+          type: number
+          format: double
+          nullable: true
+          description: Meters.
+        start_date:
+          type: string
+          format: date-time
+          nullable: true
+        end_date:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the last activity started.
+      required:
+      - calories
+      - count
+      - distance
+      - elevation_gain
+      - elevation_loss
+      - end_date
+      - highest
+      - moving_seconds
+      - start_date
+    EpicTrack:
+      type: object
+      properties:
+        activity:
+          type: string
+          format: uuid
+        name:
+          type: string
+        start:
+          type: integer
+          description: Its first position in the columns.
+      required:
+      - activity
+      - name
+      - start
     Error:
       type: object
       properties:
@@ -25355,6 +25734,12 @@ components:
           nullable: true
           readOnly: true
           description: The collection of an activity on a trip day or in Ideas.
+        epic:
+          allOf:
+          - $ref: '#/components/schemas/ActivityPlace'
+          nullable: true
+          readOnly: true
+          description: The epic it is part of.
         has_track:
           type: boolean
           readOnly: true
@@ -25366,6 +25751,7 @@ components:
       - elev_high
       - elevation_gain
       - elevation_loss
+      - epic
       - grade
       - grade_french
       - grade_system
@@ -26760,6 +27146,30 @@ components:
           nullable: true
           description: 'Beats per minute, for the heart rate zones. Empty: the highest
             of the own recordings.'
+    PatchedEpicRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        notes:
+          type: string
+        activity_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+          description: The activities it is made of, all of them. Their dates decide
+            the order. One that is part of another epic is refused (`epic.activity_taken`).
+        cover_image:
+          type: string
+          format: uuid
+          writeOnly: true
+          nullable: true
+          description: One of its photos (`photos/`), or null to let it choose.
     PatchedGarminIntegrationRequest:
       type: object
       properties:
@@ -27237,23 +27647,6 @@ components:
           type: string
           nullable: true
           maxLength: 100
-    PatchedTraverseRequest:
-      type: object
-      properties:
-        name:
-          type: string
-          minLength: 1
-          maxLength: 200
-        notes:
-          type: string
-        activity_ids:
-          type: array
-          items:
-            type: string
-            format: uuid
-            writeOnly: true
-          writeOnly: true
-          description: The recordings it is made of. Their dates decide the order.
     PatchedVisitRequest:
       type: object
       description: 'A visit to a location: when, who went, its rating, cost and notes,
@@ -31565,184 +31958,6 @@ components:
       - profile_pic
       - username
       - uuid
-    Traverse:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-          readOnly: true
-        name:
-          type: string
-          maxLength: 200
-        notes:
-          type: string
-        activities:
-          type: array
-          items:
-            $ref: '#/components/schemas/LoggedActivity'
-          readOnly: true
-          description: In the order they were made.
-        totals:
-          allOf:
-          - $ref: '#/components/schemas/TraverseTotals'
-          readOnly: true
-      required:
-      - activities
-      - id
-      - name
-      - totals
-    TraversePart:
-      type: object
-      properties:
-        activity:
-          type: string
-          format: uuid
-        name:
-          type: string
-        start:
-          type: integer
-          description: Its first position in the columns.
-      required:
-      - activity
-      - name
-      - start
-    TraverseRequest:
-      type: object
-      properties:
-        name:
-          type: string
-          minLength: 1
-          maxLength: 200
-        notes:
-          type: string
-        activity_ids:
-          type: array
-          items:
-            type: string
-            format: uuid
-            writeOnly: true
-          writeOnly: true
-          description: The recordings it is made of. Their dates decide the order.
-      required:
-      - name
-    TraverseSeries:
-      type: object
-      description: The tracks of a traverse one after another. Distance and time run
-        on; the nights between do not count.
-      properties:
-        latitude:
-          type: array
-          items:
-            type: number
-            format: double
-        longitude:
-          type: array
-          items:
-            type: number
-            format: double
-        distance:
-          type: array
-          items:
-            type: number
-            format: double
-          description: Meters from the start.
-        seconds:
-          type: array
-          items:
-            type: number
-            format: double
-            nullable: true
-          description: Since the start.
-        elevation:
-          type: array
-          items:
-            type: number
-            format: double
-            nullable: true
-          description: Meters.
-        heart_rate:
-          type: array
-          items:
-            type: number
-            format: double
-            nullable: true
-        cadence:
-          type: array
-          items:
-            type: number
-            format: double
-            nullable: true
-        speed:
-          type: array
-          items:
-            type: number
-            format: double
-            nullable: true
-          description: m/s, over a minute.
-        max_heart_rate:
-          type: integer
-          nullable: true
-          description: 'What the heart rate zones are measured against: the one set
-            in the preferences, else the highest of all own recordings.'
-        parts:
-          type: array
-          items:
-            $ref: '#/components/schemas/TraversePart'
-      required:
-      - cadence
-      - distance
-      - elevation
-      - heart_rate
-      - latitude
-      - longitude
-      - max_heart_rate
-      - parts
-      - seconds
-      - speed
-    TraverseTotals:
-      type: object
-      properties:
-        count:
-          type: integer
-        distance:
-          type: number
-          format: double
-          description: Meters.
-        elevation_gain:
-          type: number
-          format: double
-          description: Meters.
-        elevation_loss:
-          type: number
-          format: double
-          description: Meters.
-        moving_seconds:
-          type: number
-          format: double
-        highest:
-          type: number
-          format: double
-          nullable: true
-          description: Meters.
-        start_date:
-          type: string
-          format: date-time
-          nullable: true
-        end_date:
-          type: string
-          format: date-time
-          nullable: true
-          description: When the last recording started.
-      required:
-      - count
-      - distance
-      - elevation_gain
-      - elevation_loss
-      - end_date
-      - highest
-      - moving_seconds
-      - start_date
     TripStatusEnum:
       enum:
       - upcoming
@@ -32989,8 +33204,9 @@ tags:
   description: Crags with their sectors, routes and topos (route lines drawn on a
     photo), and your logbook of ascents.
 - name: Peaks
-  description: Your summit log, the peaks a recording went over, and traverses made
-    of several recordings.
+  description: Your summit log, and the peaks a recording went over.
+- name: Epics
+  description: Several activities shown as one adventure, such as a tour of many days.
 - name: Trails
   description: Links to trails, optionally from a Wanderer server.
 - name: Categories & tags

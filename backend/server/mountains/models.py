@@ -197,13 +197,26 @@ class Summit(Row):
         constraints = [models.UniqueConstraint(fields=['peak', 'activity'], name='one_summit_per_peak_and_activity')]
 
 
-class Traverse(Row):
-    """Several recordings that were one outing, such as a hut-to-hut tour or a day with a restarted watch."""
+class Epic(Row):
+    """Several activities that were one adventure: a hut-to-hut tour, a summit and its approach, a climbing week."""
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='traverses')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='epics')
     name = models.CharField(max_length=200)
     notes = models.TextField(blank=True)
-    activities = models.ManyToManyField(Activity, related_name='traverses', blank=True)
+    # One of the photos of its activities. Without a choice the first one is shown.
+    cover_image = models.ForeignKey(
+        'adventures.ContentImage', on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
+    )
 
     def __str__(self):
         return self.name
+
+
+class EpicPart(models.Model):
+    """An activity of an epic. It can be part of one only, so that nothing is counted twice."""
+
+    epic = models.ForeignKey(Epic, on_delete=models.CASCADE, related_name='parts')
+    activity = models.OneToOneField(Activity, on_delete=models.CASCADE, related_name='epic_part')
+
+    def __str__(self):
+        return f'{self.epic}: {self.activity}'

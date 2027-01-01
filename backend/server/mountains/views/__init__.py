@@ -1,7 +1,9 @@
 from .climbing import AscentViewSet, ClimbingRouteViewSet, ClimbingStatsView, CragViewSet, SectorViewSet, TopoViewSet
-from .peaks import PeakViewSet, SummitViewSet, TraverseViewSet
+from .epics import EpicViewSet
+from .peaks import PeakViewSet, SummitViewSet
 
 __all__ = [
-    'AscentViewSet', 'ClimbingRouteViewSet', 'ClimbingStatsView', 'CragViewSet', 'PeakViewSet',
-    'SectorViewSet', 'SummitViewSet', 'TopoViewSet', 'TraverseViewSet',
+    'AscentViewSet', 'ClimbingRouteViewSet', 'ClimbingStatsView', 'CragViewSet', 'EpicViewSet',
+    'PeakViewSet',
+    'SectorViewSet', 'SummitViewSet', 'TopoViewSet',
 ]

@@ -62,8 +62,9 @@ CALLS = {
     'list_peaks': {}, 'summit_log': {'year': 2026, 'peak': ID},
     'add_peak': {'name': 'x', 'latitude': 47, 'longitude': 10, 'elevation': 2962, 'notes': 'x'},
     'log_summit': {'peak': ID, 'date': '2026-08-09', 'notes': 'x', 'activity': ID}, 'find_peaks_on_activity': {'activity': ID},
-    'log_peaks_on_activity': {'activity': ID, 'osm_ids': [1]}, 'list_traverses': {},
-    'add_traverse': {'name': 'x', 'activities': [ID], 'notes': 'x'},
+    'log_peaks_on_activity': {'activity': ID, 'osm_ids': [1]}, 'list_epics': {}, 'get_epic': {'epic': ID},
+    'add_epic': {'name': 'x', 'activities': [ID], 'notes': 'x'},
+    'update_epic': {'epic': ID, 'name': 'x', 'notes': 'x', 'activities': [ID], 'cover_photo': ID},
     'list_crags': {'words': 'x'}, 'get_crag': {'crag': ID},
     'add_crag': {
         'name': 'x', 'place': ID, 'latitude': 47, 'longitude': 10, 'approach': 'x', 'approach_minutes': 5, 'aspect': 'S', 'rock': 'x', 'descent': 'x',

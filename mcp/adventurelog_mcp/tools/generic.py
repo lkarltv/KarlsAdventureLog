@@ -164,11 +164,11 @@ _KINDS = {
     'place': 'locations', 'visit': 'visits', 'collection': 'collections', 'lodging': 'lodgings', 'transport': 'transportations',
     'note': 'notes', 'checklist': 'checklists', 'photo': 'images', 'attachment': 'attachments', 'activity': 'activities',
     'crag': 'climbing/crags', 'sector': 'climbing/sectors', 'route': 'climbing/routes', 'topo': 'climbing/topos',
-    'ascent': 'climbing/ascents', 'peak': 'peaks', 'summit': 'summits', 'traverse': 'traverses',
+    'ascent': 'climbing/ascents', 'peak': 'peaks', 'summit': 'summits', 'epic': 'epics',
 }
 Kind = Literal[
     'place', 'visit', 'collection', 'lodging', 'transport', 'note', 'checklist', 'photo', 'attachment', 'activity', 'crag',
-    'sector', 'route', 'topo', 'ascent', 'peak', 'summit', 'traverse',
+    'sector', 'route', 'topo', 'ascent', 'peak', 'summit', 'epic',
 ]
 
 

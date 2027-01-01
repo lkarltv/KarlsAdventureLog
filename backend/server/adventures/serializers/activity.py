@@ -488,6 +488,7 @@ class LoggedActivitySerializer(serializers.ModelSerializer):
     grade_french = serializers.SerializerMethodField(
         help_text='About what a UIAA, Yosemite or V-scale grade is in French or Fontainebleau grades.'
     )
+    epic = serializers.SerializerMethodField(help_text='The epic it is part of.')
     has_track = serializers.SerializerMethodField()
 
     class Meta:
@@ -495,7 +496,7 @@ class LoggedActivitySerializer(serializers.ModelSerializer):
         fields = [
             'id', 'name', 'sport_type', 'grade', 'grade_system', 'grade_french', 'start_date', 'timezone',
             'distance', 'moving_time', 'elapsed_time', 'elevation_gain', 'elevation_loss', 'elev_high',
-            'average_heart_rate', 'calories', 'location', 'trip', 'has_track',
+            'average_heart_rate', 'calories', 'location', 'trip', 'epic', 'has_track',
         ]
         read_only_fields = fields
 
@@ -512,6 +513,11 @@ class LoggedActivitySerializer(serializers.ModelSerializer):
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_grade_french(self, obj):
         return french_equivalent(obj.grade_system, obj.grade)
+
+    @extend_schema_field(ActivityPlaceSerializer(allow_null=True))
+    def get_epic(self, obj):
+        part = getattr(obj, 'epic_part', None)  # from the ``mountains`` app
+        return {'id': str(part.epic.pk), 'name': part.epic.name} if part else None
 
     @extend_schema_field(serializers.BooleanField())
     def get_has_track(self, obj):
