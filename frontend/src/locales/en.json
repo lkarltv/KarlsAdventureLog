@@ -2781,6 +2781,8 @@
 		"pin": "Pin",
 		"unpin": "Unpin",
 		"play": "Play the video",
-		"resize": "Resize"
+		"resize": "Resize",
+		"start": "Start",
+		"finish": "Finish"
 	}
 }

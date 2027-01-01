@@ -14,6 +14,7 @@
 	import FloatingWindow from '#lib/components/shared/FloatingWindow.svelte';
 	import VideoMark from '#lib/components/VideoMark.svelte';
 	import TrackCharts, { type ChartKey, type TrackSeries } from './TrackCharts.svelte';
+	import TrackEnds from './TrackEnds.svelte';
 	import TrackPhotoMarker from './TrackPhotoMarker.svelte';
 	import { CLOSED, closestPoint, closestSpot, followed, picked } from './trackChart.js';
 	import ChartIcon from '~icons/mdi/chart-areaspline';
@@ -185,6 +186,7 @@
 						fullscreen ? (photo = picked(photo, id, touch)) : onOpenPhoto?.(index)}
 				/>
 			{/each}
+			<TrackEnds start={line[0]} finish={line[line.length - 1]} />
 			{#if cursor != null && line[cursor]}
 				<Marker lngLat={line[cursor]} class="pointer-events-none">
 					<span
