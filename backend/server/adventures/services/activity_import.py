@@ -191,7 +191,7 @@ def _area_name(user, lat, lon):
 
 
 def _file_title(filename):
-    """"hindelang-hike.fit" as "Hindelang hike"."""
+    """"ridge-hike.fit" as "Ridge hike"."""
     stem = os.path.splitext(os.path.basename(filename or ''))[0]
     words = re.sub(r'[\s_\-]+', ' ', stem).strip()
     return (words[:1].upper() + words[1:]) or 'Activity'

@@ -112,7 +112,7 @@ class TrackPhotoTests(ImmichCase):
 
     def test_copies_are_kept_when_the_user_copies_and_not_offered_again(self):
         # A home server often has a bare name, which Django does not take for an address.
-        ImmichIntegration.objects.update(copy_locally=True, server_url='http://truenas:30041/api')
+        ImmichIntegration.objects.update(copy_locally=True, server_url='http://homeserver:2283/api')
         self.immich.assets = [asset('one', at(10)), asset('clip', at(30), kind='VIDEO')]
         body = {'activity': str(self.activity.pk), 'asset_ids': ['one', 'clip']}
         self.assertEqual(self.client.post(f'{BASE}track-photos/', body, format='json').data, {'added': 2})

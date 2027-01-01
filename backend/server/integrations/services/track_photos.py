@@ -122,7 +122,7 @@ def copy_mark(asset_id):
     Says which Immich photo a copied file came from, so it is not offered twice.
 
     My Immich is Immich's own redirect to whatever server the reader uses. The server's real address will
-    not do: a home server is often called just "truenas", which is no valid address to Django.
+    not do: a home server is often called just "homeserver", which is no valid address to Django.
     """
     return f'https://my.immich.app/photos/{asset_id}'
 
