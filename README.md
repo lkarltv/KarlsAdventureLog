@@ -96,7 +96,7 @@ It is made for one person's use and shared as it is. It branched off AdventureLo
 
 Garmin sync and the MCP server have been tested against stand-ins, not yet for long with real accounts. Keep backups (**Settings > Your data**).
 
-Something wrong with a feature listed above? [Open an issue here](https://github.com/lkarltv/KarlsAdventureLog/issues), not at AdventureLog.
+Please do not report problems with the features listed above to AdventureLog: they are not part of it.
 
 ## Credits and license
 
