@@ -10,7 +10,7 @@ import requests
 KEY, TOKEN = 'gk-valid', 'header.payload.signature'
 
 
-def activity(garmin_id, start, kind='hiking', name='Cortina Hiking', **more):
+def activity(garmin_id, start, kind='hiking', name='Riverton Hiking', **more):
     """One row of the activity search. ``start`` is UTC, as in ``2026-08-09 10:40:00``."""
     return {
         'activityId': garmin_id, 'activityName': name, 'startTimeGMT': start, 'activityType': {'typeKey': kind},

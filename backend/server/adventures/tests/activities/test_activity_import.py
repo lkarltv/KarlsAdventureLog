@@ -20,7 +20,7 @@ class ActivityImportTests(APITestCase):
         self.client.force_authenticate(self.user)
         lookup = patch(
             'adventures.services.activity_import.reverse_geocode',
-            return_value=ReverseGeocodeResult(data={'city': 'Bad Hindelang'}, provider_used='osm'),
+            return_value=ReverseGeocodeResult(data={'city': 'Riverton'}, provider_used='osm'),
         )
         self.lookup = lookup.start()
         self.addCleanup(lookup.stop)
@@ -47,8 +47,8 @@ class ActivityImportTests(APITestCase):
 
     def test_a_file_without_a_name_is_named_after_the_area(self):
         response = self.send(make_tcx(walk(600)), 'activity_123.tcx')
-        self.assertEqual(response.data['activity']['name'], 'Run, Bad Hindelang')
-        self.assertEqual(response.data['activity']['location']['name'], 'Bad Hindelang')
+        self.assertEqual(response.data['activity']['name'], 'Run, Riverton')
+        self.assertEqual(response.data['activity']['location']['name'], 'Riverton')
 
     def test_a_failed_lookup_falls_back_to_the_file_name(self):
         self.lookup.side_effect = OSError('offline')
@@ -127,7 +127,7 @@ class ActivityImportTests(APITestCase):
     def test_a_session_without_a_file(self):
         body = {
             'sport_type': 'Bouldering', 'start_date': '2026-03-04T17:00:00Z', 'location_name': 'Climbing hall',
-            'elapsed_time': '02:00:00', 'grade': '6b+', 'timezone': 'Europe/Tallinn',
+            'elapsed_time': '02:00:00', 'grade': '6b+', 'timezone': 'Europe/Oslo',
         }
         response = self.client.post('/api/activities/session/', body, format='json')
         self.assertEqual(response.status_code, 201, response.data)
@@ -155,7 +155,7 @@ class ActivityLogTests(APITestCase):
     def setUp(self):
         self.user = make_user('climber')
         self.client.force_authenticate(self.user)
-        self.visit = Visit.objects.create(location=Location.objects.create(user=self.user, name='Hindelang'))
+        self.visit = Visit.objects.create(location=Location.objects.create(user=self.user, name='Riverton'))
         self.make('Ridge', 'ViaFerrata', 2026, 5000, 900, grade='D', grade_system='french_via_ferrata')
         self.make('Lake', 'Hike', 2025, 8000, 300)
         self.make('Slab', 'RockClimbing', 2025, None, None, grade='VII', grade_system='uiaa')
@@ -186,7 +186,7 @@ class ActivityLogTests(APITestCase):
         self.assertCountEqual(self.names(year=2025), ['Lake', 'Slab'])
         self.assertEqual(self.names(q='lak'), ['Lake'])
         self.assertEqual(self.names(q='vii'), ['Slab'])
-        self.assertEqual(len(self.names(q='hindel')), 3)
+        self.assertEqual(len(self.names(q='riverton')), 3)
         self.assertEqual(self.names(ordering='-distance'), ['Lake', 'Ridge', 'Slab'])
         narrowed = self.client.get(LOG, {'year': 2026, 'page_size': 1}).data
         self.assertEqual((narrowed['totals']['count'], narrowed['years']), (1, [2026, 2025]))

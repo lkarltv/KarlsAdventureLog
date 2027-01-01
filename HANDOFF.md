@@ -4,20 +4,19 @@ For whoever works on this next, person or agent. Written on 1 January 2027. `git
 
 ## What this is
 
-A fork of AdventureLog (SvelteKit frontend, Django REST + PostGIS backend) that also does what Karl's earlier app "Wanderer" did: a diary of hikes, via ferrata and climbs, with Immich photos on the trail. The **Wanderer integration** in the settings is something else: it came with AdventureLog and talks to wanderer.to.
+A fork of AdventureLog (SvelteKit frontend, Django REST + PostGIS backend) that is also a diary of hikes, via ferrata and climbs, with Immich photos on the trail. The **Wanderer integration** in the settings came with AdventureLog and talks to wanderer.to.
 
 It branched off upstream's `development`, for its new interface. `development` is also the main branch here.
 
-## What Karl decided
+## Decisions
 
 - AdventureLog's own features stay as they are. New things are native to it, not bolted on.
-- Immich v4 has to work. Obsidian is dropped. Nothing is migrated from the old app.
+- Immich v4 has to work.
 - Climbing grades: French by default, others accepted.
-- The MCP server belongs to no particular agent. He uses Hermes and may switch.
-- It will run on TrueNAS SCALE (with HexOS). For now he tries it in Docker on a Linux machine.
+- The MCP server belongs to no particular agent.
+- It has to run on a home server (TrueNAS SCALE, HexOS) and in plain Docker.
 - Epics replaced traverses, and an activity is part of one epic at most.
 - No unofficial Garmin login: only Garmin's Personal API.
-- He tries things with real data and reports what he sees, often with a screenshot. Explain in plain words and say how to update.
 
 ## What was built
 
@@ -101,19 +100,18 @@ CI also runs the end-to-end tests, a compose smoke test and a security scan. A p
 - **Background work** needs the Procrastinate worker. The app image starts it; a bare `runserver` does not.
 - **Without internet**, two backend tests fail on DNS (`test_https_connects_to_the_checked_address_too`, `test_normalize_server_url_strips_trailing_slash`). They pass in CI.
 
-## Not tried for real yet
+## Not tried for real yet (Immich has been)
 
-- Garmin sync against a real account. Its calls follow what others published about the Personal API. Karl's would be the first real run.
-- The MCP server with a real Hermes, and the app on TrueNAS.
-- Immich works with Karl's own server.
+- Garmin sync against a real account. Its calls follow what others published about the Personal API.
+- The MCP server with a real assistant, and the app on TrueNAS.
 
 ## Open
 
-1. **Upstream is 11 commits ahead** (fixes to world data updates and visit dates, translations). A trial merge on 1 January 2027 had no conflicts. Offered to Karl, not decided.
-2. **Images on GitHub** may still be private. TrueNAS can only download them once he makes both packages public (steps in `deploy/README.md`).
-3. Ideas he has heard and not asked for: OpenBeta import for climbing routes, logging without a connection, translations of the new texts, picking an activity's cover by itself (Immich favourites, or the photo nearest the highest point).
+1. **Upstream is 11 commits ahead** (fixes to world data updates and visit dates, translations). A trial merge on 1 January 2027 had no conflicts. Not decided.
+2. **Images on GitHub** may still be private. TrueNAS can only download them once the owner makes both packages public (steps in `deploy/README.md`).
+3. Ideas, none of them asked for: OpenBeta import for climbing routes, logging without a connection, translations of the new texts, picking an activity's cover by itself (Immich favourites, or the photo nearest the highest point).
 4. A Garmin recording without GPS, such as gym climbing, is left out of the sync and listed in the settings. Giving it a place there would be the next step.
 
-## Working with Karl
+## Merging
 
-He decides what is merged; ask, and say in one line what it brings. He merges everything into `development` and updates from there. Before a change to the database, remind him to make a backup in **Settings > Your data**.
+The owner decides what is merged: ask, and say in one line what it brings. Updates are taken from `development`. Before a change to the database, remind them to make a backup in **Settings > Your data**.

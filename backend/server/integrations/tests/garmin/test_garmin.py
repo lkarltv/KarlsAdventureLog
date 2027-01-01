@@ -29,13 +29,13 @@ class GarminTests(APITestCase):
         self.user = CustomUser.objects.create_user(username='walker', password='testpassword')
         self.client.force_authenticate(self.user)
         self.garmin = FakeGarmin(
-            [activity(1, '2026-06-06 08:00:00'), activity(2, '2026-06-07 08:00:00', 'mountaineering', 'Antelao')],
+            [activity(1, '2026-06-06 08:00:00'), activity(2, '2026-06-07 08:00:00', 'mountaineering', 'High Peak')],
             {1: recording(), 2: recording(1)},
         )
         for target, replacement in (
             ('integrations.services.garmin_connect.requests.Session.request', self.garmin.request),
             ('integrations.services.garmin_connect.time.sleep', lambda seconds: None),
-            ('adventures.services.activity_import._area_name', lambda *args: 'Cortina'),
+            ('adventures.services.activity_import._area_name', lambda *args: 'Riverton'),
         ):
             patcher = patch(target, replacement)
             patcher.start()
@@ -60,9 +60,9 @@ class GarminTests(APITestCase):
         state = self.client.get(URL).data
         self.assertEqual((state['syncing'], state['last_imported'], state['last_error']), (False, 2, ''))
         first, second = Activity.objects.order_by('start_date')
-        self.assertEqual((first.name, first.sport_type, first.source_attribution), ('Cortina Hiking', 'Hike', 'Garmin'))
+        self.assertEqual((first.name, first.sport_type, first.source_attribution), ('Riverton Hiking', 'Hike', 'Garmin'))
         # What it was called and sorted as on Garmin Connect wins over the file.
-        self.assertEqual((second.name, second.sport_type, second.external_service_id), ('Antelao', 'Mountaineering', '2'))
+        self.assertEqual((second.name, second.sport_type, second.external_service_id), ('High Peak', 'Mountaineering', '2'))
         self.assertTrue(second.gpx_file)
 
         # Deleted here, it stays away; nothing is downloaded again.
