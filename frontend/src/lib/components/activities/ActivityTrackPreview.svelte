@@ -2,6 +2,7 @@
 	import { GeoJSON, LineLayer } from 'svelte-maplibre';
 	import { getActivityColor } from '#lib';
 	import DetailMap from '#lib/components/detail/DetailMap.svelte';
+	import TrackEnds from './TrackEnds.svelte';
 	import ElevationProfile from './ElevationProfile.svelte';
 	import { elevationProfile, trackBounds } from './activityForm.js';
 
@@ -30,6 +31,7 @@
 					}}
 				/>
 			</GeoJSON>
+			<TrackEnds start={points[0]} finish={points[points.length - 1]} />
 		</DetailMap>
 		<ElevationProfile {profile} {measurementSystem} />
 	</div>

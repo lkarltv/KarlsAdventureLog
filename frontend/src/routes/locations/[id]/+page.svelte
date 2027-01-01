@@ -28,6 +28,8 @@
 	import WeatherSunset from '~icons/mdi/weather-sunset';
 	import ImageDisplayModal from '#lib/components/ImageDisplayModal.svelte';
 	import { makeCover } from '#lib/cover.js';
+	import TrackEnds from '#lib/components/activities/TrackEnds.svelte';
+	import { trackBounds } from '#lib/components/activities/activityForm.js';
 	import { googleContentImage } from '#lib/images.js';
 	import AttachmentCard from '#lib/components/cards/AttachmentCard.svelte';
 	import { addToast } from '#lib/toasts.js';
@@ -393,6 +395,17 @@
 			addToast('error', $t('adventures.copy_failed'));
 		}
 	}
+
+	/** Where its tracks start and finish. With more than a few, the signs would hide the map. */
+	let trackEnds = $derived.by(() => {
+		const tracks = (adventure?.visits ?? [])
+			.flatMap((visit) => visit.activities ?? [])
+			.map((activity) => ({ id: activity.id, points: trackBounds(activity.geojson) }))
+			.filter(({ points }) => points.length > 1);
+		return tracks.length > 3
+			? []
+			: tracks.map(({ id, points }) => ({ id, start: points[0], finish: points.at(-1)! }));
+	});
 
 	let isOwnPlace = $derived(
 		Boolean(data.user?.uuid && adventure?.user?.uuid && data.user.uuid === adventure.user.uuid)
@@ -1005,6 +1018,12 @@
 										: null}
 								/>
 							</DetailMapPin>
+						{/if}
+						<!-- After the pin: a track often starts right at the place. -->
+						{#if showActivityTracks}
+							{#each trackEnds as ends (ends.id)}
+								<TrackEnds start={ends.start} finish={ends.finish} />
+							{/each}
 						{/if}
 
 						{#snippet footer()}
