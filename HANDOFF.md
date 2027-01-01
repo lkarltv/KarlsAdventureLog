@@ -1,6 +1,6 @@
 # Handoff
 
-For whoever works on this next, person or agent. Written on 1 January 2027. `git log` and the pull requests (#1 to #13) hold the detail; each pull request text says what changed and why.
+For whoever works on this next, person or agent. Written on 1 January 2027. `git log` and the pull requests (from #1 on) hold the detail; each pull request text says what changed and why.
 
 ## What this is
 
@@ -89,6 +89,7 @@ CI also runs the end-to-end tests, a compose smoke test and a security scan. A p
 
 ## Traps
 
+- **README.md** is this fork's own, so it conflicts whenever upstream changes theirs: keep ours. Add new features to its table.
 - **Texts**: new ones go only into `frontend/src/locales/en.json`. A test fails on keys that are used but missing.
 - **MCP tools**: each needs a call in `mcp/tests/test_tools.py`, which is checked against the OpenAPI schema. Keep the tool count in `mcp/README.md` right.
 - **Who may see what**: new fields on the user go into `PRIVATE_USER_FIELDS` in `users/serializers.py` unless everyone may see them.

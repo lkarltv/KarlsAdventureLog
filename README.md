@@ -1,286 +1,109 @@
 <div align="center">
 
-<img src="brand/adventurelog.png" alt="AdventureLog logo" width="120" />
+<img src="brand/adventurelog.png" alt="AdventureLog logo" width="110" />
 
-# AdventureLog
+# Karl's AdventureLog
 
-**The ultimate travel companion — log where you've been, plan what's next, and see your whole world on one map.**
+**A self-hosted diary for hikes, climbs and travels.**
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://adventurelog.app/docs/install/getting_started.html)
-[![Self-Hosted](https://img.shields.io/badge/Self--Hosted-Yes-success)](https://adventurelog.app/docs/install/getting_started.html)
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/wRbQ9Egr8C)
-[![GitHub stars](https://img.shields.io/github/stars/seanmorley15/AdventureLog?style=social)](https://github.com/seanmorley15/AdventureLog/stargazers)
+A personal fork of [AdventureLog](https://github.com/seanmorley15/AdventureLog) that adds Garmin sync, photos on the trail, multi-day epics, a climbing logbook and a summit log.
 
-[Live Demo](https://demo.adventurelog.app) · [**Get Started**](https://adventurelog.app/docs/install/getting_started.html) · [Quick Install](#quick-start) · [Documentation](https://adventurelog.app) · [Discord](https://discord.gg/wRbQ9Egr8C) · [Support the project](https://seanmorley.com/sponsor)
-
-<br />
-
-<table>
-  <tr>
-    <td align="center" width="25%">
-      <strong>📍 Log travel experiences</strong><br />
-      Locations, visits, photos, trails &amp; activities
-    </td>
-    <td align="center" width="25%">
-      <strong>✈️ Plan trips</strong><br />
-      Itineraries, checklists, calendar &amp; shared planning
-    </td>
-    <td align="center" width="25%">
-      <strong>🌍 Track the world</strong><br />
-      Countries, regions, cities &amp; travel stats
-    </td>
-    <td align="center" width="25%">
-      <strong>🔒 Own your data</strong><br />
-      Open source, self-hosted, GPL-3.0
-    </td>
-  </tr>
-</table>
+[What this fork adds](#what-this-fork-adds) · [Run it](#run-it) · [What comes from AdventureLog](#what-comes-from-adventurelog) · [Credits](#credits-and-license)
 
 </div>
 
-<br />
+## What this fork adds
 
-## What is AdventureLog?
+|     | Feature | What you get |
+| --- | --- | --- |
+| 🥾 | **Activity diary** | Every hike, run, ride and climb in one list, with totals, search and filters. Drop in any number of GPX, FIT, TCX, KML or KMZ files: each makes its own place and visit, and a recording you already have is not added twice. |
+| ⌚ | **Garmin Connect sync** | New activities arrive every hour, through Garmin's own Personal API. You choose the start date and the kinds of sport. |
+| 🏔️ | **Epics** | Group activities of any sport and over any number of days into one adventure, with one map, one set of charts and all its photos. Each day has its color, and can be looked at alone. |
+| 📸 | **Photos on the trail** | Finds the Immich photos and videos taken during an activity and puts them where they were taken. Photos without a location can be placed by hand, on the map. |
+| 🖥️ | **Presentation mode** | The map in full screen, with the charts folded into a corner. Move along the trail to see what you photographed there, in a window you can move, resize, pin, and page through with the arrow keys or the wheel. |
+| 📈 | **Charts that read at a glance** | Elevation, heart rate in five zones with the time in each, and speed, in step with the map. |
+| 🧗 | **Climbing** | Crags with sectors and routes, topos (photos of the wall with the routes drawn on them), ascents, projects and statistics. French grades by default; UIAA, YDS and others are accepted. |
+| ⛰️ | **Peaks** | A summit log. It finds the peaks a recording went over, and can look them up on OpenStreetMap. |
+| 🖼️ | **Cover photos** | Choose the photo an activity, a place or an epic is shown with. |
+| 🤖 | **For AI assistants** | An [MCP server](mcp/README.md) with 64 tools, for any assistant that speaks the open standard. Each API key can read, also add and change, or do everything. |
 
-AdventureLog is a **modern open-source travel companion**. Pin every place you've visited, build multi-day trip itineraries, mark countries and regions on an interactive world map, and collaborate with the people you travel with. It integrates with your existing tools and services to help you plan your next unforgettable adventure.
+There are smaller things too: a start and finish sign on every track, a heart rate maximum and photo size in the preferences, and backups that hold all of the above.
 
-Built for travelers who want to track, plan, and remember their travel experiences.
+## Run it
 
-## See it in action
+You need Linux with Docker.
+
+```bash
+git clone -b development https://github.com/lkarltv/KarlsAdventureLog.git
+cd KarlsAdventureLog/deploy
+cp .env.example .env      # then set POSTGRES_PASSWORD in it
+docker compose up -d --build
+```
+
+Open <http://localhost:8015> and sign in as `admin`. The password is printed once:
+
+```bash
+docker compose logs app | grep -A3 "Admin username"
+```
+
+[`deploy/README.md`](deploy/README.md) covers other devices on your network, TrueNAS SCALE and HexOS, and updating.
+
+> The one-line installer and the images in AdventureLog's own documentation install the original, without the features above.
+
+**Then connect what you use**, under **Settings > Integrations**:
+
+- **Immich**: the address of your server and an API key.
+- **Garmin Connect**: a personal API key from Garmin Connect on the web. See [the guide](documentation/docs/configuration/garmin_integration.md).
+- **An AI assistant**: make a key under **Settings > Security**, then follow [`mcp/README.md`](mcp/README.md).
+
+## What comes from AdventureLog
+
+Everything else, and it is a lot: places and visits, trip planning day by day, a world map with the countries, regions and cities you have been to, sharing, and printable trip books. Strava, Endurain, Wanderer and Google Maps work as they do there. Its [documentation](https://adventurelog.app) holds for all of that.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="brand/screenshots/map-dark.webp" />
-    <img src="brand/screenshots/map-light.webp" alt="Interactive world map with location pins and visit filters" width="100%" />
+    <img src="brand/screenshots/map-light.webp" alt="World map with the places visited" width="100%" />
   </picture>
   <br />
-  <em>Interactive world map — every location, visit status, and filter at a glance</em>
+  <em>The world map, from AdventureLog</em>
 </p>
 
 <table>
   <tr>
     <td width="50%" align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="brand/screenshots/locations-dark.webp" />
-        <img src="brand/screenshots/locations-light.webp" alt="Location list with filters and categories" width="100%" />
+        <source media="(prefers-color-scheme: dark)" srcset="brand/screenshots/trip-dark.webp" />
+        <img src="brand/screenshots/trip-light.webp" alt="Trip planner with the days of a trip" width="100%" />
       </picture>
       <br />
-      <strong>Locations</strong> — browse, filter, categorize &amp; organize
+      <em>Trip planning</em>
     </td>
-    <td width="50%" align="center">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="brand/screenshots/dashboard-dark.webp" />
-        <img src="brand/screenshots/dashboard-light.webp" alt="Travel statistics dashboard" width="100%" />
-      </picture>
-      <br />
-      <strong>Dashboard</strong> — travel stats, progress &amp; milestones
-    </td>
-  </tr>
-</table>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/screenshots/trip-dark.webp" />
-    <img src="brand/screenshots/trip-light.webp" alt="Trip itinerary planner with daily activities and lodging" width="100%" />
-  </picture>
-  <br />
-  <strong>Trip planning</strong> — itineraries, notes &amp; daily activities
-</p>
-
-<table>
-  <tr>
     <td width="50%" align="center">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="brand/screenshots/world-dark.webp" />
-        <img src="brand/screenshots/world-light.webp" alt="World travel book with countries visited" width="100%" />
+        <img src="brand/screenshots/world-light.webp" alt="Countries visited" width="100%" />
       </picture>
       <br />
-      <strong>World travel</strong> — countries, regions &amp; cities
-    </td>
-    <td width="50%" align="center">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="brand/screenshots/trip-stats-dark.webp" />
-        <img src="brand/screenshots/trip-stats-light.webp" alt="Trip statistics with geographic breakdown and timeline" width="100%" />
-      </picture>
-      <br />
-      <strong>Trip stats</strong> — costs, geography &amp; per-trip milestones
+      <em>World travel</em>
     </td>
   </tr>
 </table>
 
-<details>
-<summary><strong>More screenshots</strong></summary>
-<br />
+## About this fork
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/screenshots/place-dark.webp" />
-    <img src="brand/screenshots/place-light.webp" alt="Location detail view with notes and rating" width="100%" />
-  </picture>
-  <br /><em>Rich location details — dates, notes, ratings &amp; visit history</em>
-</p>
+It is made for one person's use and shared as it is. It branched off AdventureLog's `development`, and the work is on the `development` branch here. Most of it was written with an AI coding agent; [`HANDOFF.md`](HANDOFF.md) says what was built and why, how to run the tests, and what is still open.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/screenshots/map-satellite-dark.webp" />
-    <img src="brand/screenshots/map-satellite-light.webp" alt="3D satellite map view of travel locations" width="100%" />
-  </picture>
-  <br /><em>3D satellite view — explore your travel history immersively</em>
-</p>
+Garmin sync and the MCP server have been tested against stand-ins, not yet for long with real accounts. Keep backups (**Settings > Your data**).
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/screenshots/regions-dark.webp" />
-    <img src="brand/screenshots/regions-light.webp" alt="Regional map for tracking sub-country travel" width="100%" />
-  </picture>
-  <br /><em>Regions — drill into states, provinces &amp; territories</em>
-</p>
+Something wrong with a feature listed above? [Open an issue here](https://github.com/lkarltv/KarlsAdventureLog/issues), not at AdventureLog.
 
-</details>
+## Credits and license
 
-## Features
+AdventureLog is made by [Sean Morley](https://seanmorley.com) and its [contributors](https://github.com/seanmorley15/AdventureLog/graphs/contributors). If it is useful to you, [support the original project](https://seanmorley.com/sponsor).
 
-|     | Feature                 | What you get                                                                                  |
-| --- | ----------------------- | --------------------------------------------------------------------------------------------- |
-| 📍  | **Locations & visits**  | Pin locations on the map with dates, notes, photos, categories, tags, and multi-visit history |
-| 🗺️  | **Interactive map**     | Filter by visited / planned, add locations by click, 2D & 3D views                            |
-| ✈️  | **Trip itineraries**    | Plan trips day by day with flights, lodging, notes, checklists, recommendations & a printable Trip Book |
-| 🤝  | **Collaboration**       | Invite editors or viewers, share guest links, comment on the plan & publish travel stories    |
-| 🌍  | **World travel book**   | Track countries, regions, and cities — with stats and progress milestones                     |
-| 🥾  | **Trails & activities** | Attach trails and log activities from GPX, FIT, TCX, KML & KMZ files, with distance & elevation |
-| 🔍  | **Search & organize**   | Full-text search, custom categories, public/private visibility                                |
-| 🔐  | **Security**            | MFA, API keys, social auth (GitHub, Authentik, Authelia, Pocket ID & any OIDC provider)                                  |
+- Logo by [jacobaulin](https://github.com/jacobaulin)
+- World geography from [dr5hn/countries-states-cities-database](https://github.com/dr5hn/countries-states-cities-database)
+- Peaks and maps from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
 
-### Integrations
-
-Connect the tools you already use:
-
-| Integration                                                                                 | Purpose                                         |
-| ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| [**Immich**](https://adventurelog.app/docs/configuration/immich_integration.html)           | Link photos from your self-hosted media library |
-| [**Strava**](https://adventurelog.app/docs/configuration/strava_integration.html)           | Import activities with GPX tracks & stats       |
-| [**Endurain**](https://adventurelog.app/docs/configuration/endurain_integration.html)       | Import activities with GPX tracks & stats       |
-| [**Wanderer**](https://adventurelog.app/docs/configuration/wanderer_integration.html)       | Attach trails with distance & elevation data    |
-| [**Google Maps**](https://adventurelog.app/docs/configuration/google_maps_integration.html) | Geocoding & location search                     |
-
-## Why AdventureLog?
-
-|                   | **AdventureLog**                                 | Typical closed travel apps  |
-| ----------------- | ------------------------------------------------ | --------------------------- |
-| **Ownership**     | Your data on your server                         | Locked in a vendor cloud    |
-| **Cost**          | Free to self-host (GPL-3.0)                      | Subscriptions & upsells     |
-| **Privacy**       | You control access & sharing                     | Opaque data policies        |
-| **Customization** | Open source — extend & integrate                 | Fixed feature set           |
-| **Scope**         | Locations, itineraries & world travel in one app | Split across multiple tools |
-
-## Quick start
-
-Not sure which setup fits you? The **[Getting Started guide](https://adventurelog.app/docs/install/getting_started.html)** covers every install path — Docker, homelab NAS, Kubernetes, reverse proxies, and more.
-
-The fastest way to get running — one container, one port:
-
-```bash
-curl -sSL https://get.adventurelog.app | bash
-```
-
-Or follow the [Standard Deployment guide](https://adventurelog.app/docs/install/standard.html) for Docker Compose.
-
-**Requirements:** Docker Engine + Compose v2 · 2 GB RAM on first boot · Linux, VPS, homelab, or macOS
-
-| I want to…                            | Guide                                                                             |
-| ------------------------------------- | --------------------------------------------------------------------------------- |
-| See all install options               | [**Getting Started**](https://adventurelog.app/docs/install/getting_started.html) |
-| Try before installing                 | [Live demo](https://demo.adventurelog.app)                                        |
-| One-command install                   | [Quick Start Installer](https://adventurelog.app/docs/install/quick_start.html)   |
-| Deploy on Proxmox / Synology / Unraid | [Platform guides](https://adventurelog.app/docs/install/getting_started.html)     |
-| Run on Kubernetes                     | [Kustomize guide](https://adventurelog.app/docs/install/kustomize.html)           |
-| Learn the app                         | [Usage guide](https://adventurelog.app/docs/usage/usage.html)                     |
-
-> **First login:** the username is `admin`. The password is generated on first start and printed once in the logs (`docker compose logs app | grep -A3 "Admin username"`), or shown by the Quick Start Installer. There is no default password. See [First Steps](https://adventurelog.app/docs/install/first_steps.html).
-
-## Tech stack
-
-<details>
-<summary><strong>Frontend</strong></summary>
-
-- [SvelteKit](https://svelte.dev/)
-- [Tailwind CSS](https://tailwindcss.com/) + [DaisyUI](https://daisyui.com/)
-- [Svelte MapLibre](https://github.com/dimfeld/svelte-maplibre/) (MapLibre GL)
-
-</details>
-
-<details>
-<summary><strong>Backend</strong></summary>
-
-- [Django](https://www.djangoproject.com/) + [Django REST Framework](https://www.django-rest-framework.org/)
-- [PostGIS](https://postgis.net/) / PostgreSQL
-- [AllAuth](https://allauth.org/)
-
-</details>
-
-<details>
-<summary><strong>Deployment</strong></summary>
-
-- Docker & Docker Compose (recommended)
-- Kubernetes (Kustomize)
-- Reverse proxy guides for [Nginx](https://adventurelog.app/docs/install/nginx_proxy_manager.html), [Traefik](https://adventurelog.app/docs/install/traefik.html) & [Caddy](https://adventurelog.app/docs/install/caddy.html)
-
-</details>
-
-## Roadmap
-
-Track what's coming next on the [public roadmap →](https://github.com/users/seanmorley15/projects/5)
-
-## Contributing
-
-Contributions are welcome! See [`CONTRIBUTING.md`](CONTRIBUTING.md) to get started.
-
-<a href="https://github.com/seanmorley15/AdventureLog/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=seanmorley15/AdventureLog" alt="Contributors" />
-</a>
-
-### Translation
-
-Help translate AdventureLog on [Weblate](https://hosted.weblate.org/projects/adventurelog/):
-
-<a href="https://hosted.weblate.org/engage/adventurelog/">
-  <img src="https://hosted.weblate.org/widget/adventurelog/multi-auto.svg" alt="Translation status" />
-</a>
-
-## License
-
-Distributed under the [GNU General Public License v3.0](LICENSE).
-
-## About the creator
-
-**[Sean Morley](https://seanmorley.com)** — I'm an Electrical Engineering student at UConn, an open-source developer, and an avid traveler. AdventureLog started as my simple idea to track where I've been and grew into a full travel companion built for people who love exploring the world. I'm passionate about open-source software and building tools that solve real problems for real people. **Feel free to reach out to me directly via the info on my website if you have any questions or feedback! :)**
-
-Want the full origin story? Read the [Development Timeline](https://adventurelog.app/docs/changelogs/development_timeline.html).
-
-## Acknowledgements
-
-- Logo design by [jacobaulin](https://github.com/jacobaulin)
-- World geography data from [dr5hn/countries-states-cities-database](https://github.com/dr5hn/countries-states-cities-database)
-
-## Supporters
-
-AdventureLog is built and maintained as an open-source project. These supporters help make continued development possible.
-
-### Individual supporters
-
-Huge thanks to Veymax, [Mathias Ponnwitz](https://github.com/Solution-Partner-Mathias-Ponnwitz), [nebriv](https://github.com/nebriv), [Miguel Cruz](https://github.com/Tokynet), and [Victor Butler](https://x.com/victor_butler).
-
-### Become a supporter
-
-Your support funds new features, infrastructure, and continued open-source development.
-
-**[Become a Sponsor →](https://seanmorley.com/sponsor)**
-
-<div align="center">
-
-**Happy travels!**
-
-[⭐ Star us on GitHub](https://github.com/seanmorley15/AdventureLog/stargazers) · [Get Started](https://adventurelog.app/docs/install/getting_started.html) · [Report a bug](https://github.com/seanmorley15/AdventureLog/issues) · [Join Discord](https://discord.gg/wRbQ9Egr8C)
-
-</div>
+This fork is not affiliated with AdventureLog, Garmin or Immich. Like the original, it is under the [GNU General Public License v3.0](LICENSE).
