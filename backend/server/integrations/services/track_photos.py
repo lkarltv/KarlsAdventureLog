@@ -4,6 +4,9 @@ The user's Immich photos that belong to a recording.
 A photo with a position belongs when it was taken during the outing close to the track. One without
 (most cameras) is put where the track was at that moment, which is what a camera's clock is for;
 ``clock_offset`` corrects one that runs ahead or behind.
+
+Phones sometimes note a position that is far off. ``max_off_track`` says how far is still believable as
+a photo of this outing, and one beyond ``NEAR_TRACK_METERS`` is put where the track was, like one without.
 """
 
 from __future__ import annotations
@@ -60,7 +63,9 @@ def _line(activity):
     return line
 
 
-def find_track_photos(integration, activity, clock_offset=timedelta(0)) -> list[TrackPhoto]:
+def find_track_photos(
+    integration, activity, clock_offset=timedelta(0), max_off_track=NEAR_TRACK_METERS,
+) -> list[TrackPhoto]:
     """Photos and videos taken on ``activity``, in the order they were taken."""
     line = _line(activity)
     # What the camera's clock said when the outing started and ended.
@@ -71,7 +76,7 @@ def find_track_photos(integration, activity, clock_offset=timedelta(0)) -> list[
             integration, after=after, before=before, types=('IMAGE', 'VIDEO'), with_exif=True, size=PAGE, cursor=cursor,
         )
         seen += len(page.items)
-        found += [photo for photo in (_place(asset, line, clock_offset) for asset in page.items) if photo]
+        found += [photo for photo in (_place(asset, line, clock_offset, max_off_track) for asset in page.items) if photo]
         cursor = page.cursor
         if not cursor or not page.items:
             break
@@ -82,7 +87,7 @@ def find_track_photos(integration, activity, clock_offset=timedelta(0)) -> list[
     return sorted(found, key=lambda photo: photo.taken)
 
 
-def _place(asset, line, clock_offset):
+def _place(asset, line, clock_offset, max_off_track):
     if asset.get('type') not in ('IMAGE', 'VIDEO'):
         return None
     taken = asset_moment(asset)
@@ -90,16 +95,16 @@ def _place(asset, line, clock_offset):
         return None
     taken -= clock_offset
     position = asset_position(asset)
-    if position:
-        index, off_track = line.nearest(*position)
-        if off_track > NEAR_TRACK_METERS:
-            return None
+    index, off_track = line.nearest(*position) if position else (None, 0.0)
+    if off_track > max_off_track:
+        return None
+    if position and off_track <= NEAR_TRACK_METERS:
         where, distance, source = position, line.distance[index], 'photo'
     else:
         spot = line.at(taken, MARGIN)
         if spot is None:
             return None
-        where, distance, source, off_track = spot[:2], spot[2], 'track', 0.0
+        where, distance, source = spot[:2], spot[2], 'track'
     return TrackPhoto(
         id=str(asset['id']), file_name=asset.get('originalFileName') or '', is_video=asset['type'] == 'VIDEO',
         taken=taken, lat=where[0], lon=where[1], distance=distance, off_track=off_track, position_from=source,
@@ -122,13 +127,15 @@ def copy_mark(asset_id):
     return f'https://my.immich.app/photos/{asset_id}'
 
 
-def add_track_photos(integration, activity, asset_ids, clock_offset=timedelta(0)) -> list[ContentImage]:
+def add_track_photos(
+    integration, activity, asset_ids, clock_offset=timedelta(0), max_off_track=NEAR_TRACK_METERS,
+) -> list[ContentImage]:
     """Put chosen photos on the activity's visit, where they were taken. Ones already there are left alone."""
     if activity.visit_id is None:
         raise TrackPhotoError('Photos go on a visit, and this activity is on a trip day.', code='activity.no_visit')
     wanted = set(asset_ids)
     chosen = [
-        photo for photo in find_track_photos(integration, activity, clock_offset)
+        photo for photo in find_track_photos(integration, activity, clock_offset, max_off_track)
         if photo.id in wanted and not photo.added
     ]
     return [
