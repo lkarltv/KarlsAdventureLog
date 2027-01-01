@@ -28,7 +28,7 @@ from adventures.serializers.collection import TripVisitSerializer
 from adventures.serializers.day_plan import TRIP_VISIT_HELP, DayDateField, LogVisitSerializer
 from adventures.services import travelers
 from adventures.services.activities import analyze_track, prepare_activity_file, read_track, track_to_gpx
-from adventures.services.activities.line import activity_line, series
+from adventures.services.activities.line import activity_line, max_heart_rate, series
 from adventures.services.activity_import import import_activity, log_session
 from adventures.services.outing_log import (
     ORDERINGS,
@@ -286,10 +286,11 @@ class ActivityViewSet(viewsets.ModelViewSet):
 
         Position, elevation, heart rate, cadence and speed along the track, thinned to at most 2,000 points.
         """
-        line = activity_line(self.get_object())
+        activity = self.get_object()
+        line = activity_line(activity)
         if line is None:
             raise APIError('This activity has no track.', code='activity.no_track', status=404)
-        return Response(series(line))
+        return Response({**series(line), 'max_heart_rate': max_heart_rate(activity.user)})
 
     @extend_schema(responses={200: GradeSystemsSerializer})
     @action(detail=False, methods=['get'], url_path='grade-systems', pagination_class=None)

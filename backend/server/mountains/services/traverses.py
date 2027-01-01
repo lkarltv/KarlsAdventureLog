@@ -1,6 +1,6 @@
 """Several recordings shown as one outing."""
 
-from adventures.services.activities.line import activity_line, series
+from adventures.services.activities.line import activity_line, max_heart_rate, series
 from mountains.models import Traverse
 
 
@@ -50,4 +50,4 @@ def traverse_series(traverse: Traverse):
         return None
     if not timed:
         columns['seconds'] = [None] * len(columns['distance'])
-    return {**columns, 'parts': parts}
+    return {**columns, 'parts': parts, 'max_heart_rate': max_heart_rate(traverse.user)}

@@ -24,6 +24,14 @@
 		hasTrails?: boolean;
 		/** Markers and layers, placed inside the map. */
 		children?: Snippet;
+		/** More buttons in the bar of controls; given their class. */
+		extraControls?: Snippet<[string]>;
+		/** Something over the map, also when it fills the screen. */
+		overlay?: Snippet;
+		/** Whether this map fills the screen. */
+		fullscreen?: boolean;
+		/** The overlay opens something below the bar of controls. */
+		busyBelow?: boolean;
 	}
 
 	let {
@@ -38,10 +46,15 @@
 		showTrails = $bindable(true),
 		hasActivities = false,
 		hasTrails = false,
-		children
+		children,
+		extraControls,
+		overlay,
+		fullscreen = $bindable(false),
+		busyBelow = false
 	}: Props = $props();
 
 	let map: any = $state(undefined);
+	let frame: HTMLDivElement | undefined = $state();
 	let showImagePins = $state(true);
 
 	// With points to fit, `center` is only where the map starts: a later one would undo the fit.
@@ -85,8 +98,15 @@
 	let hasImagePins = $derived((imagePinGeoJson?.features.length ?? 0) > 0);
 </script>
 
+<svelte:document
+	onfullscreenchange={() => {
+		const filling = document.fullscreenElement;
+		fullscreen = Boolean(filling && frame?.contains(filling));
+	}}
+/>
+
 <!-- The same map frame, controls, and photo pins on every detail page. -->
-<div class={bordered ? 'overflow-hidden rounded-xl border border-base-300' : ''}>
+<div bind:this={frame} class={bordered ? 'overflow-hidden rounded-xl border border-base-300' : ''}>
 	<FullMap bind:map bind:basemapType {mapClass} center={mapCenter} {zoom}>
 		{#snippet overlayControls({ map, fullscreenTarget })}
 			<div class="pointer-events-none absolute inset-0 z-20">
@@ -98,7 +118,14 @@
 					{hasTrails}
 					{hasImagePins}
 				/>
-				<MapFloatingControls {map} {fullscreenTarget} bind:basemapType />
+				{@render overlay?.()}
+				<MapFloatingControls
+					{map}
+					{fullscreenTarget}
+					bind:basemapType
+					extra={extraControls}
+					{busyBelow}
+				/>
 			</div>
 		{/snippet}
 

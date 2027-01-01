@@ -2,7 +2,7 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { t } from 'svelte-i18n';
-	import { GeoJSON, LineLayer, Marker } from 'svelte-maplibre';
+	import { GeoJSON, LineLayer } from 'svelte-maplibre';
 	import {
 		formatDistance,
 		getActivityColor,
@@ -17,7 +17,7 @@
 	import type { Activity } from '#lib/types.js';
 	import ActivityComposer from '#lib/components/activities/ActivityComposer.svelte';
 	import GradeBadge from '#lib/components/activities/GradeBadge.svelte';
-	import TrackCharts from '#lib/components/activities/TrackCharts.svelte';
+	import TrackMap from '#lib/components/activities/TrackMap.svelte';
 	import TrackPhotosDialog from '#lib/components/activities/TrackPhotosDialog.svelte';
 	import {
 		formatDuration,
@@ -29,14 +29,12 @@
 	import DeleteWarning from '#lib/components/DeleteWarning.svelte';
 	import DetailCard from '#lib/components/detail/DetailCard.svelte';
 	import DetailHeader from '#lib/components/detail/DetailHeader.svelte';
-	import DetailMap from '#lib/components/detail/DetailMap.svelte';
 	import DetailPhotos from '#lib/components/detail/DetailPhotos.svelte';
 	import DetailStat from '#lib/components/detail/DetailStat.svelte';
 	import ImageDisplayModal from '#lib/components/ImageDisplayModal.svelte';
 	import { makeCover } from '#lib/cover.js';
 	import AppDialog from '#lib/components/shared/AppDialog.svelte';
 	import type { PageData } from './$types';
-	import ChartIcon from '~icons/mdi/chart-areaspline';
 	import DeleteIcon from '~icons/mdi/delete-outline';
 	import ImageMultiple from '~icons/mdi/image-multiple-outline';
 	import ImagePlus from '~icons/mdi/image-plus';
@@ -107,44 +105,9 @@
 		properties: {},
 		geometry: { type: 'LineString' as const, coordinates: line }
 	});
-	let cursor = $state<number | null>(null);
 	let basemapType = $state('default');
 	$effect.pre(() => {
 		basemapType = normalizeBasemapType(page.data.user?.map_style);
-	});
-
-	const pinned = $derived(
-		data.images
-			.map((image, index) => ({ image, index }))
-			.filter(({ image }) => image.latitude != null && image.longitude != null)
-	);
-	/** How far along the track each photo is, by the closest point. */
-	const photoMarks = $derived(
-		series
-			? pinned.map(({ image }) => {
-					let best = 0;
-					let closest = Infinity;
-					const shrink = Math.cos((image.latitude! * Math.PI) / 180);
-					for (let i = 0; i < line.length; i++) {
-						const gap =
-							(line[i][1] - image.latitude!) ** 2 + ((line[i][0] - image.longitude!) * shrink) ** 2;
-						if (gap < closest) [best, closest] = [i, gap];
-					}
-					return series.distance[best];
-				})
-			: []
-	);
-	/** The photo the cursor is at, within two hundredths of the way. */
-	const near = $derived.by(() => {
-		if (cursor == null || !series || photoMarks.length === 0) return null;
-		const here = series.distance[cursor];
-		const reach = (series.distance.at(-1) ?? 0) / 50;
-		let best: number | null = null;
-		photoMarks.forEach((mark, index) => {
-			const gap = Math.abs(mark - here);
-			if (gap <= reach && (best == null || gap < Math.abs(photoMarks[best] - here))) best = index;
-		});
-		return best == null ? null : pinned[best].image.id;
 	});
 
 	let openAt = $state<number | null>(null);
@@ -238,49 +201,21 @@
 	{/if}
 
 	{#if series && line.length > 1}
-		<div class="grid gap-4 lg:grid-cols-2">
-			<DetailMap
-				center={line[0]}
-				fitPoints={line}
-				mapClass="h-80 w-full lg:h-full lg:min-h-112"
-				bind:basemapType
-			>
-				<GeoJSON data={track}>
-					<LineLayer
-						layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-						paint={{ 'line-color': color, 'line-width': 4, 'line-opacity': 0.9 }}
-					/>
-				</GeoJSON>
-				{#each pinned as { image, index } (image.id)}
-					<Marker lngLat={[Number(image.longitude), Number(image.latitude)]}>
-						<button
-							type="button"
-							class={[
-								'block overflow-hidden rounded-full border-2 border-base-100 shadow-md transition-all',
-								near === image.id ? 'z-10 h-16 w-16 ring-2 ring-primary' : 'h-8 w-8'
-							]}
-							aria-label={$t('images.position', {
-								values: { n: index + 1, total: data.images.length }
-							})}
-							onclick={() => (openAt = index)}
-						>
-							<img src={image.image} alt="" class="h-full w-full object-cover" loading="lazy" />
-						</button>
-					</Marker>
-				{/each}
-				{#if cursor != null}
-					<Marker lngLat={line[cursor]}>
-						<span
-							class="block h-4 w-4 rounded-full border-2 border-base-100 bg-primary shadow-md"
-							data-testid="track-cursor"
-						></span>
-					</Marker>
-				{/if}
-			</DetailMap>
-			<DetailCard title={$t('activities.charts')} icon={ChartIcon}>
-				<TrackCharts {series} measurementSystem={units} bind:cursor {photoMarks} />
-			</DetailCard>
-		</div>
+		<TrackMap
+			{series}
+			{line}
+			measurementSystem={units}
+			bind:basemapType
+			images={data.images}
+			onOpenPhoto={(index) => (openAt = index)}
+		>
+			<GeoJSON data={track}>
+				<LineLayer
+					layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+					paint={{ 'line-color': color, 'line-width': 4, 'line-opacity': 0.9 }}
+				/>
+			</GeoJSON>
+		</TrackMap>
 	{:else}
 		<p class="rounded-box border border-base-300 bg-base-100 p-6 text-center text-base-content/70">
 			{$t('activities.no_track')}

@@ -14,6 +14,7 @@
 	import type { User } from '#lib/types.js';
 	import SettingRow from './SettingRow.svelte';
 	import SettingsCard from './SettingsCard.svelte';
+	import TrackIcon from '~icons/mdi/map-marker-path';
 	import Email from '~icons/mdi/email-outline';
 	import Palette from '~icons/mdi/palette';
 	import Ruler from '~icons/mdi/ruler';
@@ -26,6 +27,8 @@
 
 	let { user, onSave }: Props = $props();
 	let usaFlash = $state(false);
+	// Follows the slider while it is held; saved when it is let go.
+	let photoSize = $derived(user.track_photo_size);
 
 	const dateFormatLabels: Record<DateFormatPreference, string> = {
 		locale: 'settings.date_format_locale',
@@ -172,6 +175,56 @@
 						</optgroup>
 					{/each}
 				</select>
+			</SettingRow>
+		</div>
+	</SettingsCard>
+
+	<SettingsCard icon={TrackIcon} title={$t('settings.tracks')}>
+		<div class="divide-y divide-base-300">
+			<SettingRow
+				for="track_photo_size"
+				label={$t('settings.track_photo_size')}
+				hint={$t('settings.track_photo_size_desc')}
+			>
+				<div class="flex items-center gap-3">
+					<input
+						id="track_photo_size"
+						type="range"
+						class="range range-primary range-sm min-w-0 flex-1"
+						min="100"
+						max="500"
+						step="25"
+						aria-describedby="track_photo_size-hint"
+						bind:value={photoSize}
+						onchange={() => onSave({ track_photo_size: photoSize })}
+					/>
+					<output for="track_photo_size" class="w-12 text-end text-sm tabular-nums">
+						{photoSize}%
+					</output>
+				</div>
+			</SettingRow>
+			<SettingRow
+				for="max_heart_rate"
+				label={$t('settings.max_heart_rate')}
+				hint={$t('settings.max_heart_rate_desc')}
+			>
+				<label class="input w-full">
+					<input
+						id="max_heart_rate"
+						type="number"
+						min="100"
+						max="240"
+						inputmode="numeric"
+						placeholder={$t('settings.max_heart_rate_auto')}
+						aria-describedby="max_heart_rate-hint"
+						value={user.max_heart_rate}
+						onchange={(e) => {
+							if (e.currentTarget.reportValidity())
+								onSave({ max_heart_rate: e.currentTarget.valueAsNumber || null });
+						}}
+					/>
+					<span class="label">bpm</span>
+				</label>
 			</SettingRow>
 		</div>
 	</SettingsCard>

@@ -5,6 +5,7 @@ import uuid
 from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -203,6 +204,14 @@ class CustomUser(AbstractUser):
     # A basemap id. No ``choices``, so that adding a basemap needs no migration: the API checks it
     # against ``users.basemaps.BASEMAP_IDS``.
     map_style = models.CharField(max_length=32, default='default')
+    track_photo_size = models.PositiveSmallIntegerField(
+        default=150, validators=[MinValueValidator(100), MaxValueValidator(500)],
+        help_text='How large a photo on a track grows under the cursor, in percent: 100 is 64 pixels.',
+    )
+    max_heart_rate = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(100), MaxValueValidator(240)],
+        help_text='Beats per minute, for the heart rate zones. Empty: the highest of the own recordings.',
+    )
     # E-mails about trips and visits (added to a visit, mentioned in a comment). Off: only the in-app
     # notifications are written (``adventures.services.notifications``).
     email_trip_notifications = models.BooleanField(

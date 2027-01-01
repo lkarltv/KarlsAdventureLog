@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, type Snippet } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { t } from 'svelte-i18n';
 	import { addToast } from '#lib/toasts.js';
@@ -18,6 +18,10 @@
 		fullscreenTarget?: HTMLElement | null;
 		/** When true, render inline (no absolute positioning) for use inside a parent toolbar. */
 		embedded?: boolean;
+		/** More buttons at the start of the bar. */
+		extra?: Snippet<[string]>;
+		/** Something opens below the bar: the compass goes beside it. */
+		busyBelow?: boolean;
 	}
 
 	let {
@@ -25,7 +29,9 @@
 		basemapType = $bindable('default'),
 		showBasemapSelector = true,
 		fullscreenTarget = null,
-		embedded = false
+		embedded = false,
+		extra,
+		busyBelow = false
 	}: Props = $props();
 
 	let isFullscreen = $state(false);
@@ -149,6 +155,7 @@
 	<div
 		class="pointer-events-auto flex items-center rounded-xl border border-base-300 shadow-md bg-base-100/90 backdrop-blur-lg divide-x divide-base-300/80 overflow-visible"
 	>
+		{@render extra?.(btnClass)}
 		{#if showBasemapSelector}
 			<div class="shrink-0 relative z-[60]">
 				<MapStyleSelector bind:basemapType />
@@ -203,7 +210,10 @@
 		<!-- Below the bar, so the other buttons stay put and a phone's search box keeps its width. -->
 		<button
 			type="button"
-			class="pointer-events-auto absolute end-0 top-full mt-2 grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-base-300 bg-base-100/90 shadow-md backdrop-blur-lg hover:bg-base-200 max-sm:h-11 max-sm:w-11"
+			class={[
+				'pointer-events-auto absolute grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-base-300 bg-base-100/90 shadow-md backdrop-blur-lg hover:bg-base-200 max-sm:h-11 max-sm:w-11',
+				busyBelow ? 'end-full top-0 me-2' : 'end-0 top-full mt-2'
+			]}
 			transition:fade={{ duration: 150 }}
 			onclick={resetNorth}
 			aria-label={$t('map.reset_north')}

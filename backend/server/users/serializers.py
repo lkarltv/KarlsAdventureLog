@@ -63,6 +63,7 @@ class UserDetailsSerializer(serializers.ModelSerializer):
             extra_fields.append('map_style')
         if hasattr(UserModel, 'email_trip_notifications'):
             extra_fields.append('email_trip_notifications')
+        extra_fields += ['track_photo_size', 'max_heart_rate']
 
         fields = ['pk', *extra_fields]
         read_only_fields = ('email', 'date_joined', 'is_staff', 'is_superuser', 'is_active', 'pk', 'disable_password')
@@ -194,6 +195,8 @@ class CustomUserDetailsSerializer(UserDetailsSerializer):
 
 # Account details that belong to the signed-in user only. Anyone else's view of a person omits them.
 PRIVATE_USER_FIELDS = (
+    'track_photo_size',
+    'max_heart_rate',
     'email_trip_notifications',
     'has_password',
     'disable_password',

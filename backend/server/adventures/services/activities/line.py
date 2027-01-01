@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from math import cos, hypot, radians
 
+from django.db.models import Max
+
 from .reading import read_track
 
 METERS_PER_DEGREE = 111_195.0
@@ -143,6 +145,22 @@ def speeds(line: TrackLine) -> list:
         span = line.time[last] - line.time[first]
         result.append(round((line.distance[last] - line.distance[first]) / span, 2) if span > 0 else 0.0)
     return result
+
+
+# A strap that slips reads far above any heart.
+_HIGHEST_HEART_RATE = 230
+
+
+def max_heart_rate(user) -> int | None:
+    """The maximum heart rate of ``user``: the one they set, else the highest they ever recorded."""
+    from adventures.models import Activity
+
+    if user.max_heart_rate:
+        return user.max_heart_rate
+    highest = Activity.objects.filter(
+        user=user, max_heart_rate__lte=_HIGHEST_HEART_RATE,
+    ).aggregate(highest=Max('max_heart_rate'))['highest']
+    return round(highest) if highest else None
 
 
 def series(line: TrackLine) -> dict:

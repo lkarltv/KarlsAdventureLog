@@ -28,6 +28,10 @@ declare global {
 				default_currency: string;
 				date_format?: string;
 				map_style: string;
+				/** How large a photo on a track grows, in percent of 64 pixels. */
+				track_photo_size: number;
+				/** For the heart rate zones; null: the highest of the own recordings. */
+				max_heart_rate: number | null;
 			} | null;
 			subscription: {
 				status: 'trial' | 'active' | 'canceled' | 'past_due';

@@ -884,7 +884,13 @@
 		"restore_done": "Your backup was restored.",
 		"delete_account_enter_password": "Enter your password to delete your account.",
 		"password_disable": "Turn off password sign-in",
-		"background_preview": "Background preview"
+		"background_preview": "Background preview",
+		"tracks": "Tracks",
+		"track_photo_size": "Photo size on the track",
+		"track_photo_size_desc": "How large a photo grows when you move over it or over the charts. From 200% you see the whole photo.",
+		"max_heart_rate": "Maximum heart rate",
+		"max_heart_rate_desc": "Sets the five heart rate zones. Leave it empty to use the highest of your recordings.",
+		"max_heart_rate_auto": "From recordings"
 	},
 	"collection": {
 		"undo": "Undo",
@@ -2470,7 +2476,12 @@
 		"open_place": "Open the place",
 		"open_trip": "Open the trip",
 		"delete_confirm": "This deletes the activity and its track. The place and the visit stay.",
-		"delete_failed": "Could not delete this activity."
+		"delete_failed": "Could not delete this activity.",
+		"chart_highest": "Highest",
+		"zone": "Zone {n}",
+		"zones": "Heart rate zones",
+		"zones_of": "Maximum {bpm} bpm",
+		"chart_hint_photos": "Click to open a photo, click again to pin it"
 	},
 	"merge_copies": {
 		"banner": "{count, plural, one {You already have # copy of a location in this trip.} other {You already have # copies of locations in this trip.}}",
@@ -2764,5 +2775,12 @@
 		"none": "None",
 		"photos": "Only photos",
 		"videos": "Only videos"
+	},
+	"track_map": {
+		"charts": "Charts",
+		"pin": "Pin",
+		"unpin": "Unpin",
+		"play": "Play the video",
+		"resize": "Resize"
 	}
 }

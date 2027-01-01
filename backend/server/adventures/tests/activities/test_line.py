@@ -43,8 +43,16 @@ class SeriesEndpointTests(APITestCase):
         url = f'/api/activities/{activity.pk}/series/'
         self.client.force_authenticate(user)
         body = self.client.get(url).data
-        self.assertEqual({len(column) for column in body.values()}, {300})
+        self.assertEqual({len(column) for column in body.values() if isinstance(column, list)}, {300})
         self.assertEqual((body['heart_rate'][5], body['seconds'][5]), (120, 5))
+        # Heart rate zones: the highest ever recorded, without the strap's nonsense, unless one is set.
+        self.assertIsNone(body['max_heart_rate'])
+        for beats in (182, 255):
+            Activity.objects.create(user=user, visit=visit, name='B', max_heart_rate=beats)
+        self.assertEqual(self.client.get(url).data['max_heart_rate'], 182)
+        user.max_heart_rate = 190
+        user.save()
+        self.assertEqual(self.client.get(url).data['max_heart_rate'], 190)
         # The watch's own total wins over what adds up between the points, about 419 m.
         Activity.objects.update(distance=400)
         self.assertEqual(self.client.get(url).data['distance'][-1], 400)
