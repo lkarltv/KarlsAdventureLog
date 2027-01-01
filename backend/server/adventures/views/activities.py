@@ -36,6 +36,7 @@ from adventures.services.outing_log import (
     activity_totals,
     filter_activities,
     logged_activities,
+    one_per_epic,
 )
 from adventures.services.day_plan import DayPlanError
 from adventures.services.day_plan.files import activity_collection, promote_day_activity
@@ -66,7 +67,13 @@ class ActivityLogQuerySerializer(serializers.Serializer):
         child=serializers.ChoiceField(choices=SPORT_TYPE_CHOICES), required=False, help_text='Repeat it for more than one.'
     )
     year = serializers.IntegerField(required=False, min_value=1900, max_value=2200)
+    since = serializers.DateField(required=False, help_text='Started on this day or later, in UTC.')
+    until = serializers.DateField(required=False, help_text='Started on this day or earlier, in UTC.')
     ordering = serializers.ChoiceField(choices=list(ORDERINGS), default='-start_date')
+    group_epics = serializers.BooleanField(
+        default=False, help_text='List only the latest activity of each epic, standing for all of it. `count` is then '
+        'the number of rows; `totals` still cover every activity.',
+    )
     page = serializers.IntegerField(required=False, min_value=1)
     page_size = serializers.IntegerField(required=False, min_value=1, max_value=1000)
 
@@ -265,14 +272,17 @@ class ActivityViewSet(viewsets.ModelViewSet):
         mine = logged_activities(request.user)
         rows = filter_activities(
             mine, q=params.get('q', '').strip(), sport_types=params.get('sport_type') or (),
-            year=params.get('year'), ordering=params['ordering'],
+            year=params.get('year'), ordering=params['ordering'], since=params.get('since'), until=params.get('until'),
         )
+        totals = activity_totals(rows)
+        if params['group_epics']:
+            rows = one_per_epic(rows)
         pages = StandardResultsSetPagination()
         page = pages.paginate_queryset(
-            rows.select_related('visit__location', 'day__collection', 'collection'), request, view=self
+            rows.select_related('visit__location', 'day__collection', 'collection', 'epic_part__epic'), request, view=self
         )
         body = pages.get_paginated_response(LoggedActivitySerializer(page, many=True).data).data
-        body['totals'] = ActivityTotalsSerializer(activity_totals(rows)).data
+        body['totals'] = ActivityTotalsSerializer(totals).data
         body.update(activity_facets(mine))
         return Response(body)
 

@@ -2415,6 +2415,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/epics/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List epics
+         * @description Several activities shown as one adventure, of any sport and over any number of days. An activity is
+         *     part of one epic at most. Deleting an epic keeps its activities.
+         */
+        get: operations["epics_list"];
+        put?: never;
+        /**
+         * Create an epic
+         * @description Several activities shown as one adventure, of any sport and over any number of days. An activity is
+         *     part of one epic at most. Deleting an epic keeps its activities.
+         */
+        post: operations["epics_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/epics/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an epic
+         * @description Several activities shown as one adventure, of any sport and over any number of days. An activity is
+         *     part of one epic at most. Deleting an epic keeps its activities.
+         */
+        get: operations["epics_retrieve"];
+        /**
+         * Replace an epic
+         * @description Several activities shown as one adventure, of any sport and over any number of days. An activity is
+         *     part of one epic at most. Deleting an epic keeps its activities.
+         */
+        put: operations["epics_update"];
+        post?: never;
+        /**
+         * Delete an epic
+         * @description Several activities shown as one adventure, of any sport and over any number of days. An activity is
+         *     part of one epic at most. Deleting an epic keeps its activities.
+         */
+        delete: operations["epics_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update an epic
+         * @description Several activities shown as one adventure, of any sport and over any number of days. An activity is
+         *     part of one epic at most. Deleting an epic keeps its activities.
+         */
+        patch: operations["epics_partial_update"];
+        trace?: never;
+    };
+    "/api/epics/{id}/photos/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The photos of its activities, in the order of the days */
+        get: operations["epics_photos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/epics/{id}/series/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tracks of an epic one after another, for charts */
+        get: operations["epics_series"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/globe-spin/": {
         parameters: {
             query?: never;
@@ -4322,79 +4418,6 @@ export interface paths {
          *     A journey in a collection belongs to the collection owner and can be changed by its editors.
          */
         patch: operations["transportations_partial_update"];
-        trace?: never;
-    };
-    "/api/traverses/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List traverses
-         * @description Several recordings that were one outing, such as a tour from hut to hut. Deleting one keeps the recordings.
-         */
-        get: operations["traverses_list"];
-        put?: never;
-        /**
-         * Create a traverse
-         * @description Several recordings that were one outing, such as a tour from hut to hut. Deleting one keeps the recordings.
-         */
-        post: operations["traverses_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/traverses/{id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get a traverse
-         * @description Several recordings that were one outing, such as a tour from hut to hut. Deleting one keeps the recordings.
-         */
-        get: operations["traverses_retrieve"];
-        /**
-         * Replace a traverse
-         * @description Several recordings that were one outing, such as a tour from hut to hut. Deleting one keeps the recordings.
-         */
-        put: operations["traverses_update"];
-        post?: never;
-        /**
-         * Delete a traverse
-         * @description Several recordings that were one outing, such as a tour from hut to hut. Deleting one keeps the recordings.
-         */
-        delete: operations["traverses_destroy"];
-        options?: never;
-        head?: never;
-        /**
-         * Update a traverse
-         * @description Several recordings that were one outing, such as a tour from hut to hut. Deleting one keeps the recordings.
-         */
-        patch: operations["traverses_partial_update"];
-        trace?: never;
-    };
-    "/api/traverses/{id}/series/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The tracks of a traverse one after another, for charts */
-        get: operations["traverses_series"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/users/": {
@@ -7926,6 +7949,129 @@ export interface components {
             /** @description An Endurain API key with the `activities:read` scope. */
             api_key: string;
         };
+        Epic: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            notes?: string;
+            /** @description The photo it is shown with. */
+            readonly cover: components["schemas"]["ContentImage"] | null;
+            /** @description In the order they were made. */
+            readonly activities: components["schemas"]["LoggedActivity"][];
+            readonly days: components["schemas"]["EpicDay"][];
+            readonly totals: components["schemas"]["EpicTotals"];
+        };
+        EpicDay: {
+            /** @description By the calendar, so rest days leave a gap; counted one by one when they are months apart. Null for activities without a date. */
+            number: number | null;
+            /** Format: date */
+            date: string | null;
+            activities: string[];
+            totals: components["schemas"]["EpicTotals"];
+        };
+        /**
+         * @description Mixin for serializers with a single `coordinates` PointField on the model.
+         *
+         *     Declares writable `latitude` and `longitude` on the serializer; maps them to
+         *     `coordinates` in validated_data before create/update.
+         */
+        EpicPhoto: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uri */
+            readonly image: string | null;
+            is_primary?: boolean;
+            /**
+             * Format: uuid
+             * @description The owner.
+             */
+            readonly user: string;
+            readonly immich_id: string | null;
+            readonly source: components["schemas"]["ImageSourceEnum"];
+            /** Format: uri */
+            readonly source_url: string;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
+            /**
+             * Format: uri
+             * @description The address that plays it, for a video; `image` is its still picture. Null for a photo.
+             */
+            readonly video: string | null;
+            /** @description The activities of the epic it belongs to: those of its visit. */
+            readonly activities: string[];
+        };
+        EpicRequest: {
+            name: string;
+            notes?: string;
+            /** @description The activities it is made of, all of them. Their dates decide the order. One that is part of another epic is refused (`epic.activity_taken`). */
+            activity_ids?: string[];
+            /**
+             * Format: uuid
+             * @description One of its photos (`photos/`), or null to let it choose.
+             */
+            cover_image?: string | null;
+        };
+        /** @description The tracks of an epic one after another. Distance and time run on; the nights between do not count. */
+        EpicSeries: {
+            latitude: number[];
+            longitude: number[];
+            /** @description Meters from the start. */
+            distance: number[];
+            /** @description Since the start. */
+            seconds: (number | null)[];
+            /** @description Meters. */
+            elevation: (number | null)[];
+            heart_rate: (number | null)[];
+            cadence: (number | null)[];
+            /** @description m/s, over a minute. */
+            speed: (number | null)[];
+            /** @description What the heart rate zones are measured against: the one set in the preferences, else the highest of all own recordings. */
+            max_heart_rate: number | null;
+            parts: components["schemas"]["EpicTrack"][];
+        };
+        EpicTotals: {
+            count: number;
+            /**
+             * Format: double
+             * @description Meters.
+             */
+            distance: number;
+            /**
+             * Format: double
+             * @description Meters.
+             */
+            elevation_gain: number;
+            /**
+             * Format: double
+             * @description Meters.
+             */
+            elevation_loss: number;
+            /** Format: double */
+            moving_seconds: number;
+            /** Format: double */
+            calories: number;
+            /**
+             * Format: double
+             * @description Meters.
+             */
+            highest: number | null;
+            /** Format: date-time */
+            start_date: string | null;
+            /**
+             * Format: date-time
+             * @description When the last activity started.
+             */
+            end_date: string | null;
+        };
+        EpicTrack: {
+            /** Format: uuid */
+            activity: string;
+            name: string;
+            /** @description Its first position in the columns. */
+            start: number;
+        };
         Error: {
             /** @description A message that can be shown to the user. */
             detail: string;
@@ -8939,6 +9085,8 @@ export interface components {
             readonly location: components["schemas"]["ActivityPlace"] | null;
             /** @description The collection of an activity on a trip day or in Ideas. */
             readonly trip: components["schemas"]["ActivityPlace"] | null;
+            /** @description The epic it is part of. */
+            readonly epic: components["schemas"]["ActivityPlace"] | null;
             readonly has_track: boolean;
         };
         MadeLocationsPrivate: {
@@ -9597,6 +9745,17 @@ export interface components {
             /** @description Beats per minute, for the heart rate zones. Empty: the highest of the own recordings. */
             max_heart_rate?: number | null;
         };
+        PatchedEpicRequest: {
+            name?: string;
+            notes?: string;
+            /** @description The activities it is made of, all of them. Their dates decide the order. One that is part of another epic is refused (`epic.activity_taken`). */
+            activity_ids?: string[];
+            /**
+             * Format: uuid
+             * @description One of its photos (`photos/`), or null to let it choose.
+             */
+            cover_image?: string | null;
+        };
         PatchedGarminIntegrationRequest: {
             /** @description From Garmin Connect on the web: Settings > Personal API Key. */
             api_key?: string;
@@ -9800,12 +9959,6 @@ export interface components {
             end_timezone?: (components["schemas"]["TimezoneEnum"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
             start_code?: string | null;
             end_code?: string | null;
-        };
-        PatchedTraverseRequest: {
-            name?: string;
-            notes?: string;
-            /** @description The recordings it is made of. Their dates decide the order. */
-            activity_ids?: string[];
         };
         /** @description A visit to a location: when, who went, its rating, cost and notes, and its photos, files and activities. */
         PatchedVisitRequest: {
@@ -11758,78 +11911,6 @@ export interface components {
             last_name: string;
             readonly profile_pic: string | null;
         };
-        Traverse: {
-            /** Format: uuid */
-            readonly id: string;
-            name: string;
-            notes?: string;
-            /** @description In the order they were made. */
-            readonly activities: components["schemas"]["LoggedActivity"][];
-            readonly totals: components["schemas"]["TraverseTotals"];
-        };
-        TraversePart: {
-            /** Format: uuid */
-            activity: string;
-            name: string;
-            /** @description Its first position in the columns. */
-            start: number;
-        };
-        TraverseRequest: {
-            name: string;
-            notes?: string;
-            /** @description The recordings it is made of. Their dates decide the order. */
-            activity_ids?: string[];
-        };
-        /** @description The tracks of a traverse one after another. Distance and time run on; the nights between do not count. */
-        TraverseSeries: {
-            latitude: number[];
-            longitude: number[];
-            /** @description Meters from the start. */
-            distance: number[];
-            /** @description Since the start. */
-            seconds: (number | null)[];
-            /** @description Meters. */
-            elevation: (number | null)[];
-            heart_rate: (number | null)[];
-            cadence: (number | null)[];
-            /** @description m/s, over a minute. */
-            speed: (number | null)[];
-            /** @description What the heart rate zones are measured against: the one set in the preferences, else the highest of all own recordings. */
-            max_heart_rate: number | null;
-            parts: components["schemas"]["TraversePart"][];
-        };
-        TraverseTotals: {
-            count: number;
-            /**
-             * Format: double
-             * @description Meters.
-             */
-            distance: number;
-            /**
-             * Format: double
-             * @description Meters.
-             */
-            elevation_gain: number;
-            /**
-             * Format: double
-             * @description Meters.
-             */
-            elevation_loss: number;
-            /** Format: double */
-            moving_seconds: number;
-            /**
-             * Format: double
-             * @description Meters.
-             */
-            highest: number | null;
-            /** Format: date-time */
-            start_date: string | null;
-            /**
-             * Format: date-time
-             * @description When the last recording started.
-             */
-            end_date: string | null;
-        };
         /**
          * @description * `upcoming` - upcoming
          *     * `in_progress` - in_progress
@@ -13469,6 +13550,8 @@ export interface operations {
     activities_log: {
         parameters: {
             query?: {
+                /** @description List only the latest activity of each epic, standing for all of it. `count` is then the number of rows; `totals` still cover every activity. */
+                group_epics?: boolean;
                 /**
                  * @description * `-start_date` - -start_date
                  *     * `start_date` - start_date
@@ -13482,8 +13565,12 @@ export interface operations {
                 page_size?: number;
                 /** @description In the name or the place, or a grade. */
                 q?: string;
+                /** @description Started on this day or later, in UTC. */
+                since?: string;
                 /** @description Repeat it for more than one. */
                 sport_type?: ("General" | "Run" | "TrailRun" | "Walk" | "Hike" | "VirtualRun" | "Ride" | "MountainBikeRide" | "GravelRide" | "EBikeRide" | "EMountainBikeRide" | "Velomobile" | "VirtualRide" | "Canoeing" | "Kayaking" | "Kitesurfing" | "Rowing" | "StandUpPaddling" | "Surfing" | "Swim" | "Windsurfing" | "Sailing" | "IceSkate" | "AlpineSki" | "BackcountrySki" | "NordicSki" | "Snowboard" | "Snowshoe" | "Handcycle" | "InlineSkate" | "RockClimbing" | "Bouldering" | "ViaFerrata" | "Mountaineering" | "IceClimbing" | "RollerSki" | "Golf" | "Skateboard" | "Soccer" | "Wheelchair" | "Badminton" | "Tennis" | "Pickleball" | "Crossfit" | "Elliptical" | "StairStepper" | "WeightTraining" | "Yoga" | "Workout" | "HIIT" | "Pilates" | "TableTennis" | "Squash" | "Racquetball" | "VirtualRow")[];
+                /** @description Started on this day or earlier, in UTC. */
+                until?: string;
                 year?: number;
             };
             header?: never;
@@ -20766,6 +20853,419 @@ export interface operations {
             };
         };
     };
+    epics_list: {
+        parameters: {
+            query?: {
+                /** @description Only the epic this activity is part of. */
+                activity?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Epic"][];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    epics_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EpicRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EpicRequest"];
+                "multipart/form-data": components["schemas"]["EpicRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Epic"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    epics_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this epic. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Epic"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    epics_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this epic. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EpicRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EpicRequest"];
+                "multipart/form-data": components["schemas"]["EpicRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Epic"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    epics_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this epic. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    epics_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this epic. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedEpicRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedEpicRequest"];
+                "multipart/form-data": components["schemas"]["PatchedEpicRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Epic"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    epics_photos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this epic. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EpicPhoto"][];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not exist, or you cannot see it (`not_found`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    epics_series: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this epic. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EpicSeries"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No track to show. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     globe_spin_retrieve: {
         parameters: {
             query?: never;
@@ -27702,358 +28202,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PreconditionFailed"];
                 };
-            };
-        };
-    };
-    traverses_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Traverse"][];
-                };
-            };
-            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    traverses_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TraverseRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["TraverseRequest"];
-                "multipart/form-data": components["schemas"]["TraverseRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Traverse"];
-                };
-            };
-            /** @description The request was not valid. `fields` lists the problems for each input. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationError"];
-                };
-            };
-            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description You can see this resource but may not do this to it (`permission_denied`). */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    traverses_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this traverse. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Traverse"];
-                };
-            };
-            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description You can see this resource but may not do this to it (`permission_denied`). */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The resource does not exist, or you cannot see it (`not_found`). */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    traverses_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this traverse. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TraverseRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["TraverseRequest"];
-                "multipart/form-data": components["schemas"]["TraverseRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Traverse"];
-                };
-            };
-            /** @description The request was not valid. `fields` lists the problems for each input. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationError"];
-                };
-            };
-            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description You can see this resource but may not do this to it (`permission_denied`). */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The resource does not exist, or you cannot see it (`not_found`). */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    traverses_destroy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this traverse. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No response body */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description You can see this resource but may not do this to it (`permission_denied`). */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The resource does not exist, or you cannot see it (`not_found`). */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    traverses_partial_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this traverse. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["PatchedTraverseRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedTraverseRequest"];
-                "multipart/form-data": components["schemas"]["PatchedTraverseRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Traverse"];
-                };
-            };
-            /** @description The request was not valid. `fields` lists the problems for each input. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidationError"];
-                };
-            };
-            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description You can see this resource but may not do this to it (`permission_denied`). */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The resource does not exist, or you cannot see it (`not_found`). */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    traverses_series: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this traverse. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TraverseSeries"];
-                };
-            };
-            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description You can see this resource but may not do this to it (`permission_denied`). */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description No track to show. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

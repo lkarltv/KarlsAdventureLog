@@ -1,11 +1,11 @@
-"""Climbing, peaks and traverses. Mounted at ``api/``."""
+"""Climbing, peaks and epics. Mounted at ``api/``."""
 
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from mountains.views import (
-    AscentViewSet, ClimbingRouteViewSet, ClimbingStatsView, CragViewSet, PeakViewSet, SectorViewSet, SummitViewSet,
-    TopoViewSet, TraverseViewSet,
+    AscentViewSet, ClimbingRouteViewSet, ClimbingStatsView, CragViewSet, EpicViewSet, PeakViewSet, SectorViewSet, SummitViewSet,
+    TopoViewSet,
 )
 
 router = DefaultRouter()
@@ -17,7 +17,7 @@ router.register(r'climbing/topos', TopoViewSet, basename='topos')
 router.register(r'climbing/ascents', AscentViewSet, basename='ascents')
 router.register(r'peaks', PeakViewSet, basename='peaks')
 router.register(r'summits', SummitViewSet, basename='summits')
-router.register(r'traverses', TraverseViewSet, basename='traverses')
+router.register(r'epics', EpicViewSet, basename='epics')
 
 urlpatterns = [
     path('climbing/stats/', ClimbingStatsView.as_view(), name='climbing-stats'),

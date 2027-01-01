@@ -1,4 +1,4 @@
-/** Peaks, summits and traverses: shapes and requests. Climbing (`climbing.ts`) sends its requests here too. */
+/** Peaks and summits: shapes and requests. Climbing (`climbing.ts`) and epics send their requests here too. */
 
 import { get } from 'svelte/store';
 import { t } from 'svelte-i18n';
@@ -9,8 +9,6 @@ export type PeakSummary = Schemas['PeakList'];
 export type Peak = Schemas['Peak'];
 export type PeakOnTrack = Schemas['PeakOnTrack'];
 export type Summit = Schemas['Summit'];
-export type Traverse = Schemas['Traverse'];
-export type TraverseSeries = Schemas['TraverseSeries'];
 
 /**
  * Sends JSON to `/api/<path>`. Returns the answer, or null after showing what went wrong.

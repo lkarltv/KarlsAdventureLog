@@ -1,4 +1,4 @@
-"""Recordings from a watch, their photos, peaks and traverses."""
+"""Recordings from a watch, their photos, peaks and epics."""
 
 from __future__ import annotations
 
@@ -147,7 +147,7 @@ async def place_photos(
     ))
 
 
-# -- peaks and traverses
+# -- peaks and epics
 
 @reads
 async def list_peaks(ctx: Context) -> Any:
@@ -193,12 +193,39 @@ async def log_peaks_on_activity(
 
 
 @reads
-async def list_traverses(ctx: Context) -> Any:
-    """Outings made of several recordings, with their totals."""
-    return await call(ctx, 'GET', '/api/traverses/')
+async def list_epics(ctx: Context) -> Any:
+    """The user's epics: several activities shown as one adventure, such as a tour of many days. With totals, without the days."""
+    epics = await call(ctx, 'GET', '/api/epics/')
+    return [
+        {
+            **{name: epic[name] for name in ('id', 'name', 'notes', 'totals')},
+            'activities': [{'id': one['id'], 'name': one['name']} for one in epic['activities']],
+        }
+        for epic in epics
+    ]
+
+
+@reads
+async def get_epic(ctx: Context, epic: UUID) -> Any:
+    """One epic: its days with their totals, and its activities of any sport in the order they were made."""
+    return await call(ctx, 'GET', f'/api/epics/{epic}/')
 
 
 @writes
-async def add_traverse(ctx: Context, name: str, activities: Annotated[list[UUID], Field(min_length=1)], notes: str | None = None) -> Any:
-    """Join several recordings into one outing, such as the days of a hut-to-hut tour."""
-    return await call(ctx, 'POST', '/api/traverses/', body=given(name=name, activity_ids=activities, notes=notes))
+async def add_epic(
+    ctx: Context, name: str, activities: Annotated[list[UUID], Field(min_length=1)], notes: str | None = None,
+) -> Any:
+    """Group activities into an epic, of any sport and over any number of days. An activity is part of one epic at most."""
+    return await call(ctx, 'POST', '/api/epics/', body=given(name=name, activity_ids=activities, notes=notes))
+
+
+@writes
+async def update_epic(
+    ctx: Context, epic: UUID, name: str | None = None, notes: str | None = None,
+    activities: Annotated[list[UUID] | None, Field(description='All of them: those left out are taken out.')] = None,
+    cover_photo: Annotated[UUID | None, Field(description='One of the photos of its activities.')] = None,
+) -> Any:
+    """Change an epic. Only what is given changes."""
+    return await call(ctx, 'PATCH', f'/api/epics/{epic}/', body=given(
+        name=name, notes=notes, activity_ids=activities, cover_image=cover_photo,
+    ))

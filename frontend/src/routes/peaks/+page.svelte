@@ -2,13 +2,12 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { t } from 'svelte-i18n';
-	import { formatDistance, getElevation, normalizeBasemapType } from '#lib';
+	import { getElevation, normalizeBasemapType } from '#lib';
 	import { dateFormatFromUser, formatDisplayDate } from '#lib/dateFormat.js';
 	import { sectionIcons } from '#lib/icons.js';
 	import { mountainApi, type PeakSummary, type Summit } from '#lib/mountains.js';
 	import PeakDialog from '#lib/components/peaks/PeakDialog.svelte';
 	import SummitDialog from '#lib/components/peaks/SummitDialog.svelte';
-	import TraverseDialog from '#lib/components/peaks/TraverseDialog.svelte';
 	import DeleteWarning from '#lib/components/DeleteWarning.svelte';
 	import DetailMap from '#lib/components/detail/DetailMap.svelte';
 	import DetailMapPin from '#lib/components/detail/DetailMapPin.svelte';
@@ -20,7 +19,6 @@
 	import FlagIcon from '~icons/mdi/flag-triangle';
 	import Pencil from '~icons/mdi/pencil';
 	import Plus from '~icons/mdi/plus';
-	import RouteIcon from '~icons/mdi/map-marker-path';
 
 	let { data }: { data: PageData } = $props();
 
@@ -31,13 +29,7 @@
 
 	const tabs = $derived([
 		{ id: 'peaks', label: $t('peaks.peaks'), icon: sectionIcons.peaks, count: data.peaks.length },
-		{ id: 'log', label: $t('peaks.summit_log'), icon: FlagIcon, count: data.summits.length },
-		{
-			id: 'traverses',
-			label: $t('peaks.traverses'),
-			icon: RouteIcon,
-			count: data.traverses.length
-		}
+		{ id: 'log', label: $t('peaks.summit_log'), icon: FlagIcon, count: data.summits.length }
 	]);
 	const tab = $derived.by(() => {
 		const wanted = page.url.searchParams.get('tab');
@@ -47,7 +39,7 @@
 	const show = (query: string) => goto(query, { reset: false, replace: true });
 
 	type Dialog =
-		| { kind: 'new-peak' | 'new-traverse' }
+		| { kind: 'new-peak' }
 		| { kind: 'edit-peak' | 'delete-peak' | 'summit'; peak: PeakSummary }
 		| { kind: 'edit-summit'; summit: Summit };
 	let dialog = $state.raw<Dialog | null>(null);
@@ -114,23 +106,13 @@
 		: undefined}
 >
 	{#snippet actions()}
-		{#if tab === 'traverses'}
-			<button
-				type="button"
-				class="btn btn-primary btn-sm"
-				onclick={() => (dialog = { kind: 'new-traverse' })}
-			>
-				<Plus class="h-5 w-5" />{$t('peaks.new_traverse')}
-			</button>
-		{:else}
-			<button
-				type="button"
-				class="btn btn-primary btn-sm"
-				onclick={() => (dialog = { kind: 'new-peak' })}
-			>
-				<Plus class="h-5 w-5" />{$t('peaks.new_peak')}
-			</button>
-		{/if}
+		<button
+			type="button"
+			class="btn btn-primary btn-sm"
+			onclick={() => (dialog = { kind: 'new-peak' })}
+		>
+			<Plus class="h-5 w-5" />{$t('peaks.new_peak')}
+		</button>
 	{/snippet}
 	<Tabs {tabs} value={tab} label={$t('peaks.title')} onChange={(id) => show(`?tab=${id}`)} />
 </PageHeader>
@@ -241,7 +223,7 @@
 				</div>
 			</div>
 		{/if}
-	{:else if tab === 'log'}
+	{:else}
 		<div class="space-y-4">
 			{#each years as [year, summits] (year)}
 				<section class="rounded-box border border-base-300 bg-base-100 px-4 pt-3 pb-1">
@@ -263,47 +245,6 @@
 				/>
 			{/each}
 		</div>
-	{:else if data.traverses.length === 0}
-		<EmptyState
-			icon={RouteIcon}
-			title={$t('peaks.no_traverses')}
-			text={$t('peaks.no_traverses_text')}
-		>
-			<button
-				type="button"
-				class="btn btn-primary"
-				onclick={() => (dialog = { kind: 'new-traverse' })}
-			>
-				<Plus class="h-5 w-5" />{$t('peaks.new_traverse')}
-			</button>
-		</EmptyState>
-	{:else}
-		<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-			{#each data.traverses as traverse (traverse.id)}
-				<li>
-					<a
-						href="/peaks/traverses/{traverse.id}"
-						class="block h-full rounded-box border border-base-300 bg-base-100 p-4 transition-shadow hover:shadow-lg"
-					>
-						<span class="block text-lg font-bold">{traverse.name}</span>
-						<span class="block text-sm text-base-content/70">
-							{[
-								traverse.totals.start_date &&
-									formatDisplayDate(traverse.totals.start_date.slice(0, 10), dateFormat),
-								$t('peaks.recording_count', { values: { count: traverse.totals.count } })
-							]
-								.filter(Boolean)
-								.join(' · ')}
-						</span>
-						<span class="mt-2 block">
-							{formatDistance(units, traverse.totals.distance)} · ↑ {height(
-								traverse.totals.elevation_gain
-							)}
-						</span>
-					</a>
-				</li>
-			{/each}
-		</ul>
 	{/if}
 </div>
 
@@ -324,11 +265,6 @@
 		peak={{ id: dialog.summit.peak, name: dialog.summit.peak_name }}
 		summit={dialog.summit}
 		onSaved={changed}
-		onClose={() => (dialog = null)}
-	/>
-{:else if dialog?.kind === 'new-traverse'}
-	<TraverseDialog
-		onSaved={(traverse) => goto(`/peaks/traverses/${traverse.id}`)}
 		onClose={() => (dialog = null)}
 	/>
 {:else if dialog?.kind === 'delete-peak'}

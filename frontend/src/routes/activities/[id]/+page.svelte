@@ -35,6 +35,7 @@
 	import { makeCover } from '#lib/cover.js';
 	import AppDialog from '#lib/components/shared/AppDialog.svelte';
 	import type { PageData } from './$types';
+	import EpicIcon from '~icons/mdi/flag-variant';
 	import DeleteIcon from '~icons/mdi/delete-outline';
 	import ImageMultiple from '~icons/mdi/image-multiple-outline';
 	import ImagePlus from '~icons/mdi/image-plus';
@@ -170,6 +171,11 @@
 		{:else if activity.day_collection}
 			<a class="link link-primary text-sm" href="/collections/{activity.day_collection}">
 				{$t('activities.open_trip')}
+			</a>
+		{/if}
+		{#if data.epic}
+			<a class="badge badge-primary gap-1" href="/epics/{data.epic.id}">
+				<EpicIcon class="h-3.5 w-3.5" />{data.epic.name}
 			</a>
 		{/if}
 	{/snippet}

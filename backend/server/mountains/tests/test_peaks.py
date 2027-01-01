@@ -11,7 +11,7 @@ from core.geo import make_point
 from core.results import ProviderResult
 from core.testing import make_user
 from jobs.testing import queued_jobs, run_pending_jobs
-from mountains.models import Peak, Summit, Traverse
+from mountains.models import Peak, Summit
 
 
 def north(meters):
@@ -125,37 +125,12 @@ class PeaksOnTrackTests(PeaksCase):
         self.assertEqual(self.send('get', self.query, status=502)['code'], 'upstream_error')
 
 
-class TraverseTests(PeaksCase):
-    def test_recordings_run_on_from_one_another(self):
-        second = self.record(name='Day 2', start=START + timedelta(days=1), distance=5000, elev_high=900)
-        first = self.record(name='Day 1', distance=5038)
-        made = self.send('post', 'traverses/', {'name': 'GR 11', 'activity_ids': [str(second.pk), str(first.pk)]}, 201)
-        self.assertEqual([activity['name'] for activity in made['activities']], ['Day 1', 'Day 2'])
-        self.assertEqual((made['totals']['distance'], made['totals']['highest'], made['totals']['count']), (10038, 900, 2))
-        series = self.send('get', f"traverses/{made['id']}/series/")
-        self.assertEqual({len(series[name]) for name in ('latitude', 'distance', 'seconds', 'elevation')}, {len(series['speed'])})
-        start = series['parts'][1]['start']
-        self.assertEqual(series['distance'][start], 5038)
-        self.assertAlmostEqual(series['distance'][-1], 10038, delta=1)
-        self.assertEqual(series['seconds'][start], series['seconds'][start - 1])
-
-    def test_only_your_own_recordings(self):
-        mine = str(self.record().pk)
-        self.client.force_authenticate(make_user('other'))
-        self.send('post', 'traverses/', {'name': 'X', 'activity_ids': [mine]}, 400)
-
-    def test_no_tracks(self):
-        made = self.send('post', 'traverses/', {'name': 'X'}, 201)
-        self.send('get', f"traverses/{made['id']}/series/", status=404)
-
-
 class PeaksBackupTests(PeaksCase):
     def test_everything_comes_back(self):
-        activity = self.record()
+        self.record()
         peak = self.peak(elevation=1200)
         run_pending_jobs()
         self.send('post', 'summits/', {'peak': peak['id'], 'date': '1998-07-12', 'notes': 'With dad'}, 201)
-        self.send('post', 'traverses/', {'name': 'GR 11', 'activity_ids': [str(activity.pk)]}, 201)
 
         backup = self.client.get('/api/backup/export/')
         upload = SimpleUploadedFile('backup.zip', backup.content, content_type='application/zip')
@@ -166,4 +141,3 @@ class PeaksBackupTests(PeaksCase):
         self.assertNotEqual(str(after.pk), peak['id'])
         new, old = after.summits.all()
         self.assertEqual((new.activity.name, new.source, old.notes, old.activity), ('Ridge walk', 'track', 'With dad', None))
-        self.assertEqual(Traverse.objects.get().activities.get(), new.activity)

@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { onDestroy, tick, untrack } from 'svelte';
 	import { t } from 'svelte-i18n';
+	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import {
 		formatDistance,
 		getActivityColor,
@@ -10,9 +11,11 @@
 		getActivityLabel,
 		getElevation
 	} from '#lib';
-	import { dateFormatFromUser } from '#lib/dateFormat.js';
+	import { dateFormatFromUser, formatDisplayDate } from '#lib/dateFormat.js';
 	import { formatDateInTimezone, localTimeZone } from '#lib/dateUtils.js';
 	import { sectionIcons } from '#lib/icons.js';
+	import { sportsOf, type Epic } from '#lib/epics.js';
+	import { mountainApi } from '#lib/mountains.js';
 	import { syncGarmin } from '#lib/garmin.js';
 	import { addToast } from '#lib/toasts.js';
 	import type { Activity, LoggedActivity } from '#lib/types.js';
@@ -21,12 +24,17 @@
 	import ActivitySessionDialog from '#lib/components/activities/ActivitySessionDialog.svelte';
 	import GradeBadge from '#lib/components/activities/GradeBadge.svelte';
 	import { formatDuration, parseDuration } from '#lib/components/activities/activityForm.js';
+	import EpicDialog from '#lib/components/epics/EpicDialog.svelte';
 	import AppDialog from '#lib/components/shared/AppDialog.svelte';
 	import EmptyState from '#lib/components/shared/EmptyState.svelte';
 	import FilterChip from '#lib/components/shared/FilterChip.svelte';
 	import FilterSection from '#lib/components/shared/FilterSection.svelte';
+	import Menu from '#lib/components/shared/Menu.svelte';
 	import ListPage from '#lib/components/shared/ListPage.svelte';
 	import type { PageData } from './$types';
+	import SelectIcon from '~icons/mdi/checkbox-multiple-marked-outline';
+	import ChevronDown from '~icons/mdi/chevron-down';
+	import EpicIcon from '~icons/mdi/flag-variant';
 	import Calendar from '~icons/mdi/calendar';
 	import Pencil from '~icons/mdi/pencil';
 	import FileUpload from '~icons/mdi/file-upload-outline';
@@ -135,6 +143,26 @@
 		}
 	}
 
+	// -- epics
+
+	const epicOf = (activity: LoggedActivity) =>
+		data.epics.find((epic) => epic.id === activity.epic?.id);
+	const unfolded = new SvelteSet<string>();
+	let selecting = $state(false);
+	const selected = new SvelteMap<string, LoggedActivity>();
+	let grouping = $state(false);
+	function select(on: boolean) {
+		selecting = on;
+		selected.clear();
+	}
+	async function addTo(epic: Epic) {
+		const activity_ids = [...epic.activities.map((activity) => activity.id), ...selected.keys()];
+		if (!(await mountainApi('PATCH', `epics/${epic.id}/`, { activity_ids }))) return;
+		addToast('success', $t('epics.added_to', { values: { name: epic.name } }));
+		select(false);
+		await invalidateAll();
+	}
+
 	/** The activity being edited, read whole: the list leaves the track out. */
 	let editing = $state.raw<Activity | null>(null);
 	let opening = $state<string | null>(null);
@@ -165,31 +193,52 @@
 <ListPage
 	title={$t('activities.title')}
 	icon={sectionIcons.activities}
-	subtitle={$t('activities.count', { values: { count: log.count } })}
+	subtitle={$t('activities.count', { values: { count: log.totals.count } })}
 	{filters}
 	{filterCount}
 	resultCount={log.count}
 	onClearFilters={clearFilters}
 >
 	{#snippet actions()}
-		<a class="btn btn-sm" href="/photos">
-			<MapMarkerQuestion class="h-5 w-5" />
-			{$t('geotag.open')}
-		</a>
+		<a class="btn btn-sm" href="/epics"><EpicIcon class="h-5 w-5" />{$t('epics.title')}</a>
+		{#if log.count > 0}
+			<button
+				type="button"
+				class={['btn btn-sm', selecting && 'btn-active']}
+				aria-pressed={selecting}
+				onclick={() => select(!selecting)}
+			>
+				<SelectIcon class="h-5 w-5" />{$t('epics.select')}
+			</button>
+		{/if}
 		{#if data.hasGarmin}
 			<button type="button" class="btn btn-sm" disabled={syncing} onclick={syncNow}>
 				<SyncIcon class={['h-5 w-5', syncing && 'animate-spin motion-reduce:animate-none']} />
 				{$t('garmin.sync')}
 			</button>
 		{/if}
-		<button type="button" class="btn btn-sm" onclick={() => (adding = true)}>
-			<Plus class="h-5 w-5" />
-			{$t('activities.session_add')}
-		</button>
 		<button type="button" class="btn btn-primary btn-sm" onclick={() => (importing = true)}>
 			<FileUpload class="h-5 w-5" />
 			{$t('activities.import_files')}
 		</button>
+		<Menu label={$t('detail.more')}>
+			{#snippet children({ close })}
+				<li>
+					<button
+						type="button"
+						onclick={() => {
+							close();
+							adding = true;
+						}}
+					>
+						<Plus class="h-4 w-4" />{$t('activities.session_add')}
+					</button>
+				</li>
+				<li>
+					<a href="/photos"><MapMarkerQuestion class="h-4 w-4" />{$t('geotag.open')}</a>
+				</li>
+			{/snippet}
+		</Menu>
 	{/snippet}
 	{#snippet controls()}
 		<label class="input w-full sm:max-w-md">
@@ -237,7 +286,9 @@
 			class="scroll-mt-56 divide-y divide-base-300 rounded-box border border-base-300 bg-base-100 outline-none"
 		>
 			{#each log.results as activity (activity.id)}
-				{@render row(activity)}
+				{@const epic = data.grouped ? epicOf(activity) : undefined}
+				{#if epic}{@render epicRow(epic)}
+				{:else}{@render row(activity)}{/if}
 			{/each}
 		</ul>
 
@@ -298,10 +349,152 @@
 	</AppDialog>
 {/if}
 
+{#if grouping}
+	<EpicDialog
+		preset={[...selected.values()]}
+		onSaved={(epic) => goto(`/epics/${epic.id}`)}
+		onClose={(imported) => {
+			grouping = false;
+			if (imported) void invalidateAll();
+		}}
+	/>
+{/if}
+
+{#if selecting}
+	<div
+		class="sticky bottom-4 z-30 mx-auto flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center justify-center gap-2 rounded-box border border-base-300 bg-base-100 p-3 shadow-xl max-sm:bottom-20"
+		role="toolbar"
+		aria-label={$t('epics.select')}
+	>
+		<span class="px-2 text-sm font-medium" role="status">
+			{$t('epics.selected', { values: { count: selected.size } })}
+		</span>
+		<button
+			type="button"
+			class="btn btn-primary btn-sm"
+			disabled={selected.size === 0}
+			onclick={() => (grouping = true)}
+		>
+			<EpicIcon class="h-4 w-4" />{$t('epics.group')}
+		</button>
+		{#if data.epics.length > 0}
+			<select
+				class="select select-sm w-44"
+				aria-label={$t('epics.add_to')}
+				disabled={selected.size === 0}
+				value=""
+				onchange={(event) => {
+					const epic = data.epics.find(({ id }) => id === event.currentTarget.value);
+					event.currentTarget.value = '';
+					if (epic) void addTo(epic);
+				}}
+			>
+				<option value="" disabled>{$t('epics.add_to')}</option>
+				{#each data.epics as epic (epic.id)}<option value={epic.id}>{epic.name}</option>{/each}
+			</select>
+		{/if}
+		<button type="button" class="btn btn-ghost btn-sm" onclick={() => select(false)}>
+			{$t('adventures.cancel')}
+		</button>
+	</div>
+{/if}
+
+{#snippet epicRow(epic: Epic)}
+	{@const open = unfolded.has(epic.id)}
+	<li class="border-s-4 border-s-primary">
+		<div class="flex items-center hover:bg-base-200/60">
+			<a
+				href="/epics/{epic.id}"
+				class="flex min-w-0 flex-1 items-center gap-3 py-3 ps-2 sm:gap-4 sm:ps-3"
+			>
+				{#if epic.cover}
+					<img
+						src={epic.cover.image}
+						alt=""
+						loading="lazy"
+						class="h-14 w-14 shrink-0 rounded-lg object-cover"
+					/>
+				{:else}
+					<span
+						class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
+						><EpicIcon class="h-7 w-7" /></span
+					>
+				{/if}
+				<span class="min-w-0 flex-1">
+					<span class="flex items-center gap-2">
+						<span class="truncate font-bold">{epic.name}</span>
+						<span class="badge badge-primary badge-sm shrink-0">{$t('epics.epic')}</span>
+					</span>
+					<span class="flex flex-wrap items-center gap-x-3 text-sm text-base-content/70">
+						{#if epic.days[0]?.date}
+							<span>{formatDisplayDate(epic.days[0].date, dateFormat)}</span>
+						{/if}
+						<span>{$t('epics.day_count', { values: { count: epic.days.length } })}</span>
+						<span>
+							{#each sportsOf(epic.activities) as sport (sport)}
+								<span role="img" aria-label={getActivityLabel(sport)}>{getActivityIcon(sport)}</span
+								>
+							{/each}
+						</span>
+					</span>
+					<span class="mt-0.5 flex flex-wrap gap-x-3 text-sm font-medium sm:hidden">
+						{@render epicFigures(epic)}
+					</span>
+				</span>
+				<span class="hidden shrink-0 gap-6 text-end text-sm font-medium tabular-nums sm:flex">
+					{@render epicFigures(epic)}
+				</span>
+			</a>
+			<button
+				type="button"
+				class="btn btn-square btn-ghost btn-sm mx-1 shrink-0 sm:mx-2"
+				aria-expanded={open}
+				aria-label="{$t('epics.show_activities')}: {epic.name}"
+				title={$t('epics.show_activities')}
+				onclick={() => (open ? unfolded.delete(epic.id) : unfolded.add(epic.id))}
+			>
+				<ChevronDown class={['h-5 w-5 transition-transform', open && 'rotate-180']} />
+			</button>
+		</div>
+		{#if open}
+			<ul class="divide-y divide-base-300 border-t border-base-300 bg-base-200/40 ps-4 sm:ps-8">
+				{#each epic.activities as activity (activity.id)}{@render row(activity)}{/each}
+			</ul>
+		{/if}
+	</li>
+{/snippet}
+
+{#snippet epicFigures(epic: Epic)}
+	<span class="sm:w-20">{formatDistance(units, epic.totals.distance)}</span>
+	<span class="sm:w-20">↗ {elevation(epic.totals.elevation_gain)}</span>
+	<span class="sm:w-16">{formatDuration(epic.totals.moving_seconds)}</span>
+{/snippet}
+
 {#snippet row(activity: LoggedActivity)}
 	<li class="flex items-center hover:bg-base-200/60">
+		{#if selecting}
+			<input
+				type="checkbox"
+				class="checkbox checkbox-sm ms-3 shrink-0"
+				aria-label={activity.name}
+				disabled={Boolean(activity.epic)}
+				title={activity.epic
+					? $t('epics.part_of', { values: { name: activity.epic.name } })
+					: undefined}
+				checked={selected.has(activity.id)}
+				onchange={() => {
+					if (!selected.delete(activity.id)) selected.set(activity.id, activity);
+				}}
+			/>
+		{/if}
 		<a
 			href="/activities/{activity.id}"
+			onclick={(event) => {
+				// While selecting, the whole row does.
+				if (!selecting) return;
+				event.preventDefault();
+				if (!activity.epic && !selected.delete(activity.id)) selected.set(activity.id, activity);
+			}}
 			class="flex min-w-0 flex-1 items-center gap-3 py-3 ps-3 sm:gap-4 sm:ps-4"
 		>
 			<span
@@ -319,6 +512,11 @@
 						system={activity.grade_system}
 						french={activity.grade_french}
 					/>
+					{#if activity.epic && !data.grouped}
+						<span class="badge badge-ghost badge-sm max-w-40 shrink-0">
+							<span class="truncate">{activity.epic.name}</span>
+						</span>
+					{/if}
 				</span>
 				<span class="flex flex-wrap items-center gap-x-3 text-sm text-base-content/70">
 					<span>

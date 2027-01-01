@@ -22,14 +22,28 @@ def logged_activities(user):
     return Activity.objects.filter(user=user, promoted_activity__isnull=True)
 
 
-def filter_activities(rows, *, q='', sport_types=(), year=None, ordering='-start_date'):
+def filter_activities(rows, *, q='', sport_types=(), year=None, since=None, until=None, ordering='-start_date'):
     if q:
         rows = rows.filter(Q(name__icontains=q) | Q(visit__location__name__icontains=q) | Q(grade__iexact=q))
     if sport_types:
         rows = rows.filter(sport_type__in=sport_types)
     if year:
         rows = rows.filter(start_date__year=year)
+    if since:
+        rows = rows.filter(start_date__date__gte=since)
+    if until:
+        rows = rows.filter(start_date__date__lte=until)
     return rows.order_by(ORDERINGS[ordering], 'id')
+
+
+def one_per_epic(rows):
+    """``rows`` with only the latest of each epic (``mountains``), standing for the whole of it."""
+    latest, others = {}, []
+    grouped = rows.filter(epic_part__isnull=False).order_by(ORDERINGS['-start_date'], 'id')
+    for pk, epic in grouped.values_list('pk', 'epic_part__epic'):
+        if latest.setdefault(epic, pk) != pk:
+            others.append(pk)
+    return rows.exclude(pk__in=others)
 
 
 def activity_totals(rows):

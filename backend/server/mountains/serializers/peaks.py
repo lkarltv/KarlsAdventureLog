@@ -1,18 +1,16 @@
-"""How peaks, summits and traverses look over the API."""
+"""How peaks and summits look over the API."""
 
 from rest_framework import serializers
 
 from adventures.models import Activity
-from adventures.serializers.activity import ActivitySeriesSerializer, LoggedActivitySerializer
 from adventures.serializers.geo_fields import CoordinateSerializerMixin
-from mountains.models import Peak, Summit, Traverse
-from mountains.services.traverses import ordered_activities, traverse_totals
+from mountains.models import Peak, Summit
 
 from .common import OwnedField, not_in_the_future
 
 __all__ = [
     'LogPeaksSerializer', 'PeakListSerializer', 'PeakOnTrackSerializer', 'PeakSerializer', 'PeaksOnTrackQuerySerializer',
-    'SummitQuerySerializer', 'SummitSerializer', 'TraverseSerializer', 'TraverseSeriesSerializer',
+    'SummitQuerySerializer', 'SummitSerializer',
 ]
 
 
@@ -89,45 +87,3 @@ class SummitQuerySerializer(serializers.Serializer):
     activity = serializers.UUIDField(required=False)
     peak = serializers.UUIDField(required=False)
     year = serializers.IntegerField(required=False, min_value=1800, max_value=2200)
-
-
-class TraverseTotalsSerializer(serializers.Serializer):
-    count = serializers.IntegerField()
-    distance = serializers.FloatField(help_text='Meters.')
-    elevation_gain = serializers.FloatField(help_text='Meters.')
-    elevation_loss = serializers.FloatField(help_text='Meters.')
-    moving_seconds = serializers.FloatField()
-    highest = serializers.FloatField(allow_null=True, help_text='Meters.')
-    start_date = serializers.DateTimeField(allow_null=True)
-    end_date = serializers.DateTimeField(allow_null=True, help_text='When the last recording started.')
-
-
-class TraverseSerializer(serializers.ModelSerializer):
-    activity_ids = OwnedField(
-        queryset=Activity.objects.all(), many=True, source='activities', write_only=True, required=False,
-        help_text='The recordings it is made of. Their dates decide the order.',
-    )
-    activities = serializers.SerializerMethodField(help_text='In the order they were made.')
-    totals = serializers.SerializerMethodField()
-
-    class Meta:
-        model = Traverse
-        fields = ['id', 'name', 'notes', 'activity_ids', 'activities', 'totals']
-
-    def get_activities(self, obj) -> LoggedActivitySerializer(many=True):
-        return LoggedActivitySerializer(ordered_activities(obj), many=True).data
-
-    def get_totals(self, obj) -> TraverseTotalsSerializer:
-        return TraverseTotalsSerializer(traverse_totals(ordered_activities(obj))).data
-
-
-class TraversePartSerializer(serializers.Serializer):
-    activity = serializers.UUIDField()
-    name = serializers.CharField()
-    start = serializers.IntegerField(help_text='Its first position in the columns.')
-
-
-class TraverseSeriesSerializer(ActivitySeriesSerializer):
-    """The tracks of a traverse one after another. Distance and time run on; the nights between do not count."""
-
-    parts = TraversePartSerializer(many=True)

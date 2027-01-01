@@ -1,4 +1,4 @@
-"""The summit log, and traverses. Everyone sees only their own."""
+"""The summit log. Everyone sees only their own."""
 
 from django.db.models import Count, F, Max, Min
 from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
@@ -6,16 +6,14 @@ from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from core.exceptions import APIError
 from core.pagination import StandardResultsSetPagination
 from core.serializers import validated
-from mountains.models import Peak, Summit, Traverse
+from mountains.models import Peak, Summit
 from mountains.serializers import (
     LogPeaksSerializer, PeakListSerializer, PeakOnTrackSerializer, PeakSerializer, PeaksOnTrackQuerySerializer,
-    SummitQuerySerializer, SummitSerializer, TraverseSerializer, TraverseSeriesSerializer,
+    SummitQuerySerializer, SummitSerializer,
 )
 from mountains.services import peaks
-from mountains.services.traverses import traverse_series
 from mountains.tasks import match_peak
 
 from .common import OwnViewSet
@@ -98,26 +96,3 @@ class SummitViewSet(viewsets.ModelViewSet, OwnViewSet):
             if params.get(name):
                 queryset = queryset.filter(**{lookup: params[name]})
         return queryset
-
-
-class TraverseViewSet(viewsets.ModelViewSet, OwnViewSet):
-    """Several recordings that were one outing, such as a tour from hut to hut. Deleting one keeps the recordings."""
-
-    openapi_tags = ['Peaks']
-    queryset = Traverse.objects.prefetch_related(
-        'activities__visit__location', 'activities__day__collection', 'activities__collection',
-    ).order_by('-created_at', 'pk')
-    serializer_class = TraverseSerializer
-    pagination_class = None
-
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
-
-    @extend_schema(responses={200: TraverseSeriesSerializer, 404: OpenApiResponse(description='No track to show.')})
-    @action(detail=True, methods=['get'])
-    def series(self, request, pk=None):
-        """The tracks of a traverse one after another, for charts"""
-        found = traverse_series(self.get_object())
-        if found is None:
-            raise APIError('None of these recordings has a track.', code='activity.no_track', status=404)
-        return Response(found)

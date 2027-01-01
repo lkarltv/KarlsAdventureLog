@@ -104,14 +104,21 @@ export function thinned(values: Values, column: (index: number) => number): numb
 	return kept;
 }
 
-/** The point of a line closest to a position, by its index. */
-export function closestPoint(line: [number, number][], lon: number, lat: number): number {
+/** The point of a line closest to a position, by its index. With `spans`, only looks there. */
+export function closestPoint(
+	line: [number, number][],
+	lon: number,
+	lat: number,
+	spans: [number, number][] = [[0, line.length]]
+): number {
 	const shrink = Math.cos((lat * Math.PI) / 180);
 	let best = 0;
 	let closest = Infinity;
-	for (let i = 0; i < line.length; i++) {
-		const gap = (line[i][1] - lat) ** 2 + ((line[i][0] - lon) * shrink) ** 2;
-		if (gap < closest) [best, closest] = [i, gap];
+	for (const [from, to] of spans) {
+		for (let i = from; i < to; i++) {
+			const gap = (line[i][1] - lat) ** 2 + ((line[i][0] - lon) * shrink) ** 2;
+			if (gap < closest) [best, closest] = [i, gap];
+		}
 	}
 	return best;
 }
