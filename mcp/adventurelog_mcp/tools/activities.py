@@ -56,6 +56,19 @@ async def import_recording(
     ))
 
 
+@reads
+async def garmin_status(ctx: Context) -> Any:
+    """How the last Garmin sync went, whether one is running, and which activities could not be brought in."""
+    state = await call(ctx, 'GET', '/api/integrations/garmin/')
+    return {**state, 'left_out': await call(ctx, 'GET', '/api/integrations/garmin/left-out/')}
+
+
+@writes
+async def sync_garmin(ctx: Context) -> Any:
+    """Look for new activities in the user's Garmin Connect now. It goes on in the background: see garmin_status."""
+    return await call(ctx, 'POST', '/api/integrations/garmin/sync/')
+
+
 @writes
 async def log_activity(
     ctx: Context, sport: Sport, start: Annotated[str, Field(description='With the offset: 2026-08-09T18:00:00+02:00.')],

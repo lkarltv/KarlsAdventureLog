@@ -15,6 +15,11 @@ AdventureLog connects to the services you already run or use. Each one is option
 ## Activities and trails
 
 <div class="al-cards">
+  <a class="al-card" href="./garmin_integration">
+    <strong>Garmin Connect</strong>
+    <span>Bring your activities in by themselves, as your watch recorded them.</span>
+    <em>Set up by each user</em>
+  </a>
   <a class="al-card" href="./strava_integration">
     <strong>Strava</strong>
     <span>Import your Strava activities into visits, with GPX tracks, distance, and elevation.</span>

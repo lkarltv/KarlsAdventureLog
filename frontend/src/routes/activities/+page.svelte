@@ -13,6 +13,7 @@
 	import { dateFormatFromUser } from '#lib/dateFormat.js';
 	import { formatDateInTimezone, localTimeZone } from '#lib/dateUtils.js';
 	import { sectionIcons } from '#lib/icons.js';
+	import { syncGarmin } from '#lib/garmin.js';
 	import { addToast } from '#lib/toasts.js';
 	import type { Activity, LoggedActivity } from '#lib/types.js';
 	import ActivityComposer from '#lib/components/activities/ActivityComposer.svelte';
@@ -34,6 +35,7 @@
 	import MapMarkerQuestion from '~icons/mdi/map-marker-question-outline';
 	import MapMarker from '~icons/mdi/map-marker';
 	import Sort from '~icons/mdi/sort';
+	import SyncIcon from '~icons/mdi/sync';
 
 	let { data }: { data: PageData } = $props();
 
@@ -110,6 +112,29 @@
 		if (imported) void invalidateAll();
 	}
 
+	let syncing = $state(false);
+	const leaving = new AbortController();
+	onDestroy(() => leaving.abort());
+	async function syncNow() {
+		syncing = true;
+		try {
+			// What has come in shows while the rest is still coming.
+			let waiting = 0;
+			const done = await syncGarmin((state) => {
+				if (state.waiting !== waiting) void invalidateAll();
+				waiting = state.waiting;
+			}, leaving.signal);
+			if (leaving.signal.aborted) return;
+			if (done.last_error) addToast('error', done.last_error);
+			else addToast('success', $t('garmin.done', { values: { count: done.last_imported } }));
+			await invalidateAll();
+		} catch {
+			if (!leaving.signal.aborted) addToast('error', $t('garmin.sync_failed'));
+		} finally {
+			syncing = false;
+		}
+	}
+
 	/** The activity being edited, read whole: the list leaves the track out. */
 	let editing = $state.raw<Activity | null>(null);
 	let opening = $state<string | null>(null);
@@ -151,6 +176,12 @@
 			<MapMarkerQuestion class="h-5 w-5" />
 			{$t('geotag.open')}
 		</a>
+		{#if data.hasGarmin}
+			<button type="button" class="btn btn-sm" disabled={syncing} onclick={syncNow}>
+				<SyncIcon class={['h-5 w-5', syncing && 'animate-spin motion-reduce:animate-none']} />
+				{$t('garmin.sync')}
+			</button>
+		{/if}
 		<button type="button" class="btn btn-sm" onclick={() => (adding = true)}>
 			<Plus class="h-5 w-5" />
 			{$t('activities.session_add')}

@@ -14,6 +14,8 @@
 	import WandererLogoSrc from '#lib/assets/wanderer.svg';
 	import EndurainLogo from '#lib/assets/endurain.png';
 	import TestConnectionButton from './TestConnectionButton.svelte';
+	import GarminSettings from './GarminSettings.svelte';
+	import type { GarminIntegration } from '#lib/garmin.js';
 	import IntegrationRow from './IntegrationRow.svelte';
 	import SettingsCard from './SettingsCard.svelte';
 	import { BUILTIN_INTEGRATIONS } from './integrationCatalog';
@@ -35,6 +37,7 @@
 		wandererIntegration?: WandererIntegration | null;
 		endurainEnabled?: boolean;
 		endurainIntegration?: EndurainIntegration | null;
+		garminIntegration?: GarminIntegration | null;
 	}
 
 	let {
@@ -46,7 +49,8 @@
 		wandererEnabled = $bindable(false),
 		wandererIntegration = $bindable(null),
 		endurainEnabled = $bindable(false),
-		endurainIntegration = $bindable(null)
+		endurainIntegration = $bindable(null),
+		garminIntegration = null
 	}: Props = $props();
 
 	const DOCS = 'https://adventurelog.app/docs/configuration';
@@ -487,6 +491,7 @@
 					{:else}{@render connect(() => edit('immich'), 'immich')}{/if}
 				{/snippet}
 			</IntegrationRow>
+			<GarminSettings initial={garminIntegration} />
 			<IntegrationRow
 				name="Wanderer"
 				logo={WandererLogoSrc}

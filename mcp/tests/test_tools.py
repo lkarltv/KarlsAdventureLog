@@ -50,6 +50,7 @@ CALLS = {
     'add_checklist': {'name': 'x', 'items': ['Rope'], 'trip': ID}, 'calendar': {'start': '2026-08-09', 'end': '2026-08-10'},
     'list_activities': {'words': 'x', 'sport': 'Hike', 'year': 2026, 'order': 'highest'}, 'get_activity': {'activity': ID},
     'import_recording': {'file_name': 'a.gpx', 'content': GPX, 'name': 'x', 'sport': 'Hike', 'grade': 'T3', 'place': ID, 'place_name': 'x'},
+    'garmin_status': {}, 'sync_garmin': {},
     'log_activity': {
         'sport': 'Bouldering', 'start': MOMENT, 'place': ID, 'place_name': 'x', 'name': 'x', 'duration': '01:30:00', 'distance': 1,
         'elevation_gain': 1, 'grade': '6A',

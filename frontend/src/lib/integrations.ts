@@ -14,6 +14,7 @@ export type IntegrationsResponse = {
 	strava?: { global?: boolean; user?: boolean };
 	wanderer?: { exists?: boolean };
 	endurain?: { exists?: boolean };
+	garmin?: { exists?: boolean };
 };
 
 export function parseImmichIntegration(status: ImmichIntegrationStatus | undefined): {

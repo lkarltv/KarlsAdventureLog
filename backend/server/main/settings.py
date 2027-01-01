@@ -440,6 +440,7 @@ RATE_LIMIT_RATES = {
     'leave_visits': getenv('RATE_LIMIT_LEAVE_VISITS', '30/minute'),
     # Always applied on Endurain connect (see EndurainAuthThrottle).
     'endurain_auth': getenv('RATE_LIMIT_ENDURAIN_AUTH', '10/minute'),
+    'garmin_auth': '10/minute',
     # Always applied on the mobile app's sign-in code exchange (see MobileAuthThrottle).
     'mobile_auth': getenv('RATE_LIMIT_MOBILE_AUTH', '20/minute'),
 }
@@ -558,6 +559,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': RATE_LIMIT_RATES if ENABLE_RATE_LIMITS else {
         # Endurain auth throttle is always-on and needs its rate registered.
         'endurain_auth': RATE_LIMIT_RATES['endurain_auth'],
+        'garmin_auth': RATE_LIMIT_RATES['garmin_auth'],
         'mobile_auth': RATE_LIMIT_RATES['mobile_auth'],
     },
 }
@@ -713,3 +715,8 @@ COUNTRY_REGION_JSON_VERSION = 'v5.2.0'
 GOOGLE_MAPS_API_KEY = getenv('GOOGLE_MAPS_API_KEY', '')
 STRAVA_CLIENT_ID = getenv('STRAVA_CLIENT_ID', '')
 STRAVA_CLIENT_SECRET = getenv('STRAVA_CLIENT_SECRET', '')
+
+# Garmin Connect's Personal API. Each user brings their own key; there is nothing to set up here.
+GARMIN_API_URL = getenv('GARMIN_API_URL', 'https://personal.connectapi.garmin.com').rstrip('/')
+# Seconds between two downloads, so that years of activities do not look like an attack.
+GARMIN_PAUSE = 1

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from allauth.account.decorators import secure_admin_login
 
-from integrations.models import EndurainIntegration, ImmichIntegration, StravaToken, WandererIntegration
+from integrations.models import EndurainIntegration, GarminIntegration, ImmichIntegration, StravaToken, WandererIntegration
 
 admin.site.login = secure_admin_login(admin.site.login)
 
@@ -83,3 +83,12 @@ class EndurainIntegrationAdmin(admin.ModelAdmin):
             {'classes': ('collapse',), 'fields': ('api_key',)},
         ),
     )
+
+
+@admin.register(GarminIntegration)
+class GarminIntegrationAdmin(admin.ModelAdmin):
+    list_display = ('user', 'auto_sync', 'sync_from', 'last_synced_at', 'last_error_code')
+    search_fields = ('user__username',)
+    autocomplete_fields = ('user',)
+    exclude = ('api_key',)
+    readonly_fields = ('id', 'syncing_at', 'waiting', 'last_synced_at', 'last_imported', 'last_error', 'last_error_code')

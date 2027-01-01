@@ -7,9 +7,10 @@ from rest_framework.views import APIView
 
 from core.exceptions import APIError
 from integrations.errors import IntegrationError
-from integrations.models import EndurainIntegration, ImmichIntegration, StravaToken, WandererIntegration
+from integrations.models import EndurainIntegration, GarminIntegration, ImmichIntegration, StravaToken, WandererIntegration
 from integrations.serializers import IntegrationStatusSerializer, IntegrationTestResultSerializer
 from integrations.services.endurain.client import validate_connection as validate_endurain
+from integrations.services.garmin_connect import GarminConnect
 from integrations.services.wanderer import validate_wanderer_connection
 from .immich import ImmichViewSet
 from .strava import STRAVA_REQUEST_TIMEOUT, StravaViewSet
@@ -46,6 +47,7 @@ class IntegrationStatusView(APIView):
             },
             'wanderer': {'exists': WandererIntegration.objects.filter(user=request.user).exists()},
             'endurain': {'exists': EndurainIntegration.objects.filter(user=request.user).exists()},
+            'garmin': {'exists': GarminIntegration.objects.filter(user=request.user).exists()},
         })
 
 
@@ -73,6 +75,14 @@ def _test_endurain(user):
     return None, None
 
 
+def _test_garmin(user):
+    integration = GarminIntegration.objects.filter(user=user).first()
+    if integration is None:
+        return 'garmin.not_connected', 'Connect Garmin first.'
+    GarminConnect(integration.api_key).connect()
+    return None, None
+
+
 def _test_strava(user):
     token = StravaViewSet().refresh_strava_token_if_needed(user)
     response = requests.get(
@@ -87,7 +97,7 @@ def _test_strava(user):
     return None, None
 
 
-_TESTS = {'immich': _test_immich, 'wanderer': _test_wanderer, 'endurain': _test_endurain, 'strava': _test_strava}
+_TESTS = {'immich': _test_immich, 'wanderer': _test_wanderer, 'endurain': _test_endurain, 'garmin': _test_garmin, 'strava': _test_strava}
 
 
 class IntegrationTestView(APIView):

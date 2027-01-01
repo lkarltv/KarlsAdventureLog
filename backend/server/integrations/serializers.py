@@ -1,7 +1,14 @@
-from .models import EndurainIntegration, ImmichIntegration, WandererIntegration
+from datetime import timedelta
+
+from django.utils import timezone
 from rest_framework import serializers
 
+from adventures.utils.sports_types import SPORT_CATEGORIES
+
 from core.timezones import validate_timezone
+from integrations.services.garmin_sync import is_running
+
+from .models import EndurainIntegration, GarminActivity, GarminIntegration, ImmichIntegration, WandererIntegration
 
 
 class WandererIntegrationSerializer(serializers.ModelSerializer):
@@ -32,6 +39,55 @@ class EndurainIntegrationSerializer(serializers.ModelSerializer):
         fields = ['id', 'server_url', 'api_key']
         read_only_fields = ['id']
         extra_kwargs = {'server_url': {'help_text': 'Your Endurain address.'}}
+
+
+# What a diary of outings has little use for.
+_NOT_BY_DEFAULT = {'fitness_gym', 'racket_sports', 'team_sports'}
+
+
+def _a_month_ago():
+    return timezone.now().date() - timedelta(days=30)
+
+
+class GarminIntegrationSerializer(serializers.ModelSerializer):
+    api_key = serializers.RegexField(
+        r'^[!-~]+$', max_length=2048, write_only=True,
+        error_messages={'invalid': "This API key contains spaces or characters it can't have. Copy it again."},
+        help_text='From Garmin Connect on the web: Settings > Personal API Key.',
+    )
+    sync_from = serializers.DateField(
+        default=_a_month_ago, help_text='Activities from this day on are brought in. A month ago by default.',
+    )
+    sports = serializers.MultipleChoiceField(
+        choices=list(SPORT_CATEGORIES), default=lambda: [key for key in SPORT_CATEGORIES if key not in _NOT_BY_DEFAULT],
+        help_text='The kinds of sport to bring in.',
+    )
+    syncing = serializers.SerializerMethodField()
+
+    class Meta:
+        model = GarminIntegration
+        fields = [
+            'id', 'api_key', 'auto_sync', 'sync_from', 'sports', 'syncing', 'waiting', 'last_synced_at', 'last_imported',
+            'last_error', 'last_error_code',
+        ]
+        read_only_fields = ['id', 'waiting', 'last_synced_at', 'last_imported', 'last_error', 'last_error_code']
+
+    def get_syncing(self, obj) -> bool:
+        return is_running(obj)
+
+    def validate_sports(self, value):
+        return [key for key in SPORT_CATEGORIES if key in value]
+
+    def to_representation(self, instance):
+        # A list in the order of the categories, not a set.
+        return {**super().to_representation(instance), 'sports': instance.sports}
+
+
+class GarminLeftOutSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GarminActivity
+        fields = ['garmin_id', 'name', 'start_date', 'outcome', 'message']
+        read_only_fields = fields
 
 
 class ImmichIntegrationSerializer(serializers.ModelSerializer):
@@ -189,6 +245,7 @@ class IntegrationStatusSerializer(serializers.Serializer):
     strava = serializers.DictField(help_text='`{global, user}`: the server can use Strava; you connected it.')
     wanderer = serializers.DictField(help_text='`{exists}`')
     endurain = serializers.DictField(help_text='`{exists}`')
+    garmin = serializers.DictField(help_text='`{exists}`')
 
 
 class IntegrationTestResultSerializer(serializers.Serializer):

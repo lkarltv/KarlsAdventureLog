@@ -1,5 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { failLoad, requireUser } from '#lib/index.server.js';
+import type { IntegrationsResponse } from '#lib/integrations.js';
+import { djangoSessionJson } from '#lib/server/django-auth.js';
 import type { ActivityLog } from '#lib/types.js';
 
 const PUBLIC_SERVER_URL = process.env['PUBLIC_SERVER_URL'];
@@ -30,11 +32,13 @@ export const load = (async (event) => {
 	const response = await fetch(`${serverEndpoint}/api/activities/log/?${query}`, {
 		headers: { Cookie: `sessionid=${event.cookies.get('sessionid')}` }
 	});
+	const integrations = await djangoSessionJson<IntegrationsResponse>(event, '/api/integrations/');
 	if (!response.ok) failLoad(event, response.status, 'Failed to load activities');
 	const log: ActivityLog = await response.json();
 
 	return {
 		log,
+		hasGarmin: Boolean(integrations?.garmin?.exists),
 		filters: { q, sport, year, sort },
 		page,
 		totalPages: Math.max(1, Math.ceil(log.count / PAGE_SIZE))
