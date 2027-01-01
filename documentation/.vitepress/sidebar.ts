@@ -116,6 +116,10 @@ export const sidebar: DefaultTheme.SidebarItem[] = [
             link: "/docs/configuration/immich_integration",
           },
           {
+            text: "Garmin Connect",
+            link: "/docs/configuration/garmin_integration",
+          },
+          {
             text: "Strava",
             link: "/docs/configuration/strava_integration",
           },

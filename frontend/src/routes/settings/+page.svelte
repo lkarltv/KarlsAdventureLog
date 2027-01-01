@@ -653,6 +653,7 @@
 						bind:wandererIntegration
 						bind:endurainEnabled
 						bind:endurainIntegration
+						garminIntegration={loaded.garminIntegration}
 					/>
 				{:else if activeSection === 'data'}
 					<DataSettingsPanel

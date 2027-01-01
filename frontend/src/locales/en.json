@@ -2784,5 +2784,27 @@
 		"resize": "Resize",
 		"start": "Start",
 		"finish": "Finish"
+	},
+	"garmin": {
+		"description": "Bring your activities in by themselves, as your watch recorded them",
+		"api_key": "Personal API key",
+		"api_key_hint": "In Garmin Connect on the web, go to Settings → Personal API Key and create one. It is shown once and lasts a year at most.",
+		"open_key_page": "Open the page in Garmin Connect",
+		"from": "Bring in activities since",
+		"from_hint": "Choose an earlier day at any time to get older ones too.",
+		"sports": "Kinds of activities",
+		"auto": "Sync every hour",
+		"auto_hint": "When off, they only come when you press Sync now.",
+		"sync_now": "Sync now",
+		"sync": "Sync Garmin",
+		"syncing": "Looking for new activities…",
+		"syncing_left": "Bringing in activities, {count} to go…",
+		"last_sync": "Last sync {when}: {count, plural, =0 {nothing new} one {# new activity} other {# new activities}}",
+		"done": "{count, plural, =0 {No new activities} one {# new activity} other {# new activities}}",
+		"sync_failed": "The sync could not be followed. Look again in a moment.",
+		"connection_error": "Garmin could not be connected",
+		"disconnected": "Garmin disconnected. Your activities stay.",
+		"left_out": "{count, plural, one {# activity was} other {# activities were}} left out",
+		"no_gps": "recorded without GPS; add its file by hand to choose the place"
 	}
 }

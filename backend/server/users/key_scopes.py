@@ -36,7 +36,7 @@ _NEVER_READ = re.compile(
 )
 _NEVER_WRITTEN = re.compile(
     rf'^/api/(account|auth|backup|billing){_END}'
-    rf'|^/api/integrations/(?!immich/(track-photos|untagged){_END})'
+    rf'|^/api/integrations/(?!(immich/(track-photos|untagged)|garmin/sync){_END})'
     rf'|^/api/collections/{_ID}/(guest-links|invites|invitation|members|share-link|add-travelers|leave|merge-duplicates'
     rf'|make-locations-private|locations/unlink){_END}'
     rf'|^/api/visits/{_ID}/(leave|undo){_END}|^/api/notifications/{_ID}/leave-visits{_END}'

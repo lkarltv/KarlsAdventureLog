@@ -231,6 +231,11 @@ export const pageSeo: Record<string, PageSeo> = {
       "Link Wanderer trails to AdventureLog locations for hiking routes with distance and elevation context.",
     keywords: ["AdventureLog Wanderer", "trail integration"],
   },
+  "docs/configuration/garmin_integration.md": {
+    description:
+      "Bring your Garmin Connect activities into AdventureLog automatically with a personal API key.",
+    keywords: ["AdventureLog Garmin", "Garmin Connect sync", "FIT import"],
+  },
   "docs/configuration/endurain_integration.md": {
     description:
       "Connect a self-hosted Endurain instance to AdventureLog with an API key to browse activities and import their GPX tracks into visits.",

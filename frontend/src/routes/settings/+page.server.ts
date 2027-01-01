@@ -1,3 +1,4 @@
+import type { GarminIntegration } from '#lib/garmin.js';
 import { fail, redirect, type Actions } from '@sveltejs/kit';
 import type { ServerInfo } from '#lib/api/index.js';
 import type { PageServerLoad } from '../$types';
@@ -76,7 +77,8 @@ export const load: PageServerLoad = async (event) => {
 		passwordPolicy,
 		wandererIntegration,
 		endurainIntegration,
-		sessionsResponse
+		sessionsResponse,
+		garminIntegration
 	] = await Promise.all([
 		djangoSessionJson<EmailListResponse>(event, '/api/auth/browser/v1/account/email'),
 		djangoSessionJson<MFAAuthenticatorResponse>(
@@ -94,7 +96,8 @@ export const load: PageServerLoad = async (event) => {
 		authConfig.then((config) => config.password_policy),
 		djangoSessionJson<WandererIntegration>(event, '/api/integrations/wanderer/'),
 		djangoSessionJson<EndurainIntegration>(event, '/api/integrations/endurain/'),
-		djangoSessionJson<SessionsListResponse>(event, '/api/auth/browser/v1/auth/sessions')
+		djangoSessionJson<SessionsListResponse>(event, '/api/auth/browser/v1/auth/sessions'),
+		djangoSessionJson<GarminIntegration>(event, '/api/integrations/garmin/')
 	]);
 
 	if (!emailResponse || !integrations || !publicUrlJson) {
@@ -118,6 +121,7 @@ export const load: PageServerLoad = async (event) => {
 			wandererIntegration,
 			endurainEnabled: integrations.endurain?.exists ?? false,
 			endurainIntegration,
+			garminIntegration,
 			apiKeys,
 			mediaUsage,
 			passwordPolicy,

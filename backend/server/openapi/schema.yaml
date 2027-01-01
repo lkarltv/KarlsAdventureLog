@@ -9382,6 +9382,7 @@ paths:
           type: string
           enum:
           - endurain
+          - garmin
           - immich
           - strava
           - wanderer
@@ -9704,6 +9705,235 @@ paths:
           description: Endurain answered with an error (`endurain.fetch_failed`).
         '503':
           description: Endurain is busy or finishing an upgrade (`endurain.unavailable`).
+  /api/integrations/garmin/:
+    get:
+      operationId: integrations_garmin_retrieve
+      summary: Get your Garmin connection, and how its last sync went
+      tags:
+      - Integrations
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GarminIntegration'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '404':
+          description: You have not connected Garmin (`garmin.not_connected`).
+    post:
+      operationId: integrations_garmin_create
+      description: Tries the key first, then starts bringing in the activities since
+        `sync_from`.
+      summary: Connect Garmin
+      tags:
+      - Integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GarminIntegrationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GarminIntegrationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GarminIntegrationRequest'
+        required: true
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GarminIntegration'
+          description: ''
+        '400':
+          description: Garmin refused the key (`garmin.key_refused`).
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '409':
+          description: Already connected (`garmin.integration_exists`). Use PATCH.
+        '503':
+          description: Garmin did not answer (`garmin.unreachable`, `garmin.busy`).
+    patch:
+      operationId: integrations_garmin_partial_update
+      description: |-
+        Send what changes. Without `api_key` the current one stays. Something new to bring in, such as
+        an earlier `sync_from`, comes with the next sync.
+      summary: Change your Garmin connection
+      tags:
+      - Integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGarminIntegrationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGarminIntegrationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGarminIntegrationRequest'
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GarminIntegration'
+          description: ''
+        '400':
+          description: Garmin refused the key (`garmin.key_refused`).
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          description: You have not connected Garmin (`garmin.not_connected`).
+        '503':
+          description: Garmin did not answer (`garmin.unreachable`, `garmin.busy`).
+    delete:
+      operationId: integrations_garmin_destroy
+      description: Activities that were brought in stay.
+      summary: Disconnect Garmin
+      tags:
+      - Integrations
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: Disconnected.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          description: You have not connected Garmin (`garmin.not_connected`).
+  /api/integrations/garmin/left-out/:
+    get:
+      operationId: garmin_left_out
+      description: 'The latest 50, with the reason: no GPS, or a recording that could
+        not be read.'
+      summary: List the Garmin activities that could not be brought in
+      tags:
+      - Integrations
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GarminLeftOut'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '404':
+          description: You have not connected Garmin (`garmin.not_connected`).
+  /api/integrations/garmin/sync/:
+    post:
+      operationId: garmin_sync
+      description: Answers at once; `syncing` turns false when it is done. One that
+        is running already goes on.
+      summary: Look for new Garmin activities now
+      tags:
+      - Integrations
+      security:
+      - ApiKeyAuth: []
+      - ApiKeyAuthorization: []
+      - SessionTokenAuth: []
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GarminIntegration'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+          description: The request was not valid. `fields` lists the problems for
+            each input.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No valid credentials were sent (`not_authenticated`), or an
+            API key was rejected (`authentication_failed`).
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: You can see this resource but may not do this to it (`permission_denied`).
+        '404':
+          description: You have not connected Garmin (`garmin.not_connected`).
   /api/integrations/immich/:
     get:
       operationId: integrations_immich_retrieve
@@ -22779,6 +23009,106 @@ components:
       - id
       - start_date
       - timezone
+    GarminIntegration:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        auto_sync:
+          type: boolean
+          description: Look for new activities every hour.
+        sync_from:
+          type: string
+          format: date
+          description: Activities from this day on are brought in. A month ago by
+            default.
+        sports:
+          type: array
+          items:
+            $ref: '#/components/schemas/SportsEnum'
+          description: The kinds of sport to bring in.
+        syncing:
+          type: boolean
+          readOnly: true
+        waiting:
+          type: integer
+          readOnly: true
+        last_synced_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        last_imported:
+          type: integer
+          readOnly: true
+        last_error:
+          type: string
+          readOnly: true
+        last_error_code:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - last_error
+      - last_error_code
+      - last_imported
+      - last_synced_at
+      - syncing
+      - waiting
+    GarminIntegrationRequest:
+      type: object
+      properties:
+        api_key:
+          type: string
+          writeOnly: true
+          minLength: 1
+          description: 'From Garmin Connect on the web: Settings > Personal API Key.'
+          maxLength: 2048
+          pattern: ^[!-~]+$
+        auto_sync:
+          type: boolean
+          description: Look for new activities every hour.
+        sync_from:
+          type: string
+          format: date
+          description: Activities from this day on are brought in. A month ago by
+            default.
+        sports:
+          type: array
+          items:
+            $ref: '#/components/schemas/SportsEnum'
+          description: The kinds of sport to bring in.
+      required:
+      - api_key
+    GarminLeftOut:
+      type: object
+      properties:
+        garmin_id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        start_date:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        outcome:
+          allOf:
+          - $ref: '#/components/schemas/OutcomeEnum'
+          readOnly: true
+        message:
+          type: string
+          readOnly: true
+      required:
+      - garmin_id
+      - message
+      - name
+      - outcome
+      - start_date
     GlobeSpin:
       type: object
       properties:
@@ -23320,8 +23650,13 @@ components:
           type: object
           additionalProperties: {}
           description: '`{exists}`'
+        garmin:
+          type: object
+          additionalProperties: {}
+          description: '`{exists}`'
       required:
       - endurain
+      - garmin
       - google_maps
       - immich
       - strava
@@ -25755,6 +26090,18 @@ components:
     NullEnum:
       enum:
       - null
+    OutcomeEnum:
+      enum:
+      - imported
+      - already_here
+      - no_gps
+      - failed
+      type: string
+      description: |-
+        * `imported` - Imported
+        * `already_here` - Already Here
+        * `no_gps` - No Gps
+        * `failed` - Failed
     PaginatedAscentList:
       type: object
       required:
@@ -26413,6 +26760,29 @@ components:
           nullable: true
           description: 'Beats per minute, for the heart rate zones. Empty: the highest
             of the own recordings.'
+    PatchedGarminIntegrationRequest:
+      type: object
+      properties:
+        api_key:
+          type: string
+          writeOnly: true
+          minLength: 1
+          description: 'From Garmin Connect on the web: Settings > Personal API Key.'
+          maxLength: 2048
+          pattern: ^[!-~]+$
+        auto_sync:
+          type: boolean
+          description: Look for new activities every hour.
+        sync_from:
+          type: string
+          format: date
+          description: Activities from this day on are brought in. A month ago by
+            default.
+        sports:
+          type: array
+          items:
+            $ref: '#/components/schemas/SportsEnum'
+          description: The kinds of sport to bring in.
     PatchedImmichIntegrationRequest:
       type: object
       properties:
@@ -29345,6 +29715,30 @@ components:
         * `Squash` - Squash
         * `Racquetball` - Racquetball
         * `VirtualRow` - Virtual Rowing
+    SportsEnum:
+      enum:
+      - running
+      - walking_hiking
+      - cycling
+      - water_sports
+      - winter_sports
+      - fitness_gym
+      - racket_sports
+      - climbing_adventure
+      - team_sports
+      - other_sports
+      type: string
+      description: |-
+        * `running` - running
+        * `walking_hiking` - walking_hiking
+        * `cycling` - cycling
+        * `water_sports` - water_sports
+        * `winter_sports` - winter_sports
+        * `fitness_gym` - fitness_gym
+        * `racket_sports` - racket_sports
+        * `climbing_adventure` - climbing_adventure
+        * `team_sports` - team_sports
+        * `other_sports` - other_sports
     StravaActivityList:
       type: object
       properties:

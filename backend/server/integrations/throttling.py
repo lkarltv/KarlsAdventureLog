@@ -13,3 +13,9 @@ class EndurainAuthThrottle(UserRateThrottle):
     def get_rate(self):
         rates = getattr(settings, "RATE_LIMIT_RATES", {}) or {}
         return rates.get(self.scope, "10/minute")
+
+
+class GarminAuthThrottle(EndurainAuthThrottle):
+    """The same for Garmin: nobody tries out keys through this server."""
+
+    scope = "garmin_auth"

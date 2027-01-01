@@ -2726,6 +2726,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/integrations/garmin/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get your Garmin connection, and how its last sync went */
+        get: operations["integrations_garmin_retrieve"];
+        put?: never;
+        /**
+         * Connect Garmin
+         * @description Tries the key first, then starts bringing in the activities since `sync_from`.
+         */
+        post: operations["integrations_garmin_create"];
+        /**
+         * Disconnect Garmin
+         * @description Activities that were brought in stay.
+         */
+        delete: operations["integrations_garmin_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Change your Garmin connection
+         * @description Send what changes. Without `api_key` the current one stays. Something new to bring in, such as
+         *     an earlier `sync_from`, comes with the next sync.
+         */
+        patch: operations["integrations_garmin_partial_update"];
+        trace?: never;
+    };
+    "/api/integrations/garmin/left-out/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the Garmin activities that could not be brought in
+         * @description The latest 50, with the reason: no GPS, or a recording that could not be read.
+         */
+        get: operations["garmin_left_out"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/garmin/sync/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Look for new Garmin activities now
+         * @description Answers at once; `syncing` turns false when it is done. One that is running already goes on.
+         */
+        post: operations["garmin_sync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/integrations/immich/": {
         parameters: {
             query?: never;
@@ -7900,6 +7970,47 @@ export interface components {
             /** @description The visit's zone, so a timed visit's start reads as its own local date. */
             timezone: string | null;
         };
+        GarminIntegration: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @description Look for new activities every hour. */
+            auto_sync?: boolean;
+            /**
+             * Format: date
+             * @description Activities from this day on are brought in. A month ago by default.
+             */
+            sync_from?: string;
+            /** @description The kinds of sport to bring in. */
+            sports?: components["schemas"]["SportsEnum"][];
+            readonly syncing: boolean;
+            readonly waiting: number;
+            /** Format: date-time */
+            readonly last_synced_at: string | null;
+            readonly last_imported: number;
+            readonly last_error: string;
+            readonly last_error_code: string;
+        };
+        GarminIntegrationRequest: {
+            /** @description From Garmin Connect on the web: Settings > Personal API Key. */
+            api_key: string;
+            /** @description Look for new activities every hour. */
+            auto_sync?: boolean;
+            /**
+             * Format: date
+             * @description Activities from this day on are brought in. A month ago by default.
+             */
+            sync_from?: string;
+            /** @description The kinds of sport to bring in. */
+            sports?: components["schemas"]["SportsEnum"][];
+        };
+        GarminLeftOut: {
+            readonly garmin_id: number;
+            readonly name: string;
+            /** Format: date-time */
+            readonly start_date: string | null;
+            readonly outcome: components["schemas"]["OutcomeEnum"];
+            readonly message: string;
+        };
         GlobeSpin: {
             country: components["schemas"]["Country"];
             /** @description Absent when the country has no regions. */
@@ -8174,6 +8285,10 @@ export interface components {
             };
             /** @description `{exists}` */
             endurain: {
+                [key: string]: unknown;
+            };
+            /** @description `{exists}` */
+            garmin: {
                 [key: string]: unknown;
             };
         };
@@ -9145,6 +9260,14 @@ export interface components {
         };
         /** @enum {unknown} */
         NullEnum: null;
+        /**
+         * @description * `imported` - Imported
+         *     * `already_here` - Already Here
+         *     * `no_gps` - No Gps
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        OutcomeEnum: "imported" | "already_here" | "no_gps" | "failed";
         PaginatedAscentList: {
             /** @example 123 */
             count: number;
@@ -9473,6 +9596,19 @@ export interface components {
             track_photo_size?: number;
             /** @description Beats per minute, for the heart rate zones. Empty: the highest of the own recordings. */
             max_heart_rate?: number | null;
+        };
+        PatchedGarminIntegrationRequest: {
+            /** @description From Garmin Connect on the web: Settings > Personal API Key. */
+            api_key?: string;
+            /** @description Look for new activities every hour. */
+            auto_sync?: boolean;
+            /**
+             * Format: date
+             * @description Activities from this day on are brought in. A month ago by default.
+             */
+            sync_from?: string;
+            /** @description The kinds of sport to bring in. */
+            sports?: components["schemas"]["SportsEnum"][];
         };
         PatchedImmichIntegrationRequest: {
             /** @description Your Immich address, e.g. `https://photos.example.com`. `/api` is found. */
@@ -10766,6 +10902,20 @@ export interface components {
          * @enum {string}
          */
         SportTypeEnum: "General" | "Run" | "TrailRun" | "Walk" | "Hike" | "VirtualRun" | "Ride" | "MountainBikeRide" | "GravelRide" | "EBikeRide" | "EMountainBikeRide" | "Velomobile" | "VirtualRide" | "Canoeing" | "Kayaking" | "Kitesurfing" | "Rowing" | "StandUpPaddling" | "Surfing" | "Swim" | "Windsurfing" | "Sailing" | "IceSkate" | "AlpineSki" | "BackcountrySki" | "NordicSki" | "Snowboard" | "Snowshoe" | "Handcycle" | "InlineSkate" | "RockClimbing" | "Bouldering" | "ViaFerrata" | "Mountaineering" | "IceClimbing" | "RollerSki" | "Golf" | "Skateboard" | "Soccer" | "Wheelchair" | "Badminton" | "Tennis" | "Pickleball" | "Crossfit" | "Elliptical" | "StairStepper" | "WeightTraining" | "Yoga" | "Workout" | "HIIT" | "Pilates" | "TableTennis" | "Squash" | "Racquetball" | "VirtualRow";
+        /**
+         * @description * `running` - running
+         *     * `walking_hiking` - walking_hiking
+         *     * `cycling` - cycling
+         *     * `water_sports` - water_sports
+         *     * `winter_sports` - winter_sports
+         *     * `fitness_gym` - fitness_gym
+         *     * `racket_sports` - racket_sports
+         *     * `climbing_adventure` - climbing_adventure
+         *     * `team_sports` - team_sports
+         *     * `other_sports` - other_sports
+         * @enum {string}
+         */
+        SportsEnum: "running" | "walking_hiking" | "cycling" | "water_sports" | "winter_sports" | "fitness_gym" | "racket_sports" | "climbing_adventure" | "team_sports" | "other_sports";
         StravaActivityList: {
             activities: {
                 [key: string]: unknown;
@@ -21241,7 +21391,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                name: "endurain" | "immich" | "strava" | "wanderer";
+                name: "endurain" | "garmin" | "immich" | "strava" | "wanderer";
             };
             cookie?: never;
         };
@@ -21642,6 +21792,300 @@ export interface operations {
             };
             /** @description Endurain is busy or finishing an upgrade (`endurain.unavailable`). */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    integrations_garmin_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GarminIntegration"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You have not connected Garmin (`garmin.not_connected`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    integrations_garmin_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GarminIntegrationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GarminIntegrationRequest"];
+                "multipart/form-data": components["schemas"]["GarminIntegrationRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GarminIntegration"];
+                };
+            };
+            /** @description Garmin refused the key (`garmin.key_refused`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Already connected (`garmin.integration_exists`). Use PATCH. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Garmin did not answer (`garmin.unreachable`, `garmin.busy`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    integrations_garmin_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disconnected. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You have not connected Garmin (`garmin.not_connected`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    integrations_garmin_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedGarminIntegrationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedGarminIntegrationRequest"];
+                "multipart/form-data": components["schemas"]["PatchedGarminIntegrationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GarminIntegration"];
+                };
+            };
+            /** @description Garmin refused the key (`garmin.key_refused`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You have not connected Garmin (`garmin.not_connected`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Garmin did not answer (`garmin.unreachable`, `garmin.busy`). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    garmin_left_out: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GarminLeftOut"][];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You have not connected Garmin (`garmin.not_connected`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    garmin_sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GarminIntegration"];
+                };
+            };
+            /** @description The request was not valid. `fields` lists the problems for each input. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description No valid credentials were sent (`not_authenticated`), or an API key was rejected (`authentication_failed`). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You can see this resource but may not do this to it (`permission_denied`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description You have not connected Garmin (`garmin.not_connected`). */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
