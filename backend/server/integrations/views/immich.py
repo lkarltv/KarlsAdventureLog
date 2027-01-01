@@ -402,9 +402,9 @@ class ImmichViewSet(viewsets.GenericViewSet):
         activity = self._own_activity(params['activity'])
         offset = timedelta(minutes=params['clock_offset_minutes'])
         if adding:
-            added = track_photos.add_track_photos(integration, activity, params['asset_ids'], offset)
+            added = track_photos.add_track_photos(integration, activity, params['asset_ids'], offset, params['max_off_track'])
             return Response({'added': len(added)}, status=status.HTTP_201_CREATED)
-        photos = track_photos.find_track_photos(integration, activity, offset)
+        photos = track_photos.find_track_photos(integration, activity, offset, params['max_off_track'])
         for photo in photos:
             photo.image_url = self._thumbnail(integration, photo.id)
         return Response(TrackPhotoSerializer(photos, many=True).data)

@@ -9,11 +9,13 @@
 	import { apiErrorMessage } from '#lib/api/index.js';
 	import { dateFormatFromUser } from '#lib/dateFormat.js';
 	import { formatDateInTimezone, localTimeZone } from '#lib/dateUtils.js';
+	import { pick } from '#lib/selection.js';
 	import { addToast } from '#lib/toasts.js';
 	import DetailMap from '#lib/components/detail/DetailMap.svelte';
 	import EmptyState from '#lib/components/shared/EmptyState.svelte';
 	import OwnPlaceField from '#lib/components/shared/OwnPlaceField.svelte';
 	import PageHeader from '#lib/components/shared/PageHeader.svelte';
+	import SelectPhotos from '#lib/components/shared/SelectPhotos.svelte';
 	import VideoMark from '#lib/components/VideoMark.svelte';
 	import type { PageData } from './$types';
 	import CheckIcon from '~icons/mdi/check-circle';
@@ -91,8 +93,16 @@
 		next = answer.cursor;
 	}
 
-	function toggle(photo: Photo) {
-		if (!chosen.delete(photo.id)) chosen.add(photo.id);
+	let lastClicked: string | null = null;
+	function toggle(photo: Photo, shift: boolean) {
+		pick(
+			chosen,
+			photos.map((item) => item.id),
+			photo.id,
+			lastClicked,
+			shift
+		);
+		lastClicked = photo.id;
 	}
 
 	function done(ids: string[]) {
@@ -203,6 +213,17 @@
 		{#if error}<p class="alert alert-error mb-4 text-sm" role="alert">{error}</p>{/if}
 		<div class="grid gap-4 lg:grid-cols-[1fr_24rem]">
 			<div>
+				{#if photos.length > 0}
+					<div class="mb-3">
+						<SelectPhotos
+							{photos}
+							{chosen}
+							label={$t('track_photos.picked', {
+								values: { count: selection.length, total: photos.length }
+							})}
+						/>
+					</div>
+				{/if}
 				<div class="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6">
 					{#each photos as photo (photo.id)}
 						<button
@@ -213,7 +234,7 @@
 								'relative flex flex-col justify-start overflow-hidden rounded-lg border-2 text-start',
 								chosen.has(photo.id) ? 'border-primary' : 'border-base-300'
 							]}
-							onclick={() => toggle(photo)}
+							onclick={(event) => toggle(photo, event.shiftKey)}
 						>
 							<span class="relative block aspect-square w-full bg-base-200">
 								<img

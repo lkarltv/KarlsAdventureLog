@@ -73,6 +73,21 @@ class TrackPhotoTests(ImmichCase):
         self.assertAlmostEqual(placed['latitude'], 41 + 2520 / 111195, places=4)
         self.assertTrue(photos['clip']['is_video'])
 
+    def test_a_bad_position_is_let_through_when_asked_and_corrected_by_time(self):
+        # 0.03 degrees of longitude here is about two and a half kilometers.
+        self.immich.assets = [asset('near', at(30), lat=41.02, lon=2.0005), asset('far', at(30), lat=41.02, lon=2.03)]
+        self.assertEqual(list(self.find()), ['near'])
+        self.assertEqual(list(self.find(max_off_track=10)), [])
+        self.assertEqual(list(self.find(max_off_track=2000)), ['near'])
+        photo = self.find(max_off_track=5000)['far']
+        self.assertEqual((photo['position_from'], photo['longitude']), ('track', 2.0))
+        self.assertAlmostEqual(photo['off_track'], 2517, delta=15)
+        body = {'activity': str(self.activity.pk), 'asset_ids': ['far']}
+        self.assertEqual(self.client.post(f'{BASE}track-photos/', body, format='json').data, {'added': 0})
+        body['max_off_track'] = 5000
+        self.assertEqual(self.client.post(f'{BASE}track-photos/', body, format='json').data, {'added': 1})
+        self.assertAlmostEqual(ContentImage.objects.get().coordinates.x, 2.0, places=5)
+
     def test_a_wrong_camera_clock_is_corrected(self):
         self.immich.assets = [asset('late', at(90))]
         self.assertEqual(self.find(), {})
@@ -96,10 +111,12 @@ class TrackPhotoTests(ImmichCase):
         self.assertEqual([photo['added'] for photo in self.find().values()], [True, False, True])
 
     def test_copies_are_kept_when_the_user_copies_and_not_offered_again(self):
-        ImmichIntegration.objects.update(copy_locally=True)
+        # A home server often has a bare name, which Django does not take for an address.
+        ImmichIntegration.objects.update(copy_locally=True, server_url='http://truenas:30041/api')
         self.immich.assets = [asset('one', at(10)), asset('clip', at(30), kind='VIDEO')]
         body = {'activity': str(self.activity.pk), 'asset_ids': ['one', 'clip']}
-        self.client.post(f'{BASE}track-photos/', body, format='json')
+        self.assertEqual(self.client.post(f'{BASE}track-photos/', body, format='json').data, {'added': 2})
+        self.assertEqual(self.client.get(f'{BASE}untagged/').data['results'], [])
         copied = ContentImage.objects.get(is_video=False)
         self.assertTrue(copied.image)
         self.assertEqual(ContentImage.objects.get(is_video=True).immich_id, 'clip')

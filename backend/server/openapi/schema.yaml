@@ -10130,6 +10130,17 @@ paths:
           default: 0
         description: How far the camera's clock was ahead of the real time; negative
           when it was behind.
+      - in: query
+        name: max_off_track
+        schema:
+          type: integer
+          maximum: 21000000
+          minimum: 0
+          default: 300
+        description: How many meters a photo's own position may be from the track.
+          Raise it for photos with a bad position; the largest value takes every photo
+          from during the activity. Those over 300 meters off are put where the track
+          was at that moment.
       tags:
       - Integrations
       security:
@@ -30592,7 +30603,8 @@ components:
         off_track:
           type: number
           format: double
-          description: Meters between the photo's own position and the track.
+          description: Meters between the photo's own position and the track; 0 without
+            a position.
         position_from:
           allOf:
           - $ref: '#/components/schemas/PositionFromEnum'
@@ -30634,6 +30646,15 @@ components:
           type: string
           format: uuid
           description: One of your activities, with a track that has times.
+        max_off_track:
+          type: integer
+          maximum: 21000000
+          minimum: 0
+          default: 300
+          description: How many meters a photo's own position may be from the track.
+            Raise it for photos with a bad position; the largest value takes every
+            photo from during the activity. Those over 300 meters off are put where
+            the track was at that moment.
         asset_ids:
           type: array
           items:

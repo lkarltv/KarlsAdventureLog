@@ -11385,7 +11385,7 @@ export interface components {
             distance: number;
             /**
              * Format: double
-             * @description Meters between the photo's own position and the track.
+             * @description Meters between the photo's own position and the track; 0 without a position.
              */
             off_track: number;
             /**
@@ -11414,6 +11414,11 @@ export interface components {
              * @description One of your activities, with a track that has times.
              */
             activity: string;
+            /**
+             * @description How many meters a photo's own position may be from the track. Raise it for photos with a bad position; the largest value takes every photo from during the activity. Those over 300 meters off are put where the track was at that moment.
+             * @default 300
+             */
+            max_off_track: number;
             /** @description Immich asset ids to add. */
             asset_ids: string[];
         };
@@ -22127,6 +22132,8 @@ export interface operations {
                 activity: string;
                 /** @description How far the camera's clock was ahead of the real time; negative when it was behind. */
                 clock_offset_minutes?: number;
+                /** @description How many meters a photo's own position may be from the track. Raise it for photos with a bad position; the largest value takes every photo from during the activity. Those over 300 meters off are put where the track was at that moment. */
+                max_off_track?: number;
             };
             header?: never;
             path?: never;

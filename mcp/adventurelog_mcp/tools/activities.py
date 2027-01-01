@@ -84,14 +84,20 @@ async def update_activity(
 
 # -- photos in Immich
 
+MaxOffTrack = Annotated[int, Field(ge=0, le=21_000_000, description=(
+    "Meters a photo's own position may be from the track. Raise it when photos are missing. Use the same value to find and to add."
+))]
+
+
 @reads
 async def find_activity_photos(
     ctx: Context, activity: UUID,
     clock_offset_minutes: Annotated[int, Field(ge=-1440, le=1440, description='How far ahead the camera clock was.')] = 0,
+    max_off_track: MaxOffTrack = 300,
 ) -> Any:
     """Photos and videos in the user's Immich library taken during an activity, by position or by time."""
     found = await call(ctx, 'GET', '/api/integrations/immich/track-photos/', query={
-        'activity': activity, 'clock_offset_minutes': clock_offset_minutes,
+        'activity': activity, 'clock_offset_minutes': clock_offset_minutes, 'max_off_track': max_off_track,
     })
     return [{name: value for name, value in photo.items() if name != 'image_url'} for photo in found]
 
@@ -99,11 +105,12 @@ async def find_activity_photos(
 @writes
 async def add_activity_photos(
     ctx: Context, activity: UUID, photo_ids: Annotated[list[str], Field(min_length=1, description='From find_activity_photos.')],
-    clock_offset_minutes: int = 0,
+    clock_offset_minutes: int = 0, max_off_track: MaxOffTrack = 300,
 ) -> Any:
     """Keep photos from Immich with an activity."""
     return await call(ctx, 'POST', '/api/integrations/immich/track-photos/', body={
         'activity': str(activity), 'asset_ids': photo_ids, 'clock_offset_minutes': clock_offset_minutes,
+        'max_off_track': max_off_track,
     })
 
 

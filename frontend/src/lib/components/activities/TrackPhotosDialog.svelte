@@ -21,7 +21,9 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import { formatDistance } from '#lib';
 	import { apiErrorMessage } from '#lib/api/index.js';
+	import { pick } from '#lib/selection.js';
 	import { addToast } from '#lib/toasts.js';
+	import SelectPhotos from '#lib/components/shared/SelectPhotos.svelte';
 	import AppDialog from '#lib/components/shared/AppDialog.svelte';
 	import VideoMark from '#lib/components/VideoMark.svelte';
 	import CheckIcon from '~icons/mdi/check-circle';
@@ -42,7 +44,27 @@
 	let error = $state('');
 	let offset = $state(0);
 	const chosen = new SvelteSet<string>();
-	const open = $derived(photos.filter((photo) => !photo.added));
+	let lastClicked: string | null = null;
+
+	// How far a photo's own position may be off. Everything is asked for, so changing it costs no search
+	// and the ones it hides can be counted.
+	const ANYWHERE = 21_000_000;
+	const REACHES = [100, 300, 1000, 5000, ANYWHERE];
+	const REACH_KEY = 'track-photos-reach';
+	let reach = $state(300);
+	const shown = $derived(photos.filter((photo) => photo.added || photo.off_track <= reach));
+	const open = $derived(shown.filter((photo) => !photo.added));
+	const picked = $derived(open.filter((photo) => chosen.has(photo.id)));
+	const hidden = $derived(photos.length - shown.length);
+
+	function setReach(next: number) {
+		reach = next;
+		try {
+			localStorage.setItem(REACH_KEY, String(next));
+		} catch {
+			// Only a convenience: without storage it starts at the default next time.
+		}
+	}
 	let latest = 0;
 
 	async function load() {
@@ -51,6 +73,7 @@
 		error = '';
 		const params = new URLSearchParams({
 			activity: activityId,
+			max_off_track: String(ANYWHERE),
 			clock_offset_minutes: String(Math.round(offset) || 0)
 		});
 		const response = await fetch(`/api/integrations/immich/track-photos/?${params}`).catch(
@@ -66,7 +89,8 @@
 			return;
 		}
 		photos = data;
-		for (const photo of open) chosen.add(photo.id);
+		// The far ones too, so they come chosen when they are let in.
+		for (const photo of photos) if (!photo.added) chosen.add(photo.id);
 	}
 
 	async function add() {
@@ -76,7 +100,8 @@
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
 				activity: activityId,
-				asset_ids: [...chosen],
+				asset_ids: picked.map((photo) => photo.id),
+				max_off_track: ANYWHERE,
 				clock_offset_minutes: Math.round(offset) || 0
 			})
 		}).catch(() => null);
@@ -90,11 +115,26 @@
 		onAdded();
 	}
 
-	function toggle(id: string) {
-		if (!chosen.delete(id)) chosen.add(id);
+	function toggle(id: string, shift: boolean) {
+		pick(
+			chosen,
+			open.map((photo) => photo.id),
+			id,
+			lastClicked,
+			shift
+		);
+		lastClicked = id;
 	}
 
-	onMount(() => void load());
+	onMount(() => {
+		try {
+			const saved = Number(localStorage.getItem(REACH_KEY));
+			if (REACHES.includes(saved)) reach = saved;
+		} catch {
+			// As above.
+		}
+		void load();
+	});
 </script>
 
 <AppDialog
@@ -124,6 +164,25 @@
 			/>
 		</div>
 		<button type="submit" class="btn btn-sm" disabled={loading}>{$t('track_photos.search')}</button>
+		<div class="sm:ms-auto">
+			<label class="field-label" for="photo-reach">{$t('track_photos.reach')}</label>
+			<select
+				id="photo-reach"
+				class="select select-sm mt-1 w-44"
+				value={reach}
+				onchange={(event) => setReach(Number(event.currentTarget.value))}
+			>
+				{#each REACHES as meters (meters)}
+					<option value={meters}>
+						{meters === ANYWHERE
+							? $t('track_photos.reach_any')
+							: $t('track_photos.reach_within', {
+									values: { distance: formatDistance(units, meters) }
+								})}
+					</option>
+				{/each}
+			</select>
+		</div>
 		<p class="basis-full text-xs text-base-content/70">{$t('track_photos.clock_hint')}</p>
 	</form>
 
@@ -132,9 +191,24 @@
 		<div class="flex justify-center py-12"><span class="loading loading-spinner"></span></div>
 	{:else if photos.length === 0 && !error}
 		<p class="py-12 text-center text-base-content/70">{$t('track_photos.none')}</p>
-	{:else}
+	{:else if photos.length > 0}
+		<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+			<SelectPhotos
+				photos={open}
+				{chosen}
+				label={$t('track_photos.picked', { values: { count: picked.length, total: open.length } })}
+			/>
+			{#if hidden > 0}
+				<p class="text-sm text-base-content/70">
+					{$t('track_photos.hidden', { values: { count: hidden } })}
+					<button type="button" class="link link-primary" onclick={() => setReach(ANYWHERE)}>
+						{$t('track_photos.show_hidden')}
+					</button>
+				</p>
+			{/if}
+		</div>
 		<div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
-			{#each photos as photo (photo.id)}
+			{#each shown as photo (photo.id)}
 				<button
 					type="button"
 					aria-pressed={photo.added || chosen.has(photo.id)}
@@ -146,7 +220,7 @@
 							? 'border-primary'
 							: 'border-base-300 opacity-60 hover:opacity-100'
 					]}
-					onclick={() => toggle(photo.id)}
+					onclick={(event) => toggle(photo.id, event.shiftKey)}
 				>
 					<span class="relative block aspect-square bg-base-200">
 						<img src={photo.image_url} alt="" loading="lazy" class="h-full w-full object-cover" />
@@ -163,7 +237,11 @@
 							{photo.added
 								? $t('track_photos.already')
 								: photo.position_from === 'track'
-									? $t('track_photos.by_time')
+									? photo.off_track > 0
+										? $t('track_photos.gps_off', {
+												values: { distance: formatDistance(units, photo.off_track) }
+											})
+										: $t('track_photos.by_time')
 									: $t('track_photos.by_gps')}
 						</span>
 					</span>
@@ -177,10 +255,10 @@
 		<button
 			type="button"
 			class="btn btn-primary"
-			disabled={saving || chosen.size === 0}
+			disabled={saving || picked.length === 0}
 			onclick={add}
 		>
-			{$t('track_photos.add', { values: { count: chosen.size } })}
+			{$t('track_photos.add', { values: { count: picked.length } })}
 		</button>
 	{/snippet}
 </AppDialog>

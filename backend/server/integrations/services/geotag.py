@@ -19,7 +19,7 @@ from core.geo import make_point
 from integrations.models import ImmichPhotoReview
 
 from .immich import asset_moment, asset_position, search_assets, set_location
-from .track_photos import MARGIN, attach_asset
+from .track_photos import MARGIN, attach_asset, copy_mark
 
 PAGE = 200
 # A page of the tray looks at no more than this many photos, so a tidy library answers quickly.
@@ -47,8 +47,11 @@ def untagged_photos(integration, *, cursor=None, limit=60):
 
 def _put_away(user, asset_ids):
     """The assets the user already dealt with: put away, or added here with a position."""
-    placed = ContentImage.objects.filter(user=user, immich_id__in=asset_ids, coordinates__isnull=False)
-    return set(placed.values_list('immich_id', flat=True)) | set(
+    placed = ContentImage.objects.filter(user=user, coordinates__isnull=False)
+    marks = {copy_mark(asset_id): asset_id for asset_id in asset_ids}
+    copied = placed.filter(source_url__in=marks).values_list('source_url', flat=True)
+    linked = placed.filter(immich_id__in=asset_ids).values_list('immich_id', flat=True)
+    return set(linked) | {marks[url] for url in copied} | set(
         ImmichPhotoReview.objects.filter(user=user, immich_id__in=asset_ids)
         .filter(Q(snoozed_until__isnull=True) | Q(snoozed_until__gt=timezone.now()))
         .values_list('immich_id', flat=True)

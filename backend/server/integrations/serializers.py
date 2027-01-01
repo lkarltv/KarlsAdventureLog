@@ -91,6 +91,12 @@ class ClockOffsetMixin(serializers.Serializer):
 
 class TrackPhotoQuerySerializer(ClockOffsetMixin):
     activity = serializers.UUIDField(help_text='One of your activities, with a track that has times.')
+    max_off_track = serializers.IntegerField(
+        min_value=0, max_value=21_000_000, default=300,
+        help_text="How many meters a photo's own position may be from the track. Raise it for photos with a bad "
+        'position; the largest value takes every photo from during the activity. Those over 300 meters off are '
+        'put where the track was at that moment.',
+    )
 
 
 class TrackPhotoAddSerializer(TrackPhotoQuerySerializer):
@@ -107,7 +113,7 @@ class TrackPhotoSerializer(serializers.Serializer):
     latitude = serializers.FloatField(source='lat')
     longitude = serializers.FloatField(source='lon')
     distance = serializers.FloatField(help_text='Meters along the track.')
-    off_track = serializers.FloatField(help_text="Meters between the photo's own position and the track.")
+    off_track = serializers.FloatField(help_text="Meters between the photo's own position and the track; 0 without a position.")
     position_from = serializers.ChoiceField(
         choices=['photo', 'track'], help_text="`photo`: its own GPS. `track`: worked out from when it was taken."
     )

@@ -2521,7 +2521,14 @@
 		"by_time": "Placed by time",
 		"by_gps": "Placed by GPS",
 		"add": "{count, plural, =0 {Add photos} one {Add # photo} other {Add # photos}}",
-		"added": "{count, plural, one {# photo added} other {# photos added}}"
+		"added": "{count, plural, one {# photo added} other {# photos added}}",
+		"reach": "GPS may be off the track by",
+		"reach_within": "Up to {distance}",
+		"reach_any": "Any distance",
+		"picked": "{count} of {total} chosen",
+		"hidden": "{count, plural, one {# more from this time, but its GPS is too far off.} other {# more from this time, but their GPS is too far off.}}",
+		"show_hidden": "Show",
+		"gps_off": "GPS {distance} off, placed by time"
 	},
 	"geotag": {
 		"open": "Photos to place",
@@ -2747,5 +2754,12 @@
 		"no_recordings": "No recordings found.",
 		"recording_count": "{count, plural, one {# recording} other {# recordings}}",
 		"save_traverse": "{count, plural, =0 {Save} one {Save with # recording} other {Save with # recordings}}"
+	},
+	"select_photos": {
+		"title": "Choose many",
+		"all": "All",
+		"none": "None",
+		"photos": "Only photos",
+		"videos": "Only videos"
 	}
 }
