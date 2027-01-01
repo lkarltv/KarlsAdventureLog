@@ -18654,6 +18654,11 @@ components:
             format: double
             nullable: true
           description: m/s, over a minute.
+        max_heart_rate:
+          type: integer
+          nullable: true
+          description: 'What the heart rate zones are measured against: the one set
+            in the preferences, else the highest of all own recordings.'
       required:
       - cadence
       - distance
@@ -18661,6 +18666,7 @@ components:
       - heart_rate
       - latitude
       - longitude
+      - max_heart_rate
       - seconds
       - speed
     ActivitySessionRequestRequest:
@@ -21979,6 +21985,19 @@ components:
           type: boolean
           description: Send e-mails about trips and visits (being added to a visit,
             a mention). The in-app notifications are written either way.
+        track_photo_size:
+          type: integer
+          maximum: 500
+          minimum: 100
+          description: 'How large a photo on a track grows under the cursor, in percent:
+            100 is 64 pixels.'
+        max_heart_rate:
+          type: integer
+          maximum: 240
+          minimum: 100
+          nullable: true
+          description: 'Beats per minute, for the heart rate zones. Empty: the highest
+            of the own recordings.'
         has_password:
           type: boolean
           readOnly: true
@@ -26381,6 +26400,19 @@ components:
           type: boolean
           description: Send e-mails about trips and visits (being added to a visit,
             a mention). The in-app notifications are written either way.
+        track_photo_size:
+          type: integer
+          maximum: 500
+          minimum: 100
+          description: 'How large a photo on a track grows under the cursor, in percent:
+            100 is 64 pixels.'
+        max_heart_rate:
+          type: integer
+          maximum: 240
+          minimum: 100
+          nullable: true
+          description: 'Beats per minute, for the heart rate zones. Empty: the highest
+            of the own recordings.'
     PatchedImmichIntegrationRequest:
       type: object
       properties:
@@ -31254,6 +31286,11 @@ components:
             format: double
             nullable: true
           description: m/s, over a minute.
+        max_heart_rate:
+          type: integer
+          nullable: true
+          description: 'What the heart rate zones are measured against: the one set
+            in the preferences, else the highest of all own recordings.'
         parts:
           type: array
           items:
@@ -31265,6 +31302,7 @@ components:
       - heart_rate
       - latitude
       - longitude
+      - max_heart_rate
       - parts
       - seconds
       - speed

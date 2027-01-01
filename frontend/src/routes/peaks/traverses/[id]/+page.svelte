@@ -8,16 +8,14 @@
 	import { formatDateInTimezone, localTimeZone } from '#lib/dateUtils.js';
 	import { mountainApi } from '#lib/mountains.js';
 	import type { LoggedActivity } from '#lib/types.js';
-	import TrackCharts from '#lib/components/activities/TrackCharts.svelte';
+	import TrackMap from '#lib/components/activities/TrackMap.svelte';
 	import { formatDuration } from '#lib/components/activities/activityForm.js';
 	import TraverseDialog from '#lib/components/peaks/TraverseDialog.svelte';
 	import DeleteWarning from '#lib/components/DeleteWarning.svelte';
 	import DetailCard from '#lib/components/detail/DetailCard.svelte';
-	import DetailMap from '#lib/components/detail/DetailMap.svelte';
 	import DetailStat from '#lib/components/detail/DetailStat.svelte';
 	import PageHeader from '#lib/components/shared/PageHeader.svelte';
 	import type { PageData } from './$types';
-	import ChartIcon from '~icons/mdi/chart-areaspline';
 	import DeleteIcon from '~icons/mdi/delete-outline';
 	import ListIcon from '~icons/mdi/format-list-numbered';
 	import Pencil from '~icons/mdi/pencil';
@@ -47,7 +45,6 @@
 		}))
 	);
 
-	let cursor = $state<number | null>(null);
 	let editing = $state(false);
 	let deleting = $state(false);
 	let basemapType = $state('default');
@@ -106,51 +103,36 @@
 	</div>
 
 	{#if series && line.length > 1}
-		<div class="grid gap-4 lg:grid-cols-2">
-			<DetailMap
-				center={line[0]}
-				fitPoints={line}
-				mapClass="h-80 w-full lg:h-full lg:min-h-112"
-				bind:basemapType
-			>
-				{#each parts as part, index (part.activity)}
-					<GeoJSON
-						data={{
-							type: 'Feature',
-							properties: {},
-							geometry: { type: 'LineString', coordinates: part.points }
-						}}
-					>
-						<LineLayer
-							layout={{ 'line-cap': 'round', 'line-join': 'round' }}
-							paint={{ 'line-color': COLORS[index % 2], 'line-width': 4, 'line-opacity': 0.9 }}
-						/>
-					</GeoJSON>
-					{#if part.points.length > 0}
-						<Marker lngLat={part.points[0]}>
-							<span
-								class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-xs font-bold text-white shadow"
-								style:background-color={COLORS[index % 2]}>{index + 1}</span
-							>
-						</Marker>
-					{/if}
-				{/each}
-				{#if cursor != null && line[cursor]}
-					<Marker lngLat={line[cursor]}>
-						<span class="block h-4 w-4 rounded-full border-2 border-base-100 bg-primary shadow-md"
-						></span>
+		<TrackMap
+			{series}
+			{line}
+			measurementSystem={units}
+			bind:basemapType
+			breaks={parts.slice(1).map((part) => part.start)}
+		>
+			{#each parts as part, index (part.activity)}
+				<GeoJSON
+					data={{
+						type: 'Feature',
+						properties: {},
+						geometry: { type: 'LineString', coordinates: part.points }
+					}}
+				>
+					<LineLayer
+						layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+						paint={{ 'line-color': COLORS[index % 2], 'line-width': 4, 'line-opacity': 0.9 }}
+					/>
+				</GeoJSON>
+				{#if part.points.length > 0}
+					<Marker lngLat={part.points[0]}>
+						<span
+							class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-xs font-bold text-white shadow"
+							style:background-color={COLORS[index % 2]}>{index + 1}</span
+						>
 					</Marker>
 				{/if}
-			</DetailMap>
-			<DetailCard title={$t('activities.charts')} icon={ChartIcon}>
-				<TrackCharts
-					{series}
-					measurementSystem={units}
-					bind:cursor
-					breaks={parts.slice(1).map((part) => part.start)}
-				/>
-			</DetailCard>
-		</div>
+			{/each}
+		</TrackMap>
 	{/if}
 
 	<DetailCard title={$t('peaks.recordings')} icon={ListIcon}>

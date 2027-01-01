@@ -5835,6 +5835,8 @@ export interface components {
             cadence: (number | null)[];
             /** @description m/s, over a minute. */
             speed: (number | null)[];
+            /** @description What the heart rate zones are measured against: the one set in the preferences, else the highest of all own recordings. */
+            max_heart_rate: number | null;
         };
         /** @description An outing without a track, such as an evening at the climbing gym. */
         ActivitySessionRequestRequest: {
@@ -7523,6 +7525,10 @@ export interface components {
             map_style?: string;
             /** @description Send e-mails about trips and visits (being added to a visit, a mention). The in-app notifications are written either way. */
             email_trip_notifications?: boolean;
+            /** @description How large a photo on a track grows under the cursor, in percent: 100 is 64 pixels. */
+            track_photo_size?: number;
+            /** @description Beats per minute, for the heart rate zones. Empty: the highest of the own recordings. */
+            max_heart_rate?: number | null;
             readonly has_password: boolean;
             readonly shared_collection_count: number;
             readonly pending_collection_invite_count: number;
@@ -9463,6 +9469,10 @@ export interface components {
             map_style?: string;
             /** @description Send e-mails about trips and visits (being added to a visit, a mention). The in-app notifications are written either way. */
             email_trip_notifications?: boolean;
+            /** @description How large a photo on a track grows under the cursor, in percent: 100 is 64 pixels. */
+            track_photo_size?: number;
+            /** @description Beats per minute, for the heart rate zones. Empty: the highest of the own recordings. */
+            max_heart_rate?: number | null;
         };
         PatchedImmichIntegrationRequest: {
             /** @description Your Immich address, e.g. `https://photos.example.com`. `/api` is found. */
@@ -11634,6 +11644,8 @@ export interface components {
             cadence: (number | null)[];
             /** @description m/s, over a minute. */
             speed: (number | null)[];
+            /** @description What the heart rate zones are measured against: the one set in the preferences, else the highest of all own recordings. */
+            max_heart_rate: number | null;
             parts: components["schemas"]["TraversePart"][];
         };
         TraverseTotals: {

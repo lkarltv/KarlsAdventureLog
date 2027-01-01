@@ -529,6 +529,11 @@ class ActivitySeriesSerializer(serializers.Serializer):
     heart_rate = serializers.ListField(child=serializers.FloatField(allow_null=True))
     cadence = serializers.ListField(child=serializers.FloatField(allow_null=True))
     speed = serializers.ListField(child=serializers.FloatField(allow_null=True), help_text='m/s, over a minute.')
+    max_heart_rate = serializers.IntegerField(
+        allow_null=True,
+        help_text='What the heart rate zones are measured against: the one set in the preferences, else the '
+        'highest of all own recordings.',
+    )
 
 
 class ActivityTotalsSerializer(serializers.Serializer):

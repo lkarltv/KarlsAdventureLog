@@ -28,6 +28,10 @@ export type User = {
 	default_currency: string;
 	date_format?: string;
 	map_style: string;
+	/** How large a photo on a track grows, in percent of 64 pixels. */
+	track_photo_size: number;
+	/** For the heart rate zones; null: the highest of the own recordings. */
+	max_heart_rate: number | null;
 	shared_collection_count?: number;
 	pending_collection_invite_count?: number;
 	left_shared_collections?: number;
